@@ -47,3 +47,14 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   "Based on Save Garage by NotHGM" line and say this is a modified version.
 - CI has a second job, "browser tests", that installs Playwright and Chromium and runs the tests that drive the page
   in a real browser (the four shards skip them).
+
+## 2026-12-15 (phase 2: splitting engine/app.py)
+
+- The "Saves from other platforms" and "VODKA saves" sections (502 lines: `platform_*`, `vodka_*`, `PLATFORM_*`) moved
+  from `engine/app.py` to `engine/app_platforms.py`. The code is unchanged except that each name it uses from app is
+  read as `A.<name>` (A = the app module), so app's state and any test patch of it stay what that code sees, and
+  `app.py` imports every moved name back, so `app.platform_store(...)` and the rest work as before.
+- `scripts/split_app_block.py` does such a move: it finds the block's top-level names, rewrites references to app's
+  other globals as `A.<name>` (leaving locals and parameters alone), refuses a block that assigns an app global, and
+  leaves a two-line import in app.py. Before moving a block, check that no test patches one of its own names
+  (`patch.object(app, '<name>')`): moved code calls its neighbours directly, so such a patch would no longer reach it.
