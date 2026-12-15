@@ -96,5 +96,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   `GaragePro-macos-<arch>.zip`. The Windows build uses the Garage Pro icon.
 - A packaged Garage Pro keeps its data in its own folder (`GaragePro` in Application Support or LOCALAPPDATA), so it
   never shares sign-ins, downloads or settings with an installed Save Garage.
-- CI builds the macOS app on Apple silicon (macos-14) and Intel (macos-13), starts it once to check that `/api/state`
+- CI builds the macOS app on Apple silicon (macos-15) and Intel (macos-15-intel), starts it once to check that `/api/state`
   answers, and keeps each zip as an artifact of the run.
