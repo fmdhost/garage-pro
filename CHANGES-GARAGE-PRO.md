@@ -20,3 +20,12 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
     python -m pip install -r requirements-dev.txt
     python scripts/run_tests.py            # whole suite
     python scripts/run_tests.py tests/test_xboxsave.py
+
+### Test fixes
+
+- `tests/test_mapbuildings_157.py`: Pillow 13 no longer takes `mode=` in `Image.fromarray` for this array; a uint16
+  array gives mode I;16 by itself.
+- `tests/test_saveline.py`: `test_translated_in_every_language` read key lists from the maintainer's own folder
+  (`/home/helm/...`); it now skips when they are not there, like the other tests that need them.
+- Known, not fixed yet: `tests/test_mac_launcher_157.py::test_network_error_says_check_your_internet` fails on Linux
+  here and on upstream main alike (the macOS launcher from `scripts/package_release.sh`).

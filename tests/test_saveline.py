@@ -856,6 +856,7 @@ class Page(unittest.TestCase):
                   "line_wait: 'Waiting in the Save Garage line'", '${lineBox(job)}'):
             self.assertIn(s, js)
 
+    @unittest.skipUnless(SMART and RESEARCH, "the maintainer's dev_scratch/i18n key lists are not on this machine")
     def test_translated_in_every_language(self):
         self.assertEqual((len(SMART), len(RESEARCH)), (36, 9))
         for code in LANGS:

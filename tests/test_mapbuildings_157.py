@@ -34,7 +34,7 @@ def write_roof_grid(mapdir, roof_z, x_min, y_max, zoff=-150.0, zstep=0.02):
     v = np.zeros((H, W), np.uint16)
     m = ~np.isnan(roof_z)
     v[m] = np.clip(np.round((roof_z[m] - zoff) / zstep), 1, 65535).astype(np.uint16)
-    Image.fromarray(v, mode='I;16').save(mapdir / 'buildings_roof_8m.png')
+    Image.fromarray(v).save(mapdir / 'buildings_roof_8m.png')   # uint16 gives mode I;16 (Pillow 13 dropped mode=)
     json.dump({'grid': {'x_min': x_min, 'y_max': y_max, 'width': W, 'height': H, 'cell': 8},
                'z': {'offset': zoff, 'step': zstep}}, open(mapdir / 'buildings.json', 'w'))
 
