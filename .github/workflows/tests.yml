@@ -65,6 +65,9 @@ jobs:
         run: |
           python -m pip install -r requirements-dev.txt playwright
           python -m playwright install --with-deps chromium
+          # tests/appearance_browser.mjs drives the page with Playwright for Node (require('playwright'))
+          npm install --no-save --no-package-lock playwright
+          npx playwright install chromium
       - name: Run browser tests
         run: python scripts/run_tests.py -j 1 --timeout 900 --report build_out/test-report-browser.json $(grep -l playwright tests/test_*.py)
       - name: Keep the report

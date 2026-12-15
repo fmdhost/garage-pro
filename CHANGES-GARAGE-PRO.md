@@ -70,3 +70,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   stdin, no curl line turns certificate checks off) check the sections too.
 - Checked with a packaged Linux build (`scripts/build_linux.sh`): it starts, and `/api/state` and
   `/api/platform/status` answer from the moved sections.
+- The browser tests job also installs Playwright for Node, which `tests/test_appearance.py` needs
+  (`tests/appearance_browser.mjs`); before, it skipped there.
