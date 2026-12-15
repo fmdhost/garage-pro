@@ -10,6 +10,54 @@ import pytest
 # relay.token; tests/test_assetgate_157.py gives the engine its own asker.
 os.environ.setdefault('SAVEGARAGE_ASSET_GRANT_URL', 'off')
 
+# Garage Pro: the tests never reach the internet. Every fake (GarlicSaves, the backup service, a PS5, the local worker)
+# listens on loopback, so only loopback stays reachable; anything else fails at once with "connection refused" instead
+# of calling garlicsaves.com or discord.com for real. GARAGE_PRO_ALLOW_NETWORK=1 turns this off for a manual run.
+OFFLINE = os.environ.get('GARAGE_PRO_ALLOW_NETWORK') != '1'
+DEAD_PROXY = 'http://127.0.0.1:9'          # the discard port: nothing listens there, so a proxied request is refused
+LOOPBACK = '127.0.0.1,localhost,::1,[::1]'
+
+if OFFLINE:
+    # child processes (curl, the engine's helper tools, Node) inherit these: curl and urllib honour the proxy variables,
+    # Node's fetch does when NODE_USE_ENV_PROXY is set
+    for name in ('HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'https_proxy', 'http_proxy', 'all_proxy'):
+        os.environ[name] = DEAD_PROXY
+    for name in ('NO_PROXY', 'no_proxy'):
+        os.environ[name] = LOOPBACK
+    os.environ['NODE_USE_ENV_PROXY'] = '1'
+
+    import ipaddress
+    import socket
+
+    def _local(address):
+        """True for an address this machine answers itself: a Unix socket, loopback, or the unspecified address."""
+        if not isinstance(address, tuple) or not address:
+            return True                     # AF_UNIX path or something unusual: not a network call
+        host = address[0]
+        if host in ('localhost', ''):
+            return True
+        try:
+            ip = ipaddress.ip_address(host.split('%', 1)[0])
+        except ValueError:
+            return False                    # a name: resolve-and-connect goes through getaddrinfo first, so refuse it
+        return ip.is_loopback or ip.is_unspecified or (ip.version == 6 and ip.ipv4_mapped is not None
+                                                        and ip.ipv4_mapped.is_loopback)
+
+    _connect, _connect_ex = socket.socket.connect, socket.socket.connect_ex
+
+    def _guarded_connect(self, address):
+        if self.family in (socket.AF_INET, socket.AF_INET6) and not _local(address):
+            raise ConnectionRefusedError(111, f'tests are offline (Garage Pro conftest): {address!r}')
+        return _connect(self, address)
+
+    def _guarded_connect_ex(self, address):
+        if self.family in (socket.AF_INET, socket.AF_INET6) and not _local(address):
+            return 111
+        return _connect_ex(self, address)
+
+    socket.socket.connect = _guarded_connect
+    socket.socket.connect_ex = _guarded_connect_ex
+
 
 @pytest.fixture(autouse=True)
 def _no_save_left_decrypting():

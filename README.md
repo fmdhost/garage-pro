@@ -1,3 +1,13 @@
+# Garage Pro
+
+> **Garage Pro is a modified version of Save Garage, not the official release.**
+> Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+>
+> Licensed under the GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Changes in this fork are listed in [CHANGES-GARAGE-PRO.md](CHANGES-GARAGE-PRO.md).
+> For the official app, its releases and support, go to the upstream project above.
+
+---
+
 <h1 align="center">
   <img src="assets/banner.png" alt="Save Garage: a free GTA 6 save editor for PS5 and Xbox story saves. No jailbreak." width="100%">
 </h1>
