@@ -1,2 +1,5 @@
 -r requirements.txt
 pytest>=8
+# used by tests and by the data generators in tools/
+numpy
+Pillow

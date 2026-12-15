@@ -29,3 +29,7 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   (`/home/helm/...`); it now skips when they are not there, like the other tests that need them.
 - Known, not fixed yet: `tests/test_mac_launcher_157.py::test_network_error_says_check_your_internet` fails on Linux
   here and on upstream main alike (the macOS launcher from `scripts/package_release.sh`).
+- `requirements-dev.txt` adds numpy and Pillow, which several tests and `tools/` generators import. Playwright stays
+  optional: the browser tests skip without it.
+- `tests/test_prioroute_160.py::test_priority_goes_back_while_the_free_queue_is_closed` waits up to 3 s for the
+  progress event, which arrives from the job's own thread and could land just after the result (it failed now and then).
