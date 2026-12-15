@@ -5,6 +5,11 @@
 >
 > Licensed under the GNU GPL v3 with the additional terms in [NOTICE](NOTICE). Changes in this fork are listed in [CHANGES-GARAGE-PRO.md](CHANGES-GARAGE-PRO.md).
 > For the official app, its releases and support, go to the upstream project above.
+>
+> **Garage Pro on a Mac:** every push builds `GaragePro.app` for Apple silicon and for Intel Macs in GitHub Actions
+> (the `macOS app` jobs of the `tests` workflow; download `GaragePro-macos-arm64` or `GaragePro-macos-x86_64` from the
+> run's Summary page). It isn't signed with an Apple Developer ID, so the first time, right-click the app and choose
+> Open. To build it yourself on a Mac: `bash scripts/build_macos.sh`. From source: `python3 engine/main.py --open`.
 
 ---
 

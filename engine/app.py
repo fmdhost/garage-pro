@@ -58,7 +58,8 @@ elif os.name == 'nt':
     APP_SUPPORT = Path(os.environ.get('LOCALAPPDATA', str(Path.home())))
 else:
     APP_SUPPORT = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share')
-DATA = APP_SUPPORT / 'SaveGarage' if DESKTOP else ROOT / 'data'
+# Garage Pro: its own data folder, so it never shares sign-ins, downloads or settings with an installed Save Garage
+DATA = APP_SUPPORT / 'GaragePro' if DESKTOP else ROOT / 'data'
 # A host that keeps its data elsewhere names the folder itself (Save Garage for Android and for iPhone: the app's own
 # storage). The mobile settings below all do nothing unless they are set; a computer sets none of them.
 if os.environ.get('SAVEGARAGE_DATA'):

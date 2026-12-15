@@ -76,3 +76,41 @@ jobs:
         with:
           name: test-report-browser
           path: build_out/test-report-browser.json
+
+  macos-app:
+    # Garage Pro for macOS: builds GaragePro.app (scripts/build_macos.sh) on Apple silicon and on Intel, starts it once
+    # to check that it answers, and keeps the zip as the run's artifact (download it from the run's Summary page)
+    name: macOS app (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            arch: arm64
+          - runner: macos-13
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build GaragePro.app
+        run: PYTHON=python bash scripts/build_macos.sh
+      - name: Start it and ask for its state
+        run: |
+          APP=build_out/dist/GaragePro.app/Contents/MacOS/GaragePro
+          SAVEGARAGE_PORT=7391 "$APP" --no-browser > build_out/first-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:7391/api/state > build_out/state.json; then break; fi
+            sleep 2
+          done
+          kill %1 || true
+          cat build_out/first-start.log
+          python -c "import json; s = json.load(open('build_out/state.json')); print('state ok:', sorted(s)[:5])"
+      - name: Keep the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: GaragePro-macos-${{ matrix.arch }}
+          path: build_out/dist/GaragePro-macos-${{ matrix.arch }}.zip

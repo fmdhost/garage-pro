@@ -76,5 +76,33 @@ class Notices(unittest.TestCase):
         self.assertTrue((ROOT / 'NOTICE').is_file())
 
 
+class OwnNameAndLogo(unittest.TestCase):
+    """NOTICE term 4: a distributed modified version uses its own name and logo."""
+
+    def test_page_uses_the_garage_pro_logo(self):
+        html = (ROOT / 'ui' / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('href="art/garagepro-icon.svg"', html)
+        self.assertIn('src="art/garagepro-wordmark.svg" alt="Garage Pro"', html)
+        self.assertNotIn('src="art/wordmark.svg"', html)
+        for name in ('garagepro-icon.svg', 'garagepro-wordmark.svg'):
+            self.assertTrue((ROOT / 'ui' / 'art' / name).is_file(), name)
+
+    def test_app_icons_exist(self):
+        for name in ('garagepro.icns', 'garagepro.ico', 'garagepro-icon.svg', 'garagepro-icon-512.png'):
+            self.assertGreater((ROOT / 'assets' / name).stat().st_size, 0, name)
+
+    def test_builds_use_the_garage_pro_icon(self):
+        mac = (ROOT / 'scripts' / 'build_macos.sh').read_text(encoding='utf-8')
+        self.assertIn('--name GaragePro', mac)
+        self.assertIn('assets/garagepro.icns', mac)
+        self.assertIn('io.github.fmdhost.garagepro', mac)
+        self.assertIn('CFBundleDisplayName -string "Garage Pro"', mac)
+        self.assertIn('garagepro.ico', (ROOT / 'scripts' / 'build_windows.bat').read_text(encoding='utf-8'))
+
+    def test_own_data_folder(self):
+        src = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        self.assertIn("DATA = APP_SUPPORT / 'GaragePro' if DESKTOP", src)
+
+
 if __name__ == '__main__':
     unittest.main()

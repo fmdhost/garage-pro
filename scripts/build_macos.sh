@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds build_out/dist/SaveGarage.app and build_out/dist/SaveGarage-macos.zip for the CPU of the Mac that runs it.
+# Builds build_out/dist/GaragePro.app and build_out/dist/GaragePro-macos-<arch>.zip for the CPU of the Mac that runs it.
+# (Garage Pro: its own name, icon and bundle identifier, NOTICE term 4.)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -7,24 +8,27 @@ PY="${PYTHON:-python3}"
 [ -x .venv/bin/python ] || "$PY" -m venv .venv
 .venv/bin/pip install -q -r requirements.txt pyinstaller
 
-.venv/bin/python -m PyInstaller "$ROOT/engine/main.py" --name SaveGarage --windowed --onedir --noconfirm --clean \
-  --icon "$ROOT/assets/icon.icns" --osx-bundle-identifier io.github.nothgm.savegarage \
+.venv/bin/python -m PyInstaller "$ROOT/engine/main.py" --name GaragePro --windowed --onedir --noconfirm --clean \
+  --icon "$ROOT/assets/garagepro.icns" --osx-bundle-identifier io.github.fmdhost.garagepro \
   --distpath build_out/dist --workpath build_out/work --specpath build_out \
   --paths "$ROOT/engine" \
   --add-data "$ROOT/vendor:vendor" --add-data "$ROOT/ui:ui" --add-data "$ROOT/engine/workers:engine/workers" --add-data "$ROOT/engine/bodysliders.json:." \
-  --add-data "$ROOT/LICENSE:." --add-data "$ROOT/CREDITS.md:." --add-data "$ROOT/README.md:." \
+  --add-data "$ROOT/LICENSE:." --add-data "$ROOT/NOTICE:." --add-data "$ROOT/CHANGES-GARAGE-PRO.md:." --add-data "$ROOT/CREDITS.md:." --add-data "$ROOT/README.md:." \
   --hidden-import app --hidden-import app_compare --hidden-import savecompare --hidden-import app_signin --hidden-import app_otheraccount --hidden-import app_detail --hidden-import app_decrypt --hidden-import app_removed --hidden-import app_statecache --hidden-import app_encfirst --hidden-import app_encsaves --hidden-import app_xboxsaves --hidden-import app_platforms --hidden-import app_vodka --hidden-import money --hidden-import garlic --hidden-import savedit --hidden-import statnames \
   --hidden-import sqlite3 --hidden-import ipaddress --hidden-import select --hidden-import uuid --hidden-import hashlib \
   --hidden-import tempfile --hidden-import argparse --hidden-import contextlib --hidden-import stat --hidden-import zipfile \
   --hidden-import runpy --hidden-import urllib.parse \
   --collect-all cryptography --collect-all psutil
 
-APP=build_out/dist/SaveGarage.app
+APP=build_out/dist/GaragePro.app
 PLIST="$APP/Contents/Info.plist"
 # The UI lives in the browser, so no Dock icon; macOS asks before the app reaches the PS5 on the local network.
 plutil -replace LSUIElement -bool true "$PLIST"
+plutil -replace CFBundleName -string "Garage Pro" "$PLIST"
+plutil -replace CFBundleDisplayName -string "Garage Pro" "$PLIST"
 plutil -replace NSLocalNetworkUsageDescription -string "Finds your PS5 and moves your save over your home network." "$PLIST"
 codesign --force --deep --sign - "$APP"
-rm -f build_out/dist/SaveGarage-macos.zip
-ditto -c -k --keepParent "$APP" build_out/dist/SaveGarage-macos.zip
+ZIP="build_out/dist/GaragePro-macos-$(uname -m).zip"
+rm -f "$ZIP"
+ditto -c -k --keepParent "$APP" "$ZIP"
 echo "Built $APP"

@@ -83,3 +83,18 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   `docs/API.md`) answers it for two open saves.
 - Tests: `tests/test_savecompare.py` (the comparison and the endpoint, synthetic saves) and
   `tests/test_compare_page.py` (the page in Chromium against a stand-in engine; runs in the browser tests job).
+
+## 2026-12-16 (Garage Pro's own logo; the macOS app)
+
+- Garage Pro has its own logo (NOTICE term 4): a roof line over the letters GP on a deep-blue tile, drawn by
+  `scripts/make_logo.py` (letters: Archivo, SIL Open Font License, as outlines). It makes `assets/garagepro-icon.svg`,
+  its PNG sizes, `assets/garagepro.icns` (macOS) and `assets/garagepro.ico` (Windows), and
+  `ui/art/garagepro-icon.svg` and `ui/art/garagepro-wordmark.svg` for the page. The page's tab icon and the header
+  wordmark use them; Save Garage's own artwork stays in the repository unused by them.
+- The macOS build (`scripts/build_macos.sh`) makes `GaragePro.app`: name "Garage Pro", bundle identifier
+  `io.github.fmdhost.garagepro`, the Garage Pro icon, with NOTICE and this file inside, zipped as
+  `GaragePro-macos-<arch>.zip`. The Windows build uses the Garage Pro icon.
+- A packaged Garage Pro keeps its data in its own folder (`GaragePro` in Application Support or LOCALAPPDATA), so it
+  never shares sign-ins, downloads or settings with an installed Save Garage.
+- CI builds the macOS app on Apple silicon (macos-14) and Intel (macos-13), starts it once to check that `/api/state`
+  answers, and keeps each zip as an artifact of the run.
