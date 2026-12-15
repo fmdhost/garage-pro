@@ -1130,6 +1130,26 @@ Water (with no pier or bridge for `upper`), a square with no walkable surface, o
 `problem`: `teleport_water`, `teleport_no_ground` or `out_of_range`. A missing or non-numeric `x` or `y`, or another
 `level`, is refused with HTTP 400 `bad_request`.
 
+## GET /api/compare?a=…&b=… (Garage Pro)
+
+What differs between two saves of the open download, read only (`engine/savecompare.py`, `engine/app_compare.py`; the
+page is `ui/compare.html`, linked as Compare saves in the footer). Both must be decrypted saves of this session.
+
+```
+{"same": false,
+ "a": {"file": "memory1.dat", "title": "…"}, "b": {"file": "memory2.dat", "title": "…"},
+ "money": [{"label": "Cash, Lucia", "character": "Lucia", "kind": "cash", "a": 500, "b": 12345, "difference": 11845}],
+ "sections": [{"hash": "d3f59a5e", "name": "…" | null, "status": "same" | "changed" | "onlyA" | "onlyB",
+               "bytesA": 665, "bytesB": 667, "changes": 1}],
+ "changes": [{"section": "d3f59a5e", "path": ["$0x7a47cb05", "…", 4], "labels": ["…", "…", 4],
+              "change": "value" | "onlyA" | "onlyB" | "length", "a": 500, "b": 12345}],
+ "total": 1, "truncated": false}
+```
+
+`money` is null when either save's money rows can't be read. An object or list value is shown as
+`{"kind": "object" | "list", "size": n}`. At most 1,000 changes in all and 200 per section; `total` counts every one.
+Errors: 400 `same_file`, 404 `no_slot` (with `missing`), 422 `not_comparable` (a file that isn't a story save).
+
 ## GET /api/savedata?file=…[&section=…&path=…&offset=…]
 
 Without `section`: every section of the save (`hash`, `name` where known, `bytes`, `readOnly` reason, `risky`).

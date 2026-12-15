@@ -72,3 +72,14 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   `/api/platform/status` answer from the moved sections.
 - The browser tests job also installs Playwright for Node, which `tests/test_appearance.py` needs
   (`tests/appearance_browser.mjs`); before, it skipped there.
+
+## 2026-12-15 (feature: Compare saves)
+
+- New page, Compare saves (`ui/compare.html`, `ui/compare.js`, `ui/compare.css`), linked in the footer. Pick two saves
+  of the open download and see what differs: each money row (bank, BuckMe pending, Family Savings, bed stash, each
+  character's cash) with both amounts and the difference, the sections that differ, and every value that differs,
+  with a filter. Read only: nothing is written or sent.
+- `engine/savecompare.py` does the comparison; `GET /api/compare?a=…&b=…` (`engine/app_compare.py`, documented in
+  `docs/API.md`) answers it for two open saves.
+- Tests: `tests/test_savecompare.py` (the comparison and the endpoint, synthetic saves) and
+  `tests/test_compare_page.py` (the page in Chromium against a stand-in engine; runs in the browser tests job).

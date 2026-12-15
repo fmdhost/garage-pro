@@ -1,0 +1,25 @@
+# Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE;
+# see LICENSE. Compare two saves (Garage Pro): GET /api/compare. It is not imported on its own: app.py runs it in
+# app's namespace (_include('app_compare')), so its names are app.<name> and it uses app's globals.
+
+# ---------------- Compare two saves (Garage Pro; engine/savecompare.py, docs/API.md "GET /api/compare") ----------------
+# Two saves of the open download, read side by side: which money rows, sections and values differ. Read only: nothing is
+# written, sent or kept. Both saves have to be decrypted (slot_by_file), as for every other read of a save.
+import savecompare
+
+
+def compare_view(query):
+    """GET /api/compare?a=<file>&b=<file>: (status, body) for H._send. 404 no_slot when either isn't an open,
+    decrypted save of this session; 400 same_file when both name one; 422 not_comparable when one can't be read."""
+    names = [(query.get(k) or [''])[0] for k in ('a', 'b')]
+    if names[0] == names[1]:
+        return 400, {'error': 'same_file'}
+    slots = [slot_by_file(n) if STATE.get('session') else None for n in names]
+    if not all(slots):
+        return 404, {'error': 'no_slot', 'missing': [n for n, s in zip(names, slots) if not s]}
+    try:
+        out = savecompare.compare(slot_bytes(slots[0]), slot_bytes(slots[1]))
+    except (money.SaveError, ValueError) as e:
+        return 422, {'error': 'not_comparable', 'detail': str(e)[:200]}
+    titles = [s.get('title') for s in slots]
+    return 200, dict(out, a={'file': names[0], 'title': titles[0]}, b={'file': names[1], 'title': titles[1]})

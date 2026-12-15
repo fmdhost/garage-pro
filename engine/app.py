@@ -3730,6 +3730,9 @@ _include('app_vodka')
 # ---------------- Encrypted PS5 saves: engine/app_encsaves.py, run here in app's namespace (moved there in Garage Pro) ----------------
 _include('app_encsaves')
 
+# ---------------- Compare two saves: engine/app_compare.py, run here in app's namespace (Garage Pro) ----------------
+_include('app_compare')
+
 
 class H(BaseHTTPRequestHandler):
     server_version = "SaveGarage"
@@ -4079,6 +4082,9 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, savebrowse.node(b, int(q['section'][0], 16), p, offset, 200))
             except Exception as e:
                 return self._send(400, {'error': 'bad_request', 'detail': repr(e)[:300]})
+        if path == '/api/compare':                      # Garage Pro: what differs between two open saves
+            status, body = compare_view(parse_qs(url.query))
+            return self._send(status, body)
         if path == '/api/world':                        # time of day, health and armour, the characters, levels, capacities, the map and the position (the Teleport tab, while savedit.TELEPORT is on)
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
