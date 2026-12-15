@@ -27,8 +27,8 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   array gives mode I;16 by itself.
 - `tests/test_saveline.py`: `test_translated_in_every_language` read key lists from the maintainer's own folder
   (`/home/helm/...`); it now skips when they are not there, like the other tests that need them.
-- Known, not fixed yet: `tests/test_mac_launcher_157.py::test_network_error_says_check_your_internet` fails on Linux
-  here and on upstream main alike (the macOS launcher from `scripts/package_release.sh`).
+- `tests/test_mac_launcher_157.py::test_network_error_says_check_your_internet` passes on GitHub's Ubuntu runners but
+  failed in one Linux sandbox, on upstream main as well; not changed.
 - `requirements-dev.txt` adds numpy and Pillow, which several tests and `tools/` generators import. Playwright stays
   optional: the browser tests skip without it.
 - `scripts/run_tests.py` runs a failed file once more on its own. A pass then counts, but the file is listed as flaky
