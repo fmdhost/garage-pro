@@ -53,6 +53,12 @@ else:
     import fcntl
 
 REPO = 'NotHGM/save-garage'
+# Garage Pro: this is a modified version, and Save Garage's releases are signed builds of the official app. Installing
+# one would replace this fork's code with upstream's, so a Garage Pro copy never checks for, downloads or installs them:
+# every layout reads as a source checkout ('checkout'), and the check thread doesn't start. Pull upstream changes into
+# the fork with git instead. GARAGE_PRO_OFFICIAL_UPDATES=1 restores the official behaviour (the tests use it to
+# exercise the upstream update code as it is).
+FORK = os.environ.get('GARAGE_PRO_OFFICIAL_UPDATES') != '1'
 # The public half of the release key (Ed25519, raw 32 bytes), fingerprint
 # SHA256:869f51ec785be3965a30092c9f9efab9a553096f3d6e95ed585ab691ab325e0a (the SHA-256 of these bytes). Only a
 # SHA256SUMS.txt signed with its private key is ever installed. The private key is kept by the maintainer, outside every
@@ -304,7 +310,7 @@ def detect(root, version, desktop, platform=None, executable=None, frozen=None, 
     exe = Path(executable or EXECUTABLE)
     root = Path(root).resolve()
     out = Layout(root, desktop=desktop)
-    if in_git(root):
+    if FORK or in_git(root):
         out.why = 'checkout'
         return out
     install = exe.resolve().parent if frozen else root.parent
@@ -1053,6 +1059,8 @@ class Updater:
         self.wake.set()
 
     def start(self):
+        if FORK:
+            return                              # Garage Pro: no checks against Save Garage's releases (see FORK)
         if self.thread is None:
             self.thread = threading.Thread(target=self._loop, name='update-check', daemon=True)
             self.thread.start()

@@ -9,6 +9,8 @@ import pytest
 # 1.57.0: no test asks savegarage.dev for the 3D models' grant (engine/assetgrant.py), even in a checkout that has a
 # relay.token; tests/test_assetgate_157.py gives the engine its own asker.
 os.environ.setdefault('SAVEGARAGE_ASSET_GRANT_URL', 'off')
+# the upstream updater tests run the official update code; tests/test_garagepro_fork.py checks the fork's own mode
+os.environ.setdefault('GARAGE_PRO_OFFICIAL_UPDATES', '1')
 
 # Garage Pro: the tests never reach the internet. Every fake (GarlicSaves, the backup service, a PS5, the local worker)
 # listens on loopback, so only loopback stays reachable; anything else fails at once with "connection refused" instead

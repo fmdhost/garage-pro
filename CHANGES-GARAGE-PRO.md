@@ -35,3 +35,15 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   in the summary and the JSON report. `tests/test_prioroute_160.py::test_priority_goes_back_while_the_free_queue_is_closed`
   is one: on a busy machine GarlicSaves' fake can finish before the race reports that it went back, so the progress
   event it checks for never comes. That is a timing question in the test, not a wrong result (the routing event is there).
+
+## 2026-12-15 (phase 2: fork safety)
+
+- The official updater is off in Garage Pro (`engine/updater.py`, `FORK`). Save Garage's signed releases are builds of
+  the official app, so installing one would replace this fork's code. Every layout now reads as a source checkout and
+  the check thread never starts; upstream changes come in through git (`git fetch upstream`).
+  `GARAGE_PRO_OFFICIAL_UPDATES=1` restores the upstream behaviour, and the test suite sets it so the upstream updater
+  tests still run the real update code.
+- `tests/test_garagepro_fork.py` checks that, and that the README, the page footer and the Credits view keep the
+  "Based on Save Garage by NotHGM" line and say this is a modified version.
+- CI has a second job, "browser tests", that installs Playwright and Chromium and runs the tests that drive the page
+  in a real browser (the four shards skip them).

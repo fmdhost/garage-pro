@@ -45,3 +45,31 @@ jobs:
         with:
           name: test-report-${{ matrix.shard }}
           path: build_out/test-report-${{ matrix.shard }}.json
+
+  browser:
+    # the tests that drive the page in a real browser; the shards above skip them because Playwright isn't installed there
+    name: browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies and Chromium
+        run: |
+          python -m pip install -r requirements-dev.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Run browser tests
+        run: python scripts/run_tests.py -j 1 --timeout 900 --report build_out/test-report-browser.json $(grep -l playwright tests/test_*.py)
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-browser
+          path: build_out/test-report-browser.json
