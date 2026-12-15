@@ -33,9 +33,10 @@ sys.path.insert(0, str(ENGINE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import app
 from test_page_version import get
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 MAIN = (ENGINE / 'main.py').read_text('utf-8')
-APP = (ENGINE / 'app.py').read_text('utf-8')
+APP = app_source()
 BOOTSTRAP = (ENGINE / 'bootstrap.py').read_text('utf-8')
 
 

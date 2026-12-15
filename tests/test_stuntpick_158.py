@@ -29,6 +29,7 @@ import featurelib as fl
 import nodescript
 import savedit
 import test_stunt_counties as tsc
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -303,7 +304,7 @@ class Page(unittest.TestCase):
             self.assertIn("a === '%s'" % act, JS)
         self.assertIn("el.hasAttribute('data-sp-q')", JS)
         self.assertIn("(C.stunts?.groups || []).flatMap(g => g.doneKeys || [])", JS)   # the Teleport map ticks the jumps too
-        app = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        app = app_source()
         self.assertIn("savedit.stunt_edits(savedit.section(slot_bytes(slot), money.SEC_STAT), ids, opts, picks)", app)
 
     def test_strings_in_all_13_languages(self):

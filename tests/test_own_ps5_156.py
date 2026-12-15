@@ -26,6 +26,7 @@ import relayworker  # noqa: E402
 from fake_helper import HELLO, Helper, closed_port  # noqa: E402
 from test_backup_service import post  # noqa: E402
 from test_key_backup import LOCAL, REMOTE, FakeRelayKeys, ask, slow_garlic  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 TOKEN = 'ab' * 32
 OWN = b'O' * 40
@@ -515,7 +516,7 @@ class WithoutSignIn(AppCase):
             self.assertIs(app.enc_backend(), app._CRYPTO_FALLBACK)
             with patch.object(app, 'same_subnet', return_value=True):
                 self.assertTrue(app.public_state()['ownPs5']['alone'])
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertIn('path in NEEDS_SIGNIN and not G.key and not own_alone()', src)
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         self.assertIn('!st.garlic.signedIn && !st.ownPs5?.alone', js)

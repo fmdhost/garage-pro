@@ -31,10 +31,11 @@ import money
 import nodescript
 import test_charlooks_157 as CL
 import test_bodysliders_1591 as BS
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-SRV = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+SRV = app_source()
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW')
 SAVES = pathlib.Path('/home/helm/projects/gta-6-save/saves')
 PS5_ZIP = SAVES / 'Grand_Theft_Auto_VI_PPSA01547_dec_MANDY.zip'

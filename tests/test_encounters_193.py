@@ -18,6 +18,7 @@ import encounters as E  # noqa: E402
 import featurelib as fl  # noqa: E402
 import money  # noqa: E402
 import savedit  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FEAT = '/home/helm/projects/gta-6-save/research_scratch/features/saves/'
@@ -199,7 +200,7 @@ class Page(unittest.TestCase):
             self.assertNotIn(s, js)
         self.assertNotIn('more kinds of encounter', js)
         self.assertIn("ecOk === 1 ? '1 can be reset' : `${nf.format(ecOk)} can be reset`", js)   # two families since 1.61.0
-        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        app = app_source()
         self.assertIn("('encounters', lambda: encounters.read(b))", app)
 
     def test_translated_in_every_language(self):

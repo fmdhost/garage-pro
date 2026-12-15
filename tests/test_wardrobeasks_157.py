@@ -30,6 +30,7 @@ import storyhair as SH
 import tryonpieces as TP
 import test_outfits as T
 from test_costume_pieces import edit, refusal
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text('utf-8')
@@ -171,7 +172,7 @@ class AddByCode(unittest.TestCase):
 
     def test_the_page(self):
         self.assertIn("api('/api/item-code?code='", APP)
-        self.assertIn("if path == '/api/item-code':", (ROOT / 'engine' / 'app.py').read_text('utf-8'))
+        self.assertIn("if path == '/api/item-code':", app_source())
         self.assertIn('${icMain(s, who)}', APP)                                          # first in Tools & hair
         self.assertGreaterEqual(APP.count('data-act="ic-open"'), 2)                       # linked from Clothing and the Barber
         self.assertIn("['Add by item code', [W_EDIT, W_WD, 'Tools & hair']", APP)          # the page's search

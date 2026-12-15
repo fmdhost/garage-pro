@@ -1,110 +1,87 @@
 # Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-# Usage: python scripts/split_app_block.py engine/app.py FIRST_LINE LAST_LINE MODULE_NAME "Title"
-"""Move a contiguous block of top-level code out of engine/app.py into its own module, keeping every name reachable
-as app.<name> and keeping app's globals live for the moved code (it reads them as A.<name>, A being the app module)."""
-import ast, builtins, sys
+"""Move one section of engine/app.py into engine/<module>.py without changing what it does.
+
+    python scripts/split_app_block.py engine/app.py FIRST_LINE LAST_LINE app_<name> "Title"
+
+The lines go to the new file word for word. In their place app.py gets one call, _include('<module>'), which runs that
+file's code in app's own namespace at that point of the start-up: every name it defines is app.<name> as before, it sees
+app's globals (and every test patch of them) as before, and module-level code runs in the same order. Only the place the
+text lives changes. app.py gets the _include helper once, and the three PyInstaller build scripts get a
+--hidden-import for the new module, so a packaged build carries it (tests/test_garagepro_split.py checks both).
+
+The block must be whole top-level statements: the script refuses one that doesn't parse on its own.
+"""
+import ast
+import re
+import sys
 from pathlib import Path
 
-app_path, first, last, modname, title = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
-lines = app_path.read_text(encoding='utf-8').split('\n')
-block = lines[first - 1:last]
-rest = lines[:first - 1] + lines[last:]
-blk_src = '\n'.join(block)
-tree = ast.parse(blk_src)
+HELPER_MARK = 'def _include(name):'
+HELPER = '''
 
-def top_names(body):
-    out = set()
-    for n in body:
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            out.add(n.name)
-        elif isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
-            for tg in (n.targets if isinstance(n, ast.Assign) else [n.target]):
-                for x in ast.walk(tg):
-                    if isinstance(x, ast.Name):
-                        out.add(x.id)
-        elif isinstance(n, (ast.Import, ast.ImportFrom)):
-            for a in n.names:
-                out.add((a.asname or a.name).split('.')[0])
-        elif isinstance(n, (ast.If, ast.Try, ast.With, ast.For)):
-            out |= top_names(getattr(n, 'body', []) + getattr(n, 'orelse', []) + getattr(n, 'finalbody', []) +
-                             [h for x in getattr(n, 'handlers', []) for h in x.body])
-    return out
+def _include(name):
+    """Garage Pro: run engine/<name>.py here, in this module's own namespace, as if its lines stood where the call is.
+    Sections of this file moved there word for word (scripts/split_app_block.py); every name they define is still
+    app.<name>, and they see this module's globals as before. The code is taken through the import system's loader, so
+    a packaged build (each build script names the module with --hidden-import) runs its compiled copy."""
+    import importlib.util
+    spec = importlib.util.find_spec(name)
+    code = spec.loader.get_code(name) if spec is not None and spec.loader is not None else None
+    if code is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.py')
+        with open(path, encoding='utf-8') as f:
+            code = compile(f.read(), path, 'exec')
+    exec(code, globals())
+'''
+BUILD_SCRIPTS = ('scripts/build_windows.bat', 'scripts/build_linux.sh', 'scripts/build_macos.sh')
 
-moved = top_names(tree.body)
-app_globals = top_names(ast.parse('\n'.join(rest)).body) - moved
-for n in tree.body:
-    for x in ast.walk(n):
-        if isinstance(x, ast.Global):
-            sys.exit('global statement in block: %r' % x.names)
 
-def bound_in(fn):
-    """Names local to a function (Python's rule: assigned anywhere in it, or a parameter)."""
-    out = set()
-    a = fn.args
-    for arg in a.posonlyargs + a.args + a.kwonlyargs + [a.vararg, a.kwarg]:
-        if arg is not None:
-            out.add(arg.arg)
-    for x in ast.walk(fn):
-        if x is fn:
+def main():
+    app_path, first, last, modname, title = Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]
+    if not re.fullmatch(r'app_[a-z0-9_]+', modname):
+        sys.exit('module name must look like app_<name>')
+    root = app_path.resolve().parent.parent
+    lines = app_path.read_text(encoding='utf-8').split('\n')
+    block = lines[first - 1:last]
+    try:
+        ast.parse('\n'.join(block))
+    except SyntaxError as e:
+        sys.exit('lines %d-%d are not whole statements: %s' % (first, last, e))
+    for l in block:
+        if re.match(r'(class H\(|def main\(|if __name__)', l):
+            sys.exit('the block holds %r: the HTTP handler and the start-up stay in app.py' % l.strip())
+
+    head = ('# Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE;\n'
+            '# see LICENSE. %s: a section of engine/app.py, moved here word for word. It is not imported on its own:\n'
+            "# app.py runs it in app's namespace (_include('%s')), so its names are app.<name> and it uses app's globals.\n\n"
+            % (title, modname))
+    out = root / 'engine' / (modname + '.py')
+    if out.exists():
+        sys.exit('%s exists already' % out)
+    out.write_text(head + '\n'.join(block).rstrip() + '\n', encoding='utf-8')
+
+    shim = ["# ---------------- %s: engine/%s.py, run here in app's namespace (moved there in Garage Pro) ----------------"
+            % (title, modname), "_include('%s')" % modname]
+    new = lines[:first - 1] + shim + lines[last:]
+    src = '\n'.join(new)
+    if HELPER_MARK not in src:
+        # after the last top-level import of the opening import block
+        at = max(i for i, l in enumerate(new[:60]) if re.match(r'(import|from) \S', l))
+        new = new[:at + 1] + HELPER.split('\n') + new[at + 1:]
+        src = '\n'.join(new)
+    app_path.write_text(src, encoding='utf-8')
+
+    for rel in BUILD_SCRIPTS:
+        p = root / rel
+        s = p.read_text(encoding='utf-8')
+        if '--hidden-import %s ' % modname in s or s.rstrip().endswith('--hidden-import ' + modname):
             continue
-        if isinstance(x, ast.Name) and isinstance(x.ctx, (ast.Store, ast.Del)):
-            out.add(x.id)
-        elif isinstance(x, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            out.add(x.name)
-        elif isinstance(x, (ast.Import, ast.ImportFrom)):
-            for al in x.names:
-                out.add((al.asname or al.name).split('.')[0])
-        elif isinstance(x, ast.ExceptHandler) and x.name:
-            out.add(x.name)
-        elif isinstance(x, ast.arg):
-            out.add(x.arg)                      # lambdas and nested functions: their params shadow too
-    return out
+        s2, n = re.subn(r'--hidden-import app ', '--hidden-import app --hidden-import %s ' % modname, s, count=1)
+        if n != 1:
+            sys.exit('%s: no "--hidden-import app " to add %s after' % (rel, modname))
+        p.write_text(s2, encoding='utf-8')
+    print('moved %d lines (%d-%d) to engine/%s.py' % (len(block), first, last, modname))
 
-edits = []                                   # (line, col, name)
-def visit(node, local):
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
-        local = local | (bound_in(node) if not isinstance(node, ast.Lambda) else {a.arg for a in node.args.args})
-    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in app_globals and node.id not in local:
-        edits.append((node.lineno, node.col_offset, node.id))
-    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id in app_globals and node.id not in local:
-        sys.exit('block assigns app global %s at line %d' % (node.id, node.lineno + first - 1))
-    for c in ast.iter_child_nodes(node):
-        visit(c, local)
-for n in tree.body:
-    visit(n, set())
 
-blines = blk_src.split('\n')
-for ln, col, name in sorted(edits, reverse=True):
-    s = blines[ln - 1]
-    assert s[col:col + len(name)] == name, (ln, col, name, s)
-    blines[ln - 1] = s[:col] + 'A.' + name + s[col + len(name):]
-
-names = sorted(moved)
-header = '''# Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""%s
-
-Moved out of engine/app.py unchanged in Garage Pro (phase 2), except that every name it uses from app is read as
-A.<name>, A being the app module itself: app's settings and state (DATA, CFG, G, ...), and test patches of them, stay
-the ones this code sees. app.py imports every name here back (app.%s), so callers and tests use them as before.
-"""
-import sys
-
-A = sys.modules['app']                      # app.py imports this module part-way through; see the note above
-''' % (title, names[0])
-body = '\n'.join(blines).rstrip() + '\n'
-footer = '\n\n__all__ = %s\n' % repr(names)
-mod = app_path.parent / (modname + '.py')
-mod.write_text(header + '\n\n' + body + footer, encoding='utf-8')
-
-shim = ['# ---------------- %s: engine/%s.py (moved there in Garage Pro; every name is still app.<name>) ----------------'
-        % (title, modname),
-        "sys.modules.setdefault('app', sys.modules[__name__])   # run as a script, this module is __main__",
-        'from %s import *  # noqa: E402,F401,F403' % modname,
-        '']
-new = lines[:first - 1] + shim + lines[last:]
-src = '\n'.join(new)
-import re
-if not any(re.match(r'import\b.*\bsys\b', l) for l in new):
-    sys.exit('app.py has no top-level import sys')
-app_path.write_text(src, encoding='utf-8')
-print('moved', len(block), 'lines,', len(names), 'names,', len(edits), 'references rewritten to A.<name>')
+if __name__ == '__main__':
+    main()

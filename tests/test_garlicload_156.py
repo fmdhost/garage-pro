@@ -34,6 +34,7 @@ import app  # noqa: E402
 import garlic  # noqa: E402
 from test_garlic_load import SCALE, FakeGarlicSaves, after  # noqa: E402
 from test_retry_decrypt import CONSOLE, make_download_session, make_jsav, request, write_decrypted_slot  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 AUTO = 'sdimg_sce_sdmemory'
 MANUAL = ['sdimg_SAVEDATASARC%04d' % i for i in range(15)]
@@ -528,7 +529,7 @@ class Limits(unittest.TestCase):
             self.assertTrue(app.G.limited())
             self.assertEqual(app.G.limits.path, Path(d) / app.LIMITS_FILE)
             self.assertIn('GarlicSaves rate limit', app.JOB['log'][-1]['m'])
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         main = src[src.index('def main():'):]
         self.assertLess(main.index('keep_limits()'), main.index('ThreadingHTTPServer('))
 

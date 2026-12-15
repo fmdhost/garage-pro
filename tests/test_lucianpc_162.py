@@ -30,6 +30,7 @@ import charlooks as L
 import featurelib as fl
 import player as P
 import test_mandysave_157 as MS
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEV = pathlib.Path('/home/helm/projects/gta-6-save/saves')
@@ -221,7 +222,7 @@ class ShowDetails(unittest.TestCase):
 
     def test_patch_logs_the_reason(self):
         """Save edits (app.patch_prepare, an Xbox download's save among them) puts the look's note in the job log."""
-        src = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        src = app_source()
         body = src[src.index('def patch_prepare('):src.index('def date_edited(')]
         self.assertIn("x.get('what') == 'charlooks' and x.get('note')", body)
         self.assertIn("log_lines(str(x['note']))", body)

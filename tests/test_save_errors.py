@@ -12,6 +12,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / 'engine'
@@ -62,7 +63,7 @@ def engine_codes():
         for c in cs:
             codes.setdefault(c, set()).add(m)
     out = {'save_' + c: ms for c, ms in codes.items()}
-    app = (ENGINE / 'app.py').read_text('utf-8')
+    app = app_source()
     prep = app[app.index('def patch_prepare('):app.index('def patch_finish(')]
     for c in re.findall(r"Fail\('(save_[a-z0-9_]+)'", prep):
         out.setdefault(c, set()).add('app')

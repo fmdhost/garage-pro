@@ -19,6 +19,7 @@ I18N = ROOT / 'ui' / 'i18n'
 JS = (ROOT / 'ui' / 'i18n.js').read_text('utf-8')
 sys.path.insert(0, str(ROOT / 'engine'))
 import garmentnames_i18n as N  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 LANGS_JS = JS.split('const LANGS = ', 1)[1].split(';', 1)[0]
 PAGE_LANGS = re.findall(r"\['([a-zA-Z-]+)', '([^']+)'\]", LANGS_JS)
@@ -56,7 +57,7 @@ class Registered(unittest.TestCase):
         self.assertIn("'zh-TW'", nospace)
 
     def test_engine_accepts_the_code(self):
-        app = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        app = app_source()
         rx = re.search(r"re\.fullmatch\(r'(\[a-zA-Z\]\{2\}[^']*)', lang\)", app).group(1)
         self.assertTrue(re.fullmatch(rx, 'zh-TW'))
 

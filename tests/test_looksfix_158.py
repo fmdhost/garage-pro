@@ -19,6 +19,7 @@ import featurelib as fl
 import player as P
 import savedit
 import test_mandysave_157 as MS
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOOKS = (('lucia', 'mandy'), ('lucia', 'valentina'), ('lucia', 'andy'), ('lucia', 'nicole'), ('jason', 'drequan'))
@@ -139,7 +140,7 @@ class OddCache(unittest.TestCase):
         out, plog = savedit.apply(b, {'charLooks': {'experimental': True, 'lucia': {'preset': 'mandy'}}})
         x = next(x for x in plog if x.get('what') == 'charlooks')
         self.assertEqual(x['cacheSkipped'], 'short')
-        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        app = app_source()
         self.assertIn("if x.get('what') == 'charlooks' and x.get('note'):", app)
         self.assertIn("log_lines(str(x['note']))", app)          # 1.62.0 (lucianpc-162): the note in whole lines
 

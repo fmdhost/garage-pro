@@ -40,8 +40,9 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(ROOT / 'vendor'), str(ROOT / 'engine' / 'workers'), str(ROOT / 'engine'), str(HERE)]
 import test_mobile_engine as tm     # noqa: E402  (the simulated PS5, the fake key service, job_pair/job_upload runners)
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
-APP = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+APP = app_source()
 SEARCH = b'SRCH * HTTP/1.1\ndevice-discovery-protocol-version:00030010\n'
 
 

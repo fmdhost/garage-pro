@@ -29,6 +29,7 @@ import garlic  # noqa: E402
 import garlicstats  # noqa: E402
 import test_problem_cards as pc  # noqa: E402
 from test_retry_decrypt import request  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 GS_BLOCK = JS[JS.index('  // ---- GarlicSaves right now (1.59.0)'):JS.index('  function problemOf(err, ctx = {}) {')]
@@ -342,7 +343,7 @@ class Load(unittest.TestCase):
         self.assertIn('GS_EVERY = 30000, GS_ERROR_FOR = 600000', GS_BLOCK)
 
     def test_engine_never_asks_from_a_job(self):
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         # 1.59.1: the page's route, and garlic_usable, asked only in the background while a save job waits on a busy
         # backup service (FailoverGarlic.garlic_up) or before a busy relay console is asked for keys: no job waits for it
         self.assertEqual(src.count('GARLIC_STATS.get()'), 2)

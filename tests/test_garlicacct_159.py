@@ -34,6 +34,7 @@ ROOT = HERE.parent
 sys.path[:0] = [str(HERE), str(ROOT / 'engine')]
 import app  # noqa: E402
 import garlic  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 SIGNIN_VIEW = JS[JS.index('  function viewSignin() {'):JS.index('  // on a step whose task goes through GarlicSaves, while not signed in')]
@@ -354,7 +355,7 @@ class Page(unittest.TestCase):
         self.assertEqual(JS.count("'/api/signin'"), 1)
         self.assertEqual(len(re.findall(r'goSignIn\([^)]*, true\)', JS)), 1)
         self.assertIn("if (a === 'signin') { goSignIn(b.dataset.back, true); return; }", JS)
-        engine = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        engine = app_source()
         self.assertEqual(re.findall(r'(?<!def )signin_start\(\)', engine), ['signin_start()'])   # the route only
         self.assertEqual(re.findall(r'G\.sign_in\(', engine), ['G.sign_in('])
 

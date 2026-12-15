@@ -187,7 +187,8 @@ class Argv(Base):
 
     def test_no_call_site_can_turn_the_check_off(self):
         # in the source itself: no curl line anywhere passes --ssl-no-revoke, -k or --insecure
-        for name in ('garlic.py', 'updater.py', 'relayworker.py', 'installtoken.py', 'app.py'):
+        for name in ('garlic.py', 'updater.py', 'relayworker.py', 'installtoken.py', 'app.py') + tuple(
+                sorted(p.name for p in (ROOT / 'engine').glob('app_*.py'))):     # Garage Pro: sections moved out of app.py
             text = (ROOT / 'engine' / name).read_text(encoding='utf-8')
             self.assertNotIn("'--ssl-no-revoke'", text, name)
             self.assertNotIn("'--insecure'", text, name)

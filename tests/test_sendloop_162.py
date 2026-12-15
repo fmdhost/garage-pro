@@ -42,6 +42,7 @@ import app  # noqa: E402
 import nodescript  # noqa: E402
 from test_platforms import money_jsav  # noqa: E402
 from test_recovery import OWNER, SLOT, make_session  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
@@ -302,7 +303,7 @@ console.log(JSON.stringify({kept: keptCard(st), any: anySaveCard(st)}));
         for start, end in (('  const fromHere', '  // the Edit step for a file open on its own'),
                            ('  const keptFileCard', '  // the open download has saves but no edits saved')):
             self.assertNotIn('—', between(JS, start, end))
-        self.assertNotIn('—', between((ROOT / 'engine' / 'app.py').read_text('utf-8'), 'FROM_DOWNLOAD =', 'def open_decrypted('))
+        self.assertNotIn('—', between(app_source(), 'FROM_DOWNLOAD =', 'def open_decrypted('))
 
 
 if __name__ == '__main__':

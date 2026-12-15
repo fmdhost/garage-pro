@@ -33,6 +33,7 @@ import garlic  # noqa: E402
 import test_problem_cards as pc  # noqa: E402
 import test_garlicacct_159 as ga  # noqa: E402
 import test_garlicdone_1591 as gd  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
@@ -274,7 +275,7 @@ class Route(ga.Signed):
         self.assertEqual(self.route(dict(self.STATS, closed=None), True), ('priority', True))
 
     def test_wired(self):
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertEqual(src.count('garlic_up=garlic_route, priority=lambda: account_priority())'), 2)   # lazy: build_backends() runs at import, before account_priority is defined
         self.assertIn("RELAY['r'].garlic_up = garlic_usable", src)
 
@@ -532,7 +533,7 @@ class Line(unittest.TestCase):
         self.assertEqual(self.job(None)[0], 1)
 
     def test_wired(self):
-        self.assertIn('G.priority = lambda: account_priority()', (ROOT / 'engine' / 'app.py').read_text('utf-8'))
+        self.assertIn('G.priority = lambda: account_priority()', app_source())
 
 
 if __name__ == '__main__':

@@ -43,6 +43,7 @@ sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'vendor'), str(HERE)]
 import app  # noqa: E402
 import garlic  # noqa: E402
 import nodescript  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
@@ -99,7 +100,7 @@ class TheFacts(unittest.TestCase):
     def test_the_transfer_code_waits_30_s_and_the_send_back_keeps_that(self):
         import poc.dt_ppr_client as ppr
         self.assertEqual(ppr.ORACLE_WAIT, 30)
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         upload = src[src.index('def job_upload('):src.index('# ---------------- HTTP ----------------')]
         self.assertNotIn('oracle_env()', upload)                           # DT_ORACLE_WAIT is a download's and a pairing's
         self.assertEqual(app.PS5_KEY_MINUTES, 8)

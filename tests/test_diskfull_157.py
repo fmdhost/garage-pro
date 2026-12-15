@@ -26,9 +26,10 @@ sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import app
 from test_recovery import make_session, post, SLOT
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
-ENGINE = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+ENGINE = app_source()
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
 MB = 1024 * 1024
 

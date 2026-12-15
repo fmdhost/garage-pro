@@ -29,6 +29,7 @@ import removeclothes as R
 import savedit
 import test_outfits as T
 from test_remove_clothing import lucia_garments, owned
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 P = '/home/helm/projects/gta-6-save/research_scratch/'
@@ -177,7 +178,7 @@ class App(unittest.TestCase):
         self.assertEqual(app.patch_edits({'slotsCleanup': {'bankRows': ['lucia']}})['slotsCleanup'], {'bankRows': ['lucia']})
         with self.assertRaises(ValueError):
             app.patch_edits({'slotsCleanup': ['lucia']})
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertIn("out['slots'] = invslots.status(b)", src)
         self.assertIn("for part in ('removeItems', 'removeClothing', 'slotsCleanup'):", src)   # the Completion preview
 

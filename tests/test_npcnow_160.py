@@ -21,6 +21,7 @@ import app
 import charlooks as L
 import test_charlooks_157 as CL
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -92,7 +93,7 @@ class Engine(unittest.TestCase):
 
     def test_route(self):
         """GET /api/charlooks/now answers slot_looks_now for the save named, and no_slot for any other."""
-        src = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        src = app_source()
         i = src.index("if path == '/api/charlooks/now':")
         self.assertIn('return self._send(200, slot_looks_now(slot))', src[i:i + 600])
         self.assertIn("return self._send(404, {'error': 'no_slot'})", src[i:i + 600])
@@ -102,7 +103,7 @@ class Engine(unittest.TestCase):
         and only reading was added (no write in slot_looks_now)."""
         self.assertEqual(mandy(), mandy())
         self.assertEqual(L.read(mandy())['characters']['lucia']['now'], 'mandy')
-        src = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        src = app_source()
         body = src[src.index('def slot_looks_now'):src.index('def slot_garage')]
         for w in ('write_bytes', 'write_text', 'write_whole', 'apply('):
             self.assertNotIn(w, body)

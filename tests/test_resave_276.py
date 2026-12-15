@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / 'engine'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import app
 from test_recovery import SLOT
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 
 def enospc(name=None):
@@ -196,7 +197,7 @@ class Resave(Session):
         self.assertIn('put back %s as it was before' % SLOT, log.call_args[0][0])
 
     def test_startup_settles_before_the_page_opens(self):
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         main = src[src.index('def main():'):src.index("if __name__ == '__main__':")]
         self.assertLess(main.index('settle_all_swaps()'), main.index('ThreadingHTTPServer('))
 

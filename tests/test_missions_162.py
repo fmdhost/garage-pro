@@ -37,6 +37,7 @@ import missionbios  # noqa: E402
 import missionbios_gtabase as G  # noqa: E402
 import missions as MS  # noqa: E402
 import tasks  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -514,7 +515,7 @@ class Page(unittest.TestCase):
         self.assertIn("if (S.tab === 'missions') return S.missions[s.file]?.failed", APP)
         self.assertIn("await api('/api/missions?file=' + encodeURIComponent(file))", APP)
         self.assertRegex(APP, r"\['Missions', \[W_EDIT\], '[^']*story missions[^']*', \{tab: 'missions'\}\]")
-        src = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        src = app_source()
         self.assertIn("if path == '/api/missions':", src)
         self.assertIn('return self._send(200, missions.read(slot_bytes(slot)))', src)
 

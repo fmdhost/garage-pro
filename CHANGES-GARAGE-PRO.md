@@ -50,11 +50,23 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 
 ## 2026-12-15 (phase 2: splitting engine/app.py)
 
-- The "Saves from other platforms" and "VODKA saves" sections (502 lines: `platform_*`, `vodka_*`, `PLATFORM_*`) moved
-  from `engine/app.py` to `engine/app_platforms.py`. The code is unchanged except that each name it uses from app is
-  read as `A.<name>` (A = the app module), so app's state and any test patch of it stay what that code sees, and
-  `app.py` imports every moved name back, so `app.platform_store(...)` and the rest work as before.
-- `scripts/split_app_block.py` does such a move: it finds the block's top-level names, rewrites references to app's
-  other globals as `A.<name>` (leaving locals and parameters alone), refuses a block that assigns an app global, and
-  leaves a two-line import in app.py. Before moving a block, check that no test patches one of its own names
-  (`patch.object(app, '<name>')`): moved code calls its neighbours directly, so such a patch would no longer reach it.
+- `engine/app.py` went from 11,567 to 5,216 lines. Eleven sections moved, word for word, to their own files:
+  `app_signin.py` (GarlicSaves sign-in), `app_otheraccount.py` (sending to another account on the same PS5),
+  `app_detail.py` (detail data for the editor), `app_decrypt.py` (decrypt on demand), `app_removed.py` (saves taken
+  out of a send-back), `app_statecache.py` (folder scans kept for /api/state), `app_encfirst.py` (the save ready before
+  the delete step), `app_xboxsaves.py` (Xbox-format saves), `app_platforms.py` (saves from other platforms),
+  `app_vodka.py` (VODKA saves) and `app_encsaves.py` (encrypted PS5 saves).
+- They are not separate modules with their own globals. In each section's place app.py calls `_include('<name>')`,
+  which runs that file's code in app's own namespace at that point of the start-up. So every name is still
+  `app.<name>`, the code sees app's globals and every test patch of them, and module-level code runs in the same order
+  as before: only where the text lives changed. `_include` takes the code through the import system's loader, so a
+  packaged build runs its compiled copy, and each build script names the sections with `--hidden-import`.
+- The HTTP handler (`class H`), `main()` and the start-up stay in app.py.
+- `scripts/split_app_block.py FIRST LAST app_<name> "Title"` moves a section this way and updates the build scripts.
+  `tests/test_garagepro_split.py` checks that every section is run exactly once, is in all three builds, and that its
+  functions use app's globals.
+- 37 tests read app.py as text to check that a line is there. They now read app.py plus the sections
+  (`tests/appsource.py`, `app_source()`), and the tests that check each engine file for a rule (child processes get
+  stdin, no curl line turns certificate checks off) check the sections too.
+- Checked with a packaged Linux build (`scripts/build_linux.sh`): it starts, and `/api/state` and
+  `/api/platform/status` answer from the moved sections.

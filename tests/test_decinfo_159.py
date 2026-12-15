@@ -33,6 +33,7 @@ import app  # noqa: E402
 import garlic  # noqa: E402
 import nodescript  # noqa: E402
 from test_retry_decrypt import CONSOLE, make_download_session, make_jsav, write_decrypted_slot  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
@@ -399,7 +400,7 @@ class Rules(unittest.TestCase):
         self.assertNotIn('http', DEC_BLOCK)
         self.assertNotIn(EM, DEC_BLOCK)
         self.assertNotRegex(DEC_BLOCK, r'About \$\{|minutes to go|left\b|ETA|eta\b')    # never a time to come
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         eng = src[src.index('def decrypt_note('):src.index('def _queue_decrypt(')]
         code = eng[eng.index('"""', eng.index('"""') + 3) + 3:]       # past its docstring, which names the stages
         self.assertNotIn('riorit', but_for_holders(code).lower())

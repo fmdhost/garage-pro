@@ -29,6 +29,7 @@ import player as P
 import test_charlooks_157 as CL
 import test_mandysave_157 as MS
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -177,7 +178,7 @@ class Data(unittest.TestCase):
         """A compact module (the size the research note gives), loaded only with Character looks."""
         size = (ROOT / 'engine' / 'charlooksnpc.py').stat().st_size
         self.assertLess(size, 450_000)
-        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        app = app_source()
         self.assertNotIn('import charlooksnpc', app)
         self.assertFalse(re.search(r'^import charlooks\b', app, re.M))
 
@@ -284,7 +285,7 @@ class Api(unittest.TestCase):
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
         self.assertLess(len(json.dumps(g)), 570_000)              # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB
         # 1.62.0 (gangpeds): 90 more looks (PTT Youngin$, San4San hairstyles), about 40 KB
-        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        app = app_source()
         self.assertIn("charlooks.read(b, lazy=True)", app)
         self.assertIn("path == '/api/charlooks/presets'", app)
         self.assertIn("CL_MORE ||= api('/api/charlooks/presets')", APP)

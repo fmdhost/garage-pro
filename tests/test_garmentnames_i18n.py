@@ -15,6 +15,7 @@ import garmentnames as GN
 import garmentnames_i18n as N
 import itemcatalog as IC
 import items
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = ROOT / 'engine'
@@ -87,10 +88,10 @@ class Page(unittest.TestCase):
     def test_display_only(self):
         """No engine module but the page's view (app.garment_names) reads the table."""
         for f in sorted(ENGINE.glob('*.py')):
-            if f.name in ('garmentnames_i18n.py', 'app.py'):
+            if f.name in ('garmentnames_i18n.py', 'app.py') or f.name.startswith('app_'):   # Garage Pro: app.py's sections
                 continue
             self.assertNotIn('garmentnames_i18n', f.read_text('utf-8'), f.name)
-        src = (ENGINE / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertEqual(len(re.findall(r'import garmentnames_i18n', src)), 1)
         self.assertIn('def garment_names(lang)', src)
 

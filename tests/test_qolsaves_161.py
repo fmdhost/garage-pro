@@ -31,6 +31,7 @@ from test_invcap_1571 import fill
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'vendor')]
 import app  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
@@ -105,7 +106,7 @@ class Engine(unittest.TestCase):
         self.assertEqual(app.item_limit_groups(self.b, ''), '')
 
     def test_wired(self):
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertIn("        if str(e) == 'item_limit':\n            detail = item_limit_groups(orig, detail)\n"
                       "        raise Fail('save_' + str(e), detail,", src)                       # Save edits
         self.assertIn("more = item_limit_groups(b, more)", src)                                   # the preview

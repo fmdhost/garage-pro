@@ -28,6 +28,7 @@ import garage
 import garagemods as gm
 import garagepaint as gpaint
 import garageplatedesigns as gpd
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LANGS = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'tr', 'zh-CN', 'zh-TW']
@@ -415,7 +416,7 @@ class Routes(unittest.TestCase):
             self.assertEqual(fh.read(), b)
 
     def test_routes_are_wired(self):
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertIn("if path == '/api/garage/buildpresets':", src)
         self.assertIn("if path in ('/api/garage/buildpresets', '/api/garage/buildpreset-preview'):", src)
         self.assertRegex(src, r"'/api/garage/remove-preview', '/api/garage/buildpresets',\s+'/api/garage/buildpreset-preview'\) and not xbox_multi")

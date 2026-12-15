@@ -14,6 +14,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'engine'))
 from keepawake import ES_CONTINUOUS, ES_SYSTEM_REQUIRED, KeepAwake  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 
 class FakeProc:
@@ -427,7 +428,7 @@ class EngineHook(unittest.TestCase):
 
     def test_the_engine_starts_disabled_and_main_enables_it(self):
         import importlib
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertIn('keepawake.KeepAwake(log=lambda m: log(m), enabled=False)', src)
         main = src[src.index('\ndef main():'):]
         self.assertLess(main.index('AWAKE.enable()'), main.index('srv.serve_forever()'))
@@ -435,7 +436,7 @@ class EngineHook(unittest.TestCase):
         self.assertTrue(importlib.import_module('app').AWAKE is self.awake)
 
     def test_every_exit_lets_go(self):
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         for exit_at in [i for i in range(len(src)) if src.startswith('os._exit(0)', i)]:
             before = src[max(0, exit_at - 400):exit_at]
             if 'cleanup_session_pairings()' in before:

@@ -18,6 +18,7 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import nodescript
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / 'engine'), str(ROOT / 'vendor')]
@@ -174,7 +175,7 @@ console.log(JSON.stringify(out));""")
 
     def test_the_date_is_the_download_folder(self):
         # state.snapshot.date is the open download's folder name, made when the download starts (job_download)
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertIn("s['snapshot'] = {'date': snapshot.name,", src)
         self.assertIn("sess = (console_dir() / 'sessions') / time.strftime('%Y%m%d-%H%M%S', time.localtime(timestamp))", src)
 

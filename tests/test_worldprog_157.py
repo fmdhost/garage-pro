@@ -24,6 +24,7 @@ import newsapp as NA  # noqa: E402
 import radio as RA  # noqa: E402
 import savedit  # noqa: E402
 import shopintros as SI  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GTA = '/home/helm/projects/gta-6-save'
@@ -282,7 +283,7 @@ class Page(unittest.TestCase):
                   "cp3Fold('compShopIntros'", "d.shopIntros = {experimental: true, mark: 'all'}",
                   "if (!b.checked && draftOf(S.slot).completion.shopIntros)"):
             self.assertIn(s, js)
-        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        app = app_source()
         self.assertIn("'radio', 'contacts', 'news')", app)
         self.assertIn("('shopIntros', lambda: shopintros.read(b))", app)
         self.assertIn("('news', newsapp)", app)

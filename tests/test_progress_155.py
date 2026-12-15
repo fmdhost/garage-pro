@@ -19,6 +19,7 @@ import heistprep as HP  # noqa: E402
 import phonecontacts as PC  # noqa: E402
 import radio as RA  # noqa: E402
 import savedit  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GTA = '/home/helm/projects/gta-6-save'
@@ -213,7 +214,7 @@ class Page(unittest.TestCase):
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
         for s in ('${radioPhoneGroup(s)}', 'heistPrep(s)', 'data-act="hp-towers"', 'data-act="ct-pick"', "data-what=\"radio\""):
             self.assertIn(s, js)
-        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        app = app_source()
         self.assertIn("'radio', 'contacts'", app)
         self.assertIn("('heistPrep', lambda: heistprep.read(b))", app)
         en = ['Heist prep', 'Radio tracks', 'Phone contacts', 'Radio and phone', 'Cell towers in Hidden Charges',

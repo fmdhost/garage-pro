@@ -29,6 +29,7 @@ import savedit
 import test_activities2_medals as MED
 from test_guns_copy_recipes import make_save
 from test_guns_standout import player, K_AW, K_IDS, K_CNT
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LANGS = ('ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'ru', 'zh-CN', 'zh-TW', 'tr')
@@ -315,7 +316,7 @@ class Page(unittest.TestCase):
         for s in self.EN:
             if '{' not in s:
                 self.assertIn(s, js)
-        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
+        app = app_source()
         self.assertIn("('rangeRewards', lambda: rangerewards.read(b))", app)
 
     def test_translated_in_every_language(self):

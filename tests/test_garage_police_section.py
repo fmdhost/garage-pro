@@ -21,6 +21,7 @@ import garage
 import garagepolicevariants as gpv
 import models3d
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TESTED = {"Police '19 Buffalo", 'Police Tempesta', 'Police Lowline', 'Enforcer Coquette', 'Valiant Tempesta', "Police '19 Buffalo slicktop (config 7)",
@@ -152,7 +153,7 @@ class Vendored(unittest.TestCase):
         self.assertNotIn('useWorkers', js)
         g3 = (ROOT / 'ui' / 'garage3d.js').read_text('utf-8')
         self.assertIn('meshopt: true', g3)                       # set only on sources under the assets address
-        app = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        app = app_source()
         self.assertIn("'.mjs': 'text/javascript'", app)
 
 

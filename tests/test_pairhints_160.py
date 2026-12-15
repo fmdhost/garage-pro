@@ -29,6 +29,7 @@ import app            # noqa: E402
 import garlic         # noqa: E402
 import winfirewall    # noqa: E402
 import test_problem_cards as pc     # noqa: E402  (its node() runs the page's problem-card module)
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
@@ -196,7 +197,7 @@ class App(unittest.TestCase):
         self.assertEqual(out['code'], 'garlic_redirected')
         self.assertIn('portal.example.net', out['detail'])
         self.assertEqual(app.decrypt_error(garlic.NetworkError('network: x', 7, 'x'))['code'], 'garlic_unreachable')
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         i = src.index("except garlic.Redirected as e:")
         self.assertLess(i, src.index("except garlic.NetworkError as e:        # no answer at all"))
 

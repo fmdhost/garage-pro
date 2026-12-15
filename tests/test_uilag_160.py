@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(HERE), str(ROOT / 'engine'), str(ROOT / 'vendor')]
 import nodescript  # noqa: E402
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 UI = ROOT / 'ui'
 APP = (UI / 'app.js').read_text('utf-8')
@@ -92,7 +93,7 @@ class HiddenPageAsksLess(unittest.TestCase):
         self.assertIn("document.addEventListener('visibilitychange', () => { if (!document.hidden && !polling && pollTimer) { clearTimeout(pollTimer); pollTimer = setTimeout(poll, 0); } });", APP)
 
     def test_the_engine_keeps_a_hidden_page_open(self):
-        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
+        src = app_source()
         self.assertRegex(src, r"time\.time\(\) - LAST_SEEN\['t'\] > (\d+)")
         self.assertGreaterEqual(int(re.search(r"time\.time\(\) - LAST_SEEN\['t'\] > (\d+)", src).group(1)), 60)
 

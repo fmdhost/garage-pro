@@ -29,6 +29,7 @@ import nodescript
 import player as P
 import savedit
 import test_mandysave_157 as MS
+from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -163,7 +164,7 @@ class Knows(unittest.TestCase):
         self.assertEqual(AH.check('lucia', 'piece', UNKNOWN, NECKLACE)['slot'], NECKLACE)
         with self.assertRaises(fl.FeatureError):
             AH.check('lucia', 'beard', HIS_BEARD)                                    # no beard part for Lucia
-        self.assertIn("if path == '/api/charlooks/hash':", (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8'))
+        self.assertIn("if path == '/api/charlooks/hash':", app_source())
 
 
 class Parts(unittest.TestCase):
