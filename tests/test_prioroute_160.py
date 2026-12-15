@@ -324,10 +324,6 @@ class Routing(gd.Folder):
         self.assertEqual(gs.posts, 2)
         self.assertIn(('back', "Save Garage's backup service is busy, so Save Garage went back to GarlicSaves, where your "
                                "account's Priority still applies (GarlicSaves' workers are online)"), self.events)
-        # the progress callback runs on the job's own thread and can land just after the result: give it a moment
-        deadline = time.monotonic() + 3
-        while not any(x.get('back') and x.get('backWhy') == 'priority' for x in list(seen)) and time.monotonic() < deadline:
-            time.sleep(0.02)
         self.assertTrue(any(x.get('back') and x.get('backWhy') == 'priority' for x in seen))
         back_at = next(t for p, t in self.at if p == 'back')
         self.assertLess(back_at, garlic.FailoverGarlic.SWITCH_UNKNOWN / K)        # at SWITCH_AFTER, not the long wait

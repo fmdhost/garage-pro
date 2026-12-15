@@ -10,7 +10,8 @@ stopped by its own timeout instead of stalling the whole run.
     python scripts/run_tests.py --shard 1/4          # the first of 4 equal shards (for CI)
     python scripts/run_tests.py tests/test_money_cash.py tests/test_xboxsave.py
 
-Exit status 0 only when every file passed (skips are fine). A JSON report goes to --report (default
+Exit status 0 only when every file passed (skips are fine). A file that fails is run once more on its own (--retries);
+if it passes then, it counts as passed and is listed as flaky in the summary and the report. A JSON report goes to --report (default
 build_out/test-report.json) with each file's outcome, counts and time.
 """
 import argparse
@@ -68,6 +69,8 @@ def main():
     ap.add_argument('--timeout', type=int, default=600, help='seconds allowed per file (default 600)')
     ap.add_argument('--shard', help='K/N: run only the K-th of N interleaved shards')
     ap.add_argument('--report', default=str(ROOT / 'build_out' / 'test-report.json'))
+    ap.add_argument('--retries', type=int, default=1,
+                    help='run a failed file again, alone, this many times (default 1); one that then passes is "flaky"')
     args = ap.parse_args()
 
     files = files_for(args)
@@ -81,6 +84,17 @@ def main():
             mark = {'passed': '.', 'failed': 'F', 'timeout': 'T'}[r['outcome']]
             print(f'[{i}/{len(files)}] {mark} {r["file"]} ({r["seconds"]} s)', flush=True)
 
+    # a file that failed while others ran beside it gets another go, alone: a pass then means it is timing-sensitive
+    # (reported as flaky, not hidden), a second failure stands
+    for _ in range(max(0, args.retries)):
+        again = [r for r in results if r['outcome'] != 'passed']
+        for r in again:
+            r2 = run_one(r['file'], args.timeout)
+            print(f'[retry] {"." if r2["outcome"] == "passed" else "F"} {r["file"]} ({r2["seconds"]} s)', flush=True)
+            if r2['outcome'] == 'passed':
+                r2.update(outcome='passed', flaky=True, first_try=r['output'])
+            results[results.index(r)] = r2
+
     results.sort(key=lambda r: r['file'])
     total = {}
     for r in results:
@@ -93,6 +107,9 @@ def main():
           f'; {len(results) - len(bad)}/{len(results)} files ok; {round(time.monotonic() - start)} s')
     for r in bad:
         print(f'  {r["outcome"]:7} {r["file"]}')
+    for r in results:
+        if r.get('flaky'):
+            print(f'  flaky   {r["file"]} (failed beside other files, passed alone)')
 
     Path(args.report).parent.mkdir(parents=True, exist_ok=True)
     Path(args.report).write_text(json.dumps({'total': total, 'files': results}, indent=1), encoding='utf-8')
