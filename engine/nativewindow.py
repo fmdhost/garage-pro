@@ -65,7 +65,7 @@ def busy_now(app):
 
 
 def quit_app(app):
-    for step in ('kill_proc', 'cleanup_session_pairings', 'awake_off'):
+    for step in ('kill_proc', 'cleanup_session_pairings', 'awake_off', 'gp_install_on_quit'):
         try:
             getattr(app, step)()
         except Exception:

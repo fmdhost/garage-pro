@@ -97,7 +97,10 @@ jobs:
         with:
           python-version: '3.12'
       - name: Build GaragePro.app
-        run: PYTHON=python bash scripts/build_macos.sh
+        run: |
+          # Garage Pro's version: <VERSION>.<run number>, in the app and in the release published from main
+          export GP_VERSION="$(tr -d '[:space:]' < VERSION).${{ github.run_number }}"
+          PYTHON=python bash scripts/build_macos.sh
       - name: Start it and ask for its state
         run: |
           APP=build_out/dist/GaragePro.app/Contents/MacOS/GaragePro
@@ -109,6 +112,8 @@ jobs:
           kill %1 || true
           cat build_out/first-start.log
           python -c "import json; s = json.load(open('build_out/state.json')); print('state ok:', sorted(s)[:5])"
+          curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json || true
+          python -c "import json; v = json.load(open('build_out/gp.json'))['current']; print('version', v); assert v == open('VERSION').read().strip() + '.${{ github.run_number }}', v"
       - name: Start it with its own window
         run: |
           APP=build_out/dist/GaragePro.app/Contents/MacOS/GaragePro
@@ -127,3 +132,38 @@ jobs:
         with:
           name: GaragePro-macos-${{ matrix.arch }}
           path: build_out/dist/GaragePro-macos-${{ matrix.arch }}.zip
+
+  publish:
+    # Garage Pro's updates: on main, once everything passed, the two Mac apps become the release in the public
+    # repository fmdhost/garage-pro-releases (scripts/publish_release.py lays it out and signs latest.json; the app
+    # checks it, engine/gpupdate.py). The releases repository keeps one commit: this release.
+    name: Publish the update
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [python, browser, macos-app]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: GaragePro-macos-*
+          path: zips
+          merge-multiple: true
+      - name: Lay out and sign the release
+        env:
+          GP_SIGNING_KEY: ${{ secrets.GP_SIGNING_KEY }}
+        run: |
+          python3 scripts/publish_release.py --version "$(tr -d '[:space:]' < VERSION).${{ github.run_number }}" \
+            --zips zips --out release --commit "${{ github.sha }}"
+      - name: Push it to fmdhost/garage-pro-releases
+        env:
+          DEPLOY_KEY: ${{ secrets.RELEASES_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh && printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/releases && chmod 600 ~/.ssh/releases
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          cd release
+          git init -q -b main
+          git -c user.name="Garage Pro" -c user.email="fahad@fahadceo.com" add -A
+          git -c user.name="Garage Pro" -c user.email="fahad@fahadceo.com" commit -qm "Garage Pro $(python3 -c "import json; print(json.load(open('latest.json'))['version'])")"
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/releases -o IdentitiesOnly=yes" git push -f git@github.com:fmdhost/garage-pro-releases.git main
+

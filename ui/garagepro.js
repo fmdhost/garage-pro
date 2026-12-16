@@ -101,6 +101,58 @@
     route.after(nav);
   }
 
+  // ------------------------------------------------------------------ Garage Pro's version and its own updates
+  // GET /api/gp/update (engine/gpupdate.py): the version in the Tools bar, and while a newer one is on its way or ready,
+  // a button: Restart to update (POST {"action": "restart"}). An older engine without the route shows nothing.
+  let upd = null;
+  const UPD = {
+    en: {ready: v => `Restart to update to ${v}`, dl: (v, p) => `Downloading ${v}… ${p}`, avail: v => `Update ${v} is out`,
+      move: 'Move Garage Pro to Applications to update it automatically', ro: 'Garage Pro can\'t write to its folder: download the update',
+      restarting: 'Restarting…', current: 'Up to date', check: 'Check for updates', failed: 'Update check failed'},
+    ar: {ready: v => `أعد التشغيل للتحديث إلى ${v}`, dl: (v, p) => `جاري تنزيل ${v}… ${p}`, avail: v => `نزل تحديث ${v}`,
+      move: 'انقل Garage Pro لمجلد Applications عشان يتحدث تلقائيًا', ro: 'Garage Pro ما يقدر يكتب في مجلده: نزّل التحديث يدويًا',
+      restarting: 'جاري إعادة التشغيل…', current: 'محدّث', check: 'دوّر على تحديث', failed: 'تعذّر التحقق من التحديث'},
+  };
+  async function updates(post) {
+    try {
+      const r = await fetch('/api/gp/update', post ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(post)} : {credentials: 'same-origin'});
+      if (!r.ok && r.status !== 409) return;
+      upd = await r.json();
+    } catch { return; }
+    drawUpdate();
+  }
+  function drawUpdate() {
+    const bar = document.getElementById('gp-tools');
+    if (!bar || !upd || !upd.current) return;
+    const W = UPD[ar() ? 'ar' : 'en'];
+    let box = document.getElementById('gp-update');
+    if (!box) {
+      box = Object.assign(document.createElement('span'), {id: 'gp-update', className: 'gp-update'});
+      bar.querySelector('.gp-tools-keys')?.before(box);
+    }
+    const ver = `<span class="gp-ver" title="Garage Pro">v${esc(upd.current.replace(/-dev$/, ''))}${/-dev$/.test(upd.current) ? '<small>dev</small>' : ''}</span>`;
+    let act = '';
+    if (upd.restarting) act = `<span class="gp-upd-note">${W.restarting}</span>`;
+    else if (upd.status === 'ready') act = `<button type="button" class="gp-upd-btn" data-gp-upd="restart">${esc(W.ready(upd.latest))}</button>`;
+    else if (upd.status === 'downloading') act = `<span class="gp-upd-note">${esc(W.dl(upd.latest, upd.total ? Math.floor(100 * upd.progress / upd.total) + '%' : ''))}</span>`;
+    else if (upd.status === 'available') act = `<a class="gp-upd-link" href="${esc(upd.page)}" target="_blank" rel="noopener noreferrer" title="${esc(upd.why === 'translocated' ? W.move : upd.why === 'read_only' ? W.ro : '')}">${esc(W.avail(upd.latest))}</a>` +
+      (upd.why ? '' : ` <button type="button" class="gp-upd-btn" data-gp-upd="download">↓</button>`);
+    else if (upd.why === 'translocated') act = `<span class="gp-upd-note">${esc(W.move)}</span>`;
+    const html = ver + act;
+    if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+  }
+  function watchUpdates() {
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-gp-upd]');
+      if (!b) return;
+      b.disabled = true;
+      updates({action: b.dataset.gpUpd});
+    });
+    updates();
+    setInterval(() => updates(), 30000);
+    setInterval(() => { if (upd && upd.status === 'downloading') updates(); }, 2000);   // the progress, while downloading
+  }
+
   // each status pill's full text as its tooltip, and the Help button (an icon now) keeps its name for the tooltip
   function statusTitles() {
     const st = document.getElementById('status');
@@ -196,10 +248,10 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles();
+    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates();
     // the language menu: i18n.js saves the choice first, then Garage Pro's own words follow it
     document.getElementById('lang')?.addEventListener('change', () => setTimeout(() => {
-      toolsBar(); badge(); pre.key = ''; if (document.getElementById('gp-preflight')) { document.getElementById('gp-preflight').dataset.html = ''; preflight(); }
+      toolsBar(); badge(); drawUpdate(); pre.key = ''; if (document.getElementById('gp-preflight')) { document.getElementById('gp-preflight').dataset.html = ''; preflight(); }
     }, 0));
   });
 })();

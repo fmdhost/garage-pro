@@ -4091,6 +4091,8 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/health':                       # Garage Pro: is this save in the shape the game writes
             status, body = health_view(parse_qs(url.query))
             return self._send(status, body)
+        if path == '/api/gp/update':                    # Garage Pro's version and its own updates (engine/gpupdate.py)
+            return self._send(200, GP_UPDATER.public())
         if path == '/api/search':                       # Garage Pro: every place a value or a name appears in an open save
             status, body = search_view(parse_qs(url.query))
             return self._send(status, body)
@@ -4635,6 +4637,9 @@ class H(BaseHTTPRequestHandler):
                 if not isinstance(ids, list) or not ids or len(ids) > 64 or not all(isinstance(i, str) and 0 < len(i) <= 1024 for i in ids):
                     raise Fail('bad_request')
                 return self._send(200, winfirewall.disable_blocks(ids, FW_PROGRAM))
+            if path == '/api/gp/update':                # Garage Pro's own updates: check, download, restart, automatic on/off
+                status, out = gp_update_post(body)
+                return self._send(status, out)
             if STATE.get('localEdit'):
                 xbox_multi = STATE.get('xboxCloudSession') and path in ('/api/patch-many', '/api/copy-edits')
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network',
@@ -4700,7 +4705,7 @@ class H(BaseHTTPRequestHandler):
                 if JOB['status'] == 'running' and JOB['stage'] in ('console_connected', 'transferring', 'waiting_receipts'):
                     raise Fail('busy')
                 self._send(200, {'ok': True})
-                threading.Thread(target=lambda: (time.sleep(0.3), kill_proc(), cleanup_session_pairings(), awake_off(), os._exit(0)), daemon=True).start()
+                threading.Thread(target=lambda: (time.sleep(0.3), kill_proc(), cleanup_session_pairings(), awake_off(), gp_install_on_quit(), os._exit(0)), daemon=True).start()
                 return
             if path == '/api/pair/settings':           # {"remember": false} keeps pairings for this session only
                 set_remember_pairing(body.get('remember'))
@@ -5176,6 +5181,42 @@ def say_log(msg):
         pass
 
 
+# ---------------- Garage Pro's own updates (engine/gpupdate.py): the packaged Mac app only
+import gpupdate
+import gpversion
+GP_UPDATER = gpupdate.Updater(DATA)
+
+
+def gp_install_on_quit():
+    """Quitting installs a downloaded update (when updates are automatic), so the next start is the new version."""
+    try:
+        if GP_UPDATER.auto:
+            GP_UPDATER.install(relaunch=False)
+    except Exception:
+        pass
+
+
+def gp_update_post(body):
+    """POST /api/gp/update {"action": "check" | "download" | "restart" | "auto", "on": bool}: (status, body)."""
+    act = body.get('action') if isinstance(body, dict) else None
+    if act == 'check':
+        return 200, GP_UPDATER.check()
+    if act == 'download':
+        return 200, GP_UPDATER.check(download=True)
+    if act == 'auto':
+        GP_UPDATER.set_auto(body.get('on') is True)
+        return 200, GP_UPDATER.public()
+    if act == 'restart':
+        if JOB['status'] == 'running':
+            return 409, {'error': 'busy'}
+        if not GP_UPDATER.install(relaunch=True):
+            return 409, {'error': 'not_ready'}
+        threading.Thread(target=lambda: (time.sleep(0.4), kill_proc(), cleanup_session_pairings(), awake_off(), os._exit(0)),
+                         daemon=True).start()
+        return 200, dict(GP_UPDATER.public(), restarting=True)
+    return 400, {'error': 'bad_request'}
+
+
 def main():
     url = 'http://%s:%d' % (BIND if BIND not in ('', '0.0.0.0') else '127.0.0.1', PORT)
     open_ui = (DESKTOP or '--open' in sys.argv) and not os.environ.get('SAVEGARAGE_NO_BROWSER')
@@ -5204,6 +5245,8 @@ def main():
     except Exception:
         pass
     print('Garage Pro running: ' + url, flush=True)
+    if getattr(sys, 'frozen', False):
+        GP_UPDATER.start()                      # Garage Pro's own updates: the packaged Mac app checks in the background
     pagecheck.problems(UI, fresh=True, say=say_log)     # the page's own files missing: said in the log at once
     if DEV_KEY:
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
