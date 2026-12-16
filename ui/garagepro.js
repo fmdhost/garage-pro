@@ -101,8 +101,7 @@
     route.after(nav);
   }
 
-  // the header's status pills can be shortened on narrow windows: each one's full text is its tooltip, and the Help
-  // button (an icon now) keeps its name for the tooltip
+  // each status pill's full text as its tooltip, and the Help button (an icon now) keeps its name for the tooltip
   function statusTitles() {
     const st = document.getElementById('status');
     const help = document.getElementById('help-pill');
