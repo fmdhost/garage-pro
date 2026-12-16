@@ -45,6 +45,22 @@
     return out;
   }
 
+  // Garage Pro: the app's name as people see it. The page's English and its translations keep "Save Garage" (they are
+  // shared with upstream, and translations are keyed on the English), and every text and attribute the page shows is
+  // renamed here as it is drawn, in every language. Left as it is: the attribution and copyright NOTICE asks for
+  // (inside [data-keep-name], or the name followed by "by NotHGM" or "©"), and names of Save Garage's own releases.
+  const APP_NAME = 'Garage Pro';
+  const KEEP = '[data-keep-name]';
+  // also left: Save Garage's own Discord, VIP and 3D asset server, which are NotHGM's, not Garage Pro's
+  const BRAND = /Save Garage(?! by NotHGM)(?!\s*©)(?![’']s (?:official|own releases|releases))(?! (?:Discord|3D assets|server|VIP))/g;
+  const KEEP_PHRASE = /(?:version of|official|upstream|the original|[Ss]upport) Save Garage/g;   // support and VIP go to NotHGM
+  function brand(s, el) {
+    if (!s || s.indexOf('Save Garage') < 0 || (el && el.closest && el.closest(KEEP))) return s;
+    const kept = [];
+    return s.replace(KEEP_PHRASE, m => { kept.push(m); return '\u0001' + (kept.length - 1) + '\u0001'; })
+      .replace(BRAND, APP_NAME).replace(/\u0001(\d+)\u0001/g, (_, i) => kept[+i]);
+  }
+
   const norm = s => String(s).replace(/\s+/g, ' ').trim();
   // a text's translation key: numbers become {0}, {1}, ...
   function templateOf(s) {
@@ -101,7 +117,7 @@
     }
     return null;
   }
-  // the translation of a text, or null to leave it in English
+  // the translation of a text, or null to leave it in English (dialogs use it: their text is renamed in brandText)
   function tr(s) {
     const t = norm(s);
     if (!t || lang === 'en') return null;
@@ -126,7 +142,7 @@
     if (rec && node.data === rec.out) en = rec.en;     // our own earlier write
     const lead = en.match(/^\s*/)[0], trail = en.match(/\s*$/)[0];
     const x = tr(en);
-    const out = x == null ? en : lead + x + trail;
+    const out = brand(x == null ? en : lead + x + trail, node.parentElement);
     seen.set(node, {en, out});
     if (node.data !== out) node.data = out;
   }
@@ -138,7 +154,7 @@
       rec ??= {};
       const r = rec[a];
       const en = r && cur === r.out ? r.en : cur;
-      const x = tr(en), out = x == null ? en : x;
+      const x = tr(en), out = brand(x == null ? en : x, el);
       rec[a] = {en, out};
       if (cur !== out) el.setAttribute(a, out);
     }
@@ -182,7 +198,7 @@
     document.documentElement.dir = RTL.has(code) ? 'rtl' : 'ltr';
     const sel = document.getElementById('lang');
     if (sel && sel.value !== code) sel.value = code;
-    busy = true; try { walk(document.body); document.title = 'Save Garage'; } finally { obs.takeRecords(); busy = false; }
+    busy = true; try { walk(document.body); document.title = APP_NAME; } finally { obs.takeRecords(); busy = false; }
   }
 
   function start() {
@@ -199,7 +215,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   // used by the build script that collects the English text to translate
-  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS,
+  window.SGI18N = {units, templateOf, renumber, tr, setLang, LANGS, brand,
+    // a text shown outside the page (confirm, alert): translated, then renamed
+    text: s => brand(tr(s) ?? String(s)),
     // texts on the page left in English (for the coverage check)
     untranslated() {
       const out = new Set();

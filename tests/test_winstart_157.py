@@ -63,7 +63,7 @@ class StartDump(unittest.TestCase):
         bind = main.index('srv = ThreadingHTTPServer((BIND, PORT), H)')
         off = main.index('faulthandler.cancel_dump_traceback_later()')
         self.assertLess(bind, off)
-        self.assertLess(off, main.index("print('Save Garage running: ' + url"))
+        self.assertLess(off, main.index("print('Garage Pro running: ' + url"))
         wait = BOOTSTRAP[BOOTSTRAP.index('def wait_and_exit(p):'):]
         self.assertLess(wait.index('cancel_dump_traceback_later()'), wait.index('p.wait()'))
 
@@ -95,7 +95,7 @@ class StartDump(unittest.TestCase):
             out = run_py(code, env={'SAVEGARAGE_PORT': str(port), 'SAVEGARAGE_NO_BROWSER': '1', 'SAVEGARAGE_DESKTOP': '1',
                                     'HOME': home, 'XDG_DATA_HOME': home, 'LOCALAPPDATA': home,
                                     'SAVEGARAGE_UPDATE_SERVER': 'http://127.0.0.1:9'}, timeout=120)
-        self.assertIn('Save Garage running: http://127.0.0.1:%d' % port, out.stdout, out.stderr[-3000:])
+        self.assertIn('Garage Pro running: http://127.0.0.1:%d' % port, out.stdout, out.stderr[-3000:])
         self.assertIn('still running', out.stdout)
         self.assertNotIn('Timeout (', out.stderr, 'the dump was called off when the address opened')
 

@@ -37,3 +37,24 @@ def health_view(query):
         return 404, {'error': 'no_slot', 'missing': [name]}
     out = savehealth.check(slot_bytes(slot))
     return 200, dict(out, file=name, title=slot.get('title'))
+
+
+# ---------------- Search a save (Garage Pro; engine/savesearch.py, docs/API.md "GET /api/search") ----------------
+import savesearch
+
+
+def search_view(query):
+    """GET /api/search?file=<file>&q=<text>: (status, body). 404 no_slot when it isn't an open, decrypted save of this
+    session; 400 empty or too_short for a query that would match nearly everything; 422 not_searchable."""
+    name = (query.get('file') or [''])[0]
+    q = (query.get('q') or [''])[0][:200]
+    slot = slot_by_file(name) if STATE.get('session') else None
+    if not slot:
+        return 404, {'error': 'no_slot', 'missing': [name]}
+    try:
+        out = savesearch.search(slot_bytes(slot), q)
+    except savesearch.SearchError as e:
+        return 400, {'error': e.code}
+    except (money.SaveError, ValueError) as e:
+        return 422, {'error': 'not_searchable', 'detail': str(e)[:200]}
+    return 200, dict(out, file=name, title=slot.get('title'))

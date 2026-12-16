@@ -12,6 +12,7 @@ import synth  # noqa: F401
 import savedit
 import savecompare
 import savehealth
+import savesearch
 from test_platforms import money_jsav
 from test_savecompare import cash_edit
 
@@ -25,8 +26,17 @@ def saves():
     return {'memory1.dat': ('Before', a), 'memory2.dat': ('After', b)}
 
 
+PF_PAGE = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="garagepro.css"><script src="garagepro.js"></script></head><body>
+<header class="mast"><nav class="route" id="route"><ol class="steps">
+<li><button class="step" data-view="connect">Connect</button></li><li><button class="step" data-view="edit">Edit</button></li>
+<li><button class="step" data-view="send" id="send">Send back</button></li></ol></nav></header><main id="main"></main>
+<footer><p class="gp-credit"><span></span><a href="whatsnew.html" id="gp-whatsnew">x</a></p></footer></body></html>'''
+
+
 class Stub(BaseHTTPRequestHandler):
     SAVES = {}
+    BROKEN = False
 
     def log_message(self, *a):
         pass
@@ -49,6 +59,17 @@ class Stub(BaseHTTPRequestHandler):
             a, b = self.SAVES[q['a'][0]], self.SAVES[q['b'][0]]
             out = savecompare.compare(a[1], b[1])
             return self.send(200, dict(out, a={'file': q['a'][0], 'title': a[0]}, b={'file': q['b'][0], 'title': b[0]}))
+        if url.path == '/api/search':
+            q = parse_qs(url.query)
+            t, b = self.SAVES[q['file'][0]]
+            try:
+                return self.send(200, dict(savesearch.search(b, q.get('q', [''])[0]), file=q['file'][0], title=t))
+            except savesearch.SearchError as e:
+                return self.send(400, {'error': e.code})
+        if url.path == '/pf.html':                     # the main page's route and #main, with garagepro.js alone
+            return self.send(200, PF_PAGE.encode(), 'text/html')
+        if url.path == '/api/health' and self.BROKEN:
+            return self.send(200, {'status': 'fail', 'ok': False, 'checks': [{'id': 'structure', 'status': 'fail', 'detail': 'cut short'}]})
         if url.path == '/api/health':
             f = parse_qs(url.query)['file'][0]
             if f not in self.SAVES:
@@ -172,12 +193,96 @@ class OtherPages(unittest.TestCase):
         self.assertIn('Fahad', page.inner_text('.hero-by'))
         self.assertIn('Save Garage by NotHGM', page.inner_text('footer'))
         seen = page.evaluate("localStorage.getItem('garagepro-whatsnew-seen')")
-        self.assertRegex(seen or '', r'^\d{4}-\d{2}-\d{2}$')
+        self.assertRegex(seen or '', r'^\d{4}-\d{2}-\d{2}(\.\d+)?$')
+        self.assertIn(f"'{seen}'", (UI / 'garagepro.js').read_text(encoding='utf-8'))   # the main page's badge goes away
+
+    def test_search(self):
+        page = self.open('search.html')
+        page.wait_for_function("document.getElementById('save').options.length > 0")
+        page.fill('#q', '15000')
+        page.click('#go')
+        page.wait_for_selector('#out:not([hidden])')
+        self.assertIn('15,000', page.inner_text('#hits'))
+        self.assertIn('found', page.inner_text('#note'))
+        page.fill('#q', 'x')
+        page.click('#go')
+        page.wait_for_function("document.getElementById('status').classList.contains('bad')")
+
+    def test_search_from_the_address(self):
+        page = self.open('search.html?q=500')
+        page.wait_for_selector('#out:not([hidden])')
+        self.assertIn('500', page.inner_text('#hits'))
+
+    def test_health_report_downloads(self):
+        page = self.open('health.html')
+        page.wait_for_function("document.getElementById('save').options.length > 0")
+        page.click('#go')
+        page.wait_for_selector('#out:not([hidden])')
+        with page.expect_download() as d:
+            page.click('#report')
+        text = open(d.value.path(), encoding='utf-8').read()
+        self.assertIn('Garage Pro save health report', text)
+        self.assertIn('[OK] structure', text)
+
+    def preflight(self, broken):
+        Stub.BROKEN = broken
+        self.addCleanup(setattr, Stub, 'BROKEN', False)
+        page = self.open('pf.html')
+        page.wait_for_selector('#gp-tools a[href="search.html"]')
+        page.evaluate("document.getElementById('send').classList.add('current')")
+        page.wait_for_selector('#gp-preflight .gp-pf-head')
+        return page
+
+    def test_check_before_send_back(self):
+        page = self.preflight(False)
+        self.assertIn('all healthy', page.inner_text('#gp-preflight'))
+        self.assertIn('ok', page.get_attribute('#gp-preflight', 'class'))
+        page.evaluate("document.getElementById('send').classList.remove('current')")
+        page.wait_for_selector('#gp-preflight', state='hidden')
+
+    def test_check_before_send_back_finds_a_problem(self):
+        page = self.preflight(True)
+        self.assertIn('problem', page.inner_text('#gp-preflight'))
+        self.assertIn('health.html?file=memory1.dat', page.inner_html('#gp-preflight'))
+
+    def test_shortcuts(self):
+        page = self.open('pf.html')
+        page.wait_for_selector('#gp-tools')
+        page.evaluate("for (const b of document.querySelectorAll('.step')) b.addEventListener('click', () => window.clicked = b.dataset.view)")
+        page.keyboard.press('Alt+3')
+        self.assertEqual(page.evaluate('window.clicked'), 'send')
+        page.keyboard.press('Alt+k')
+        self.assertEqual(page.evaluate("document.activeElement.getAttribute('href')"), 'search.html')
 
     def test_back_link_on_every_page(self):
-        for name in ('compare.html', 'health.html', 'whatsnew.html'):
+        for name in ('compare.html', 'health.html', 'whatsnew.html', 'search.html'):
             page = self.open(name)
             self.assertEqual(page.get_attribute('.gp-back', 'href'), './')
+
+
+class Name(unittest.TestCase):
+    """ui/i18n.js renames the app as it draws the page, in every language, and keeps what NOTICE and NotHGM's own
+    services need."""
+
+    def brand(self, texts):
+        js = (UI / 'i18n.js').read_text(encoding='utf-8')
+        start = js.index('  const APP_NAME'); end = js.index('  const norm = ')
+        prog = js[start:end] + 'console.log(JSON.stringify(' + json.dumps(texts) + '.map(t => brand(t, null))));'
+        import subprocess, shutil
+        node = shutil.which('node')
+        if not node:
+            self.skipTest('no node')
+        return json.loads(subprocess.run([node, '-e', prog], capture_output=True, text=True, check=True).stdout)
+
+    def test_renamed(self):
+        got = self.brand(['Save Garage talks to your PS5.', 'Quit Save Garage', 'لا يحتاج Save Garage إلى', 'Update Save Garage.'])
+        self.assertEqual(got, ['Garage Pro talks to your PS5.', 'Quit Garage Pro', 'لا يحتاج Garage Pro إلى', 'Update Garage Pro.'])
+
+    def test_kept(self):
+        kept = ['Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)', 'Save Garage © 2026 NotHGM.',
+                'a modified version of Save Garage, not the official release', 'Get VIP on the Save Garage Discord',
+                'It’s a way to support Save Garage: it doesn’t speed up decryption', 'Model from Save Garage 3D assets']
+        self.assertEqual(self.brand(kept), kept)
 
 
 if __name__ == '__main__':

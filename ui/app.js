@@ -6,7 +6,7 @@
   const $ = (sel, el = document) => el.querySelector(sel);
   const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const T = s => window.SGI18N?.tr(s) ?? s;          // text shown outside the page (dialogs) in the chosen language
+  const T = s => window.SGI18N?.text ? window.SGI18N.text(s) : (window.SGI18N?.tr(s) ?? s);   // text shown outside the page (dialogs) in the chosen language, with Garage Pro's name
   // 1.60.0 (uilag-160): writes that leave the page alone when nothing changes, for the parts every poll draws. An
   // attribute is compared with what was last written here, not with what it reads now: the translation puts its own
   // words in a title or an aria-label, and the English written again over them each second was a change every time
@@ -22936,7 +22936,7 @@
     const file = s.file, cars = (S.garage[file]?.vehicles || []);
     let orig;
     try { orig = (await api('/api/mymods/origwords?file=' + encodeURIComponent(file)))?.words || {}; }
-    catch { alert('Start fresh needs Save Garage restarted once (new engine route). Close and reopen it, then try again.'); return; }
+    catch { alert(T('Start fresh needs Save Garage restarted once (new engine route). Close and reopen it, then try again.')); return; }
     const g = gaDraft(file); g.mm = {}; if (S.ga.ge) S.ga.ge.pm = {}; PM.donor = {}; PM.pick = {};
     let n = 0, parts = 0; const names = [];
     for (const v of cars) {

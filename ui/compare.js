@@ -34,7 +34,7 @@
     catch (e) { status(e.code ? errText(e) : t('offline'), true); return; }
     const saves = (st.slots || []).filter(s => s && s.file && !s.decrypt);
     for (const sel of [$('a'), $('b')]) {
-      sel.replaceChildren(...saves.map(s => el('option', {value: s.file}, `${s.title || s.file} (${s.file})`)));
+      sel.replaceChildren(...saves.map(s => el('option', {value: s.file}, (s.title && s.title !== s.file ? `${s.title} (${s.file})` : s.file))));
     }
     if (saves.length > 1) $('b').selectedIndex = 1;
     $('go').disabled = saves.length < 2;

@@ -122,13 +122,13 @@ class GaragePro2(unittest.TestCase):
         self.assertIn('by Fahad', self.read('scripts', 'build_macos.sh'))
 
     def test_new_pages_keep_the_notices(self):
-        for name in ('compare.html', 'health.html', 'whatsnew.html'):
+        for name in ('compare.html', 'health.html', 'whatsnew.html', 'search.html'):
             html = self.read('ui', name)
             Notices.check(self, html[html.index('<footer'):html.index('</footer>')], name)
             for asset in ('garagepro.css', 'gp-page.css', 'gp-page.js'):
                 self.assertIn(asset, html, name)
         index = self.read('ui', 'index.html')
-        for link in ('compare.html', 'health.html', 'whatsnew.html', 'garagepro.css', 'garagepro.js'):
+        for link in ('search.html', 'compare.html', 'health.html', 'whatsnew.html', 'garagepro.css', 'garagepro.js'):
             self.assertIn(link, index)
 
     def test_theme_has_a_reduced_motion_switch(self):
@@ -153,6 +153,35 @@ class GaragePro2(unittest.TestCase):
         out = subprocess.run([sys.executable, '-c', code, str(ROOT / 'engine')], capture_output=True, text=True,
                              timeout=60, check=True)
         self.assertEqual(out.stdout.strip(), 'False')      # not a packaged Mac app
+
+
+class AppName(unittest.TestCase):
+    """The app is called Garage Pro wherever people see it (NOTICE term 4), and keeps NotHGM's credit."""
+
+    def read(self, *p):
+        return (ROOT.joinpath(*p)).read_text(encoding='utf-8')
+
+    def test_page_renames_as_it_draws(self):
+        js = self.read('ui', 'i18n.js')
+        self.assertIn("const APP_NAME = 'Garage Pro'", js)
+        self.assertIn('document.title = APP_NAME', js)
+        self.assertIn('brand(x == null ? en : lead + x + trail, node.parentElement)', js)
+        self.assertIn('window.SGI18N?.text', self.read('ui', 'app.js'))          # confirm() and alert() too
+
+    def test_copyright_line_kept(self):
+        self.assertIn('<span data-no-i18n data-keep-name>Save Garage © 2026 NotHGM.</span>', self.read('ui', 'index.html'))
+
+    def test_engine_messages(self):
+        src = self.read('engine', 'app.py')
+        self.assertIn("print('Garage Pro running: ' + url", src)
+        self.assertIn('<title>Garage Pro</title>', src)
+        self.assertIn('<noscript>Garage Pro needs JavaScript.</noscript>', self.read('ui', 'index.html'))
+
+    def test_builds_bundle_the_new_engine_files(self):
+        for script in ('build_macos.sh', 'build_linux.sh', 'build_windows.bat'):
+            text = self.read('scripts', script)
+            for mod in ('savehealth', 'savesearch'):
+                self.assertIn('--hidden-import ' + mod, text, script)
 
 
 if __name__ == '__main__':

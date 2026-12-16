@@ -1,12 +1,18 @@
 // Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-// Garage Pro on the main page: the opening logo (once per session), views coming in with a short rise, and the "New"
-// badge on What's new until it has been opened for this version. Nothing here touches a save or calls the engine.
+// Garage Pro on the main page: the opening logo (once per session), views coming in with a short rise, the "New" badge
+// on What's new until it has been opened for this version, the Tools bar under the steps, keyboard shortcuts, and the
+// check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-16';           // the newest entry in whatsnew.html
+  const WHATSNEW_VERSION = '2026-12-16.2';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
-  const lang = () => { try { return localStorage.getItem('save-garage-language') || 'en'; } catch { return 'en'; } };
+  // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
+  const lang = () => {
+    const sel = document.getElementById('lang');
+    if (sel && sel.value) return sel.value;
+    try { return localStorage.getItem('save-garage-language') || 'en'; } catch { return 'en'; }
+  };
   const store = {
     get(k) { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch { return null; } },
     session(k, v) { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } },
@@ -49,15 +55,152 @@
     if (!a) return;
     let seen = null;
     try { seen = localStorage.getItem('garagepro-whatsnew-seen'); } catch { /* private mode */ }
-    if (seen !== WHATSNEW_VERSION) a.setAttribute('data-fresh', lang() === 'ar' ? 'جديد' : 'New');
-    if (lang() === 'ar') {
-      const t = {'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'whatsnew.html': 'وش الجديد في Garage Pro'};
-      for (const link of document.querySelectorAll('.gp-credit a')) link.textContent = t[link.getAttribute('href')] || link.textContent;
-      const by = document.querySelector('.gp-credit > span');
-      if (by) by.replaceChildren(Object.assign(document.createElement('b'), {textContent: 'Garage Pro'}), ' من تطوير ',
-        Object.assign(document.createElement('span'), {className: 'gp-by', textContent: 'Fahad'}));
+    if (seen !== WHATSNEW_VERSION) {
+      for (const x of [a, document.getElementById('gp-whatsnew-bar')]) if (x) x.setAttribute('data-fresh', lang() === 'ar' ? 'جديد' : 'New');
     }
+    credit();
   }
 
-  document.addEventListener('DOMContentLoaded', () => { splash(); rises(); badge(); });
+  // the footer's Garage Pro line in the page's language
+  const CREDIT = {
+    en: {by: [' by '], links: {'search.html': 'Search a save', 'compare.html': 'Compare saves', 'health.html': 'Save health check', 'whatsnew.html': 'What\'s new in Garage Pro'}},
+    ar: {by: [' من تطوير '], links: {'search.html': 'البحث في الحفظ', 'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'whatsnew.html': 'وش الجديد في Garage Pro'}},
+  };
+  function credit() {
+    const c = CREDIT[lang() === 'ar' ? 'ar' : 'en'];
+    for (const link of document.querySelectorAll('.gp-credit a')) link.textContent = c.links[link.getAttribute('href')] || link.textContent;
+    const by = document.querySelector('.gp-credit > span');
+    if (by) by.replaceChildren(Object.assign(document.createElement('b'), {textContent: 'Garage Pro'}), c.by[0],
+      Object.assign(document.createElement('span'), {className: 'gp-by', textContent: 'Fahad'}));
+  }
+
+  // ------------------------------------------------------------------ the Tools bar
+  const ar = () => lang() === 'ar';
+  const TOOLS = [
+    ['search.html', 'i-search', 'Search a save', 'البحث في الحفظ'],
+    ['compare.html', 'i-copy', 'Compare saves', 'مقارنة حفظين'],
+    ['health.html', 'i-health', 'Health check', 'فحص السلامة'],
+    ['whatsnew.html', 'i-sparkles', 'What\'s new', 'وش الجديد'],
+  ];
+  const icon = id => {
+    const known = document.getElementById(id) ? id : 'i-search';
+    return `<svg class="icon" aria-hidden="true"><use href="#${known}"/></svg>`;
+  };
+  function toolsBar() {
+    const route = document.getElementById('route');
+    document.getElementById('gp-tools')?.remove();
+    if (!route) return;
+    const nav = document.createElement('nav');
+    nav.id = 'gp-tools';
+    nav.className = 'gp-tools';
+    nav.setAttribute('aria-label', ar() ? 'أدوات Garage Pro' : 'Garage Pro tools');
+    nav.setAttribute('data-no-i18n', '');
+    nav.innerHTML = `<span class="gp-tools-title">${ar() ? 'الأدوات' : 'Tools'}</span>` +
+      TOOLS.map(([href, ic, en, a]) => `<a class="gp-tool${href === 'whatsnew.html' ? ' gp-new' : ''}" href="${href}"${href === 'whatsnew.html' ? ' id="gp-whatsnew-bar"' : ''}>${icon(ic)}<span>${ar() ? a : en}</span></a>`).join('') +
+      `<span class="gp-tools-keys" title="${ar() ? 'اختصارات' : 'Shortcuts'}"><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>6</kbd> ${ar() ? 'الخطوات' : 'steps'} · <kbd>Alt</kbd>+<kbd>K</kbd> ${ar() ? 'الأدوات' : 'tools'}</span>`;
+    route.after(nav);
+  }
+
+  // the header's status pills can be shortened on narrow windows: each one's full text is its tooltip, and the Help
+  // button (an icon now) keeps its name for the tooltip
+  function statusTitles() {
+    const st = document.getElementById('status');
+    const help = document.getElementById('help-pill');
+    const set = () => {
+      for (const p of st ? st.querySelectorAll('.pill') : []) { const t = p.textContent.trim(); if (p.title !== t) p.title = t; }
+      if (help) { const t = help.textContent.trim(); if (t && help.title !== t) help.title = t; }
+    };
+    if (window.MutationObserver) {
+      if (st) new MutationObserver(set).observe(st, {childList: true, subtree: true, characterData: true});
+      if (help) new MutationObserver(set).observe(help, {childList: true, subtree: true, characterData: true});
+    }
+    set();
+  }
+
+  // ------------------------------------------------------------------ keyboard: Alt+1..6 the steps, Alt+K the tools
+  function keys() {
+    document.addEventListener('keydown', e => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const n = /^Digit([1-6])$/.exec(e.code);
+      if (n) {
+        const step = document.querySelectorAll('#route .steps .step')[+n[1] - 1];
+        if (step && !step.disabled) { e.preventDefault(); step.click(); }
+      } else if (e.code === 'KeyK') {
+        const first = document.querySelector('#gp-tools a');
+        if (first) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------ the check before Send back
+  // Shown above the Send back step: each open, decrypted save checked with GET /api/health (read only). A save with a
+  // problem links to its full report. Checked again when the open saves change, or after a minute.
+  let pre = {key: '', at: 0, busy: false, out: null};
+  const currentStep = () => document.querySelector('#route .steps .step.current')?.dataset.view || '';
+  async function preflight() {
+    const main = document.getElementById('main');
+    let box = document.getElementById('gp-preflight');
+    if (currentStep() !== 'send' || !main) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = Object.assign(document.createElement('section'), {id: 'gp-preflight', className: 'gp-preflight'});
+      box.setAttribute('data-no-i18n', '');
+      box.setAttribute('aria-live', 'polite');
+      main.before(box);
+    }
+    box.hidden = false;
+    if (pre.busy) return;
+    let st;
+    try { st = await (await fetch('/api/state', {credentials: 'same-origin'})).json(); } catch { return; }
+    const saves = (st.slots || []).filter(x => x && x.file && !x.decrypt).slice(0, 16);
+    const key = saves.map(x => x.file + ':' + (x.edited || x.changed || x.size || '')).join('|');
+    if (key === pre.key && Date.now() - pre.at < 60000 && pre.out) { draw(box, pre.out); return; }
+    pre.busy = true;
+    try {
+      const out = [];
+      for (const sv of saves) {
+        try {
+          const r = await (await fetch('/api/health?file=' + encodeURIComponent(sv.file), {credentials: 'same-origin'})).json();
+          out.push({file: sv.file, title: sv.title || sv.file, status: r.status || 'info', bad: (r.checks || []).filter(c => c.status === 'fail' || c.status === 'warn')});
+        } catch { out.push({file: sv.file, title: sv.title || sv.file, status: 'info', bad: []}); }
+      }
+      pre = {key, at: Date.now(), busy: false, out};
+      draw(box, out);
+    } finally { pre.busy = false; }
+  }
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+  function draw(box, out) {
+    if (!out.length) { box.hidden = true; return; }
+    const worst = out.some(o => o.status === 'fail') ? 'fail' : out.some(o => o.status === 'warn') ? 'warn' : 'ok';
+    const A = ar();
+    const head = worst === 'ok'
+      ? (A ? `فحصنا ${out.length} حفظ قبل الإرسال: كلها سليمة.` : `Garage Pro checked ${out.length} ${out.length === 1 ? 'save' : 'saves'} before sending: all healthy.`)
+      : worst === 'fail'
+        ? (A ? 'فيه حفظ فيه مشكلة: شيّك عليه قبل ما ترسله.' : 'One of these saves has a problem: look at it before you send it back.')
+        : (A ? 'فيه حفظ يستاهل تشيّك عليه قبل الإرسال.' : 'One of these saves is worth a look before you send it back.');
+    const rows = out.filter(o => o.status === 'fail' || o.status === 'warn').map(o =>
+      `<li class="${o.status}"><b>${esc(o.title)}</b> <span>${esc(o.bad.map(c => c.detail).join('; ').slice(0, 220))}</span> <a href="health.html?file=${encodeURIComponent(o.file)}">${A ? 'التقرير الكامل' : 'Full report'}</a></li>`).join('');
+    const html = `<span class="gp-pf-dot ${worst}"></span><div><p class="gp-pf-head">${head}</p>${rows ? `<ul>${rows}</ul>` : ''}</div>`;
+    if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; box.className = 'gp-preflight ' + worst; }
+  }
+  function watchSteps() {
+    const route = document.getElementById('route');
+    if (!route || !window.MutationObserver) return;
+    let queued = false;
+    new MutationObserver(() => {
+      if (queued) return;
+      queued = true;
+      setTimeout(() => { queued = false; preflight(); }, 150);
+    }).observe(route, {subtree: true, attributes: true, attributeFilter: ['class'], childList: true});
+    setInterval(() => { if (currentStep() === 'send') preflight(); }, 20000);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles();
+    // the language menu: i18n.js saves the choice first, then Garage Pro's own words follow it
+    document.getElementById('lang')?.addEventListener('change', () => setTimeout(() => {
+      toolsBar(); badge(); pre.key = ''; if (document.getElementById('gp-preflight')) { document.getElementById('gp-preflight').dataset.html = ''; preflight(); }
+    }, 0));
+  });
 })();

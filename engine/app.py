@@ -132,9 +132,9 @@ COOKIE = 'sg_session_%d' % PORT                 # one per port: a browser sends 
 SHELL = os.environ.get('SAVEGARAGE_SHELL', '')
 SHELL = SHELL if re.fullmatch(r'[a-z][a-z-]{0,15}/[0-9][0-9.]{0,15}', SHELL) else ''
 # what a browser without the session cookie gets for a page: an old tab of a desktop app's session, or a copied address
-CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>Save Garage</title>'
+CLOSED_PAGE = ('<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>Garage Pro</title>'
                '<body style="font:16px system-ui,sans-serif;background:#100f27;color:#f8f0e8;margin:3em">'
-               '<h1>This Save Garage page has closed</h1><p>Open Save Garage again from its app.</p></body>').encode('utf-8')
+               '<h1>This Garage Pro page has closed</h1><p>Open Garage Pro again from its app.</p></body>').encode('utf-8')
 # the page's own file types, named here rather than by the system's MIME table (Windows can map .js to text/plain, which
 # a module script with nosniff refuses)
 STATIC_TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -4091,6 +4091,9 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/health':                       # Garage Pro: is this save in the shape the game writes
             status, body = health_view(parse_qs(url.query))
             return self._send(status, body)
+        if path == '/api/search':                       # Garage Pro: every place a value or a name appears in an open save
+            status, body = search_view(parse_qs(url.query))
+            return self._send(status, body)
         if path == '/api/world':                        # time of day, health and armour, the characters, levels, capacities, the map and the position (the Teleport tab, while savedit.TELEPORT is on)
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None
             if not slot:
@@ -5168,7 +5171,7 @@ BROWSER_ENV = threading.Lock()
 def say_log(msg):
     """One line in the app's log (its console output)."""
     try:
-        print('Save Garage: ' + scrub(msg), flush=True)
+        print('Garage Pro: ' + scrub(msg), flush=True)
     except Exception:
         pass
 
@@ -5200,7 +5203,7 @@ def main():
         faulthandler.cancel_dump_traceback_later()
     except Exception:
         pass
-    print('Save Garage running: ' + url, flush=True)
+    print('Garage Pro running: ' + url, flush=True)
     pagecheck.problems(UI, fresh=True, say=say_log)     # the page's own files missing: said in the log at once
     if DEV_KEY:
         print('Using the worker key in %s (development and tests only).' % garlic.DEV_KEY_ENV, flush=True)
@@ -5220,7 +5223,7 @@ def main():
         kill_proc()
         cleanup_session_pairings()
         awake_off()
-        print('Save Garage is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
+        print('Garage Pro is restarting to install %s' % (UPDATER.public().get('latest') or 'the update'), flush=True)
         updater.restart_process(chosen=UPDATER.chosen)
 
 

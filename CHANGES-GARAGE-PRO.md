@@ -119,3 +119,22 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   and masthead no longer offer Save Garage's updates, which Garage Pro never installs (the updater says `fork`);
   CI actions moved to their current major versions.
 
+## 2026-12-16 (a cleaner design, the Garage Pro name everywhere, Save search, the check before Send back)
+
+- The app is called Garage Pro wherever people see it: every text and tooltip on the page in all 15 languages,
+  dialogs (confirm, alert), the tab title, the page shown after quitting, and the engine's messages in the terminal.
+  It is done where the page draws its text (`brand` in `ui/i18n.js`), so Save Garage's English and its translations
+  stay as they are and upstream changes still merge. Kept as they are: NotHGM's credit and copyright (NOTICE), and
+  Save Garage's own Discord, VIP, support and 3D asset server, which are NotHGM's.
+- A calmer, more professional design (`ui/garagepro.css`): the header on one line (the three status pills as one
+  capsule with their full text as tooltips; Colours, Display, Help, Discord, Support and VIP as icon buttons), numbered
+  steps, glass cards with one radius, soft depth and smooth timing, visible keyboard focus, quieter footer.
+- A Tools bar under the steps on every screen: Search a save, Compare saves, Health check, What's new.
+- Search a save (`engine/savesearch.py`, `GET /api/search`, `ui/search.html`): every place a number, a name or a key
+  appears in a save.
+- The check before Send back: on the Send back step, Garage Pro runs the health check on each open save and says if
+  one has a problem, with a link to its full report.
+- The health check page downloads a plain-text report to share when asking for help.
+- Keyboard shortcuts: Alt+1 to Alt+6 go to the steps, Alt+K moves to the Tools bar.
+- Fixes: each save is named once in the pickers of Garage Pro's pages; the What's new badge comes back for new entries.
+

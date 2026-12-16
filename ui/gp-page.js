@@ -28,6 +28,11 @@
       v_fail: 'This save has a problem: don\'t send it back as it is.',
       c_structure: 'Save structure', c_sections: 'Sections', c_padding: 'End of the file', c_size: 'Size',
       c_inventory: 'Inventories', c_money: 'Money',
+      sTitle: 'Search a save', sLead: 'Find every place a number, a word or a key appears in one save: money, counts, names. Nothing is changed.',
+      sFind: 'Find', sHint: '15000, Lucia, Inventories or 0x7a47cb05', sGo: 'Search', searching: 'Searching…',
+      sReady: '{n} saves open. Pick one and type what to find.', sFound: '{n} places found', sNone: 'Nothing in this save matches.',
+      sShort: 'Type at least two letters, a number or a key.', sMatch: 'Found in', sValue: 'Value', sKey: 'name', sVal: 'value',
+      report: 'Download report', tools: 'Tools',
       nTitle: 'What\'s new in Garage Pro', nBy: 'Garage Pro by <b>Fahad</b>, a modified version of Save Garage by NotHGM.',
     },
     ar: {
@@ -53,6 +58,11 @@
       v_fail: 'في الحفظ مشكلة: لا ترجّعه بحالته هذي.',
       c_structure: 'بنية الحفظ', c_sections: 'الأقسام', c_padding: 'نهاية الملف', c_size: 'الحجم',
       c_inventory: 'المخزون', c_money: 'الفلوس',
+      sTitle: 'البحث في الحفظ', sLead: 'لاقِ كل مكان يظهر فيه رقم أو كلمة أو مفتاح داخل الحفظ: الفلوس، الكميات، الأسماء. ما يتغيّر شي.',
+      sFind: 'ابحث عن', sHint: '15000 أو Lucia أو Inventories أو 0x7a47cb05', sGo: 'ابحث', searching: 'جاري البحث…',
+      sReady: '{n} حفظ مفتوح. اختر واحد واكتب اللي تبي تلقاه.', sFound: 'لقينا {n} مكان', sNone: 'ما فيه شي يطابق في هالحفظ.',
+      sShort: 'اكتب حرفين على الأقل، أو رقم، أو مفتاح.', sMatch: 'لقيناه في', sValue: 'القيمة', sKey: 'الاسم', sVal: 'القيمة',
+      report: 'نزّل التقرير', tools: 'الأدوات',
       nTitle: 'وش الجديد في Garage Pro', nBy: 'Garage Pro من تطوير <b>Fahad</b>، نسخة معدّلة من Save Garage لـ NotHGM.',
     },
   };

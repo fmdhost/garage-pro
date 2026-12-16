@@ -1165,6 +1165,23 @@ Save health check, read only (`engine/savehealth.py`, `health_view` in `engine/a
 `status` is the worst check; `ok` is true when it is ok or info. A check that can't run is info and the rest still run.
 Errors: 404 `no_slot` (with `missing`).
 
+## GET /api/search?file=…&q=… (Garage Pro)
+
+Every place a number, a name or a key appears in one open save, read only (`engine/savesearch.py`, `search_view` in
+`engine/app_compare.py`; the page is `ui/search.html`, in the Tools bar as Search a save).
+
+```
+{"query": "15000", "kind": "number" | "hash" | "text", "file": "memory1.dat", "title": "…",
+ "hits": [{"section": "d3f59a5e", "sectionName": "…" | null, "path": ["$0x7a47cb05", "…", 3],
+           "labels": ["CodeSaveBlock", "…", 3], "match": "value" | "key", "value": 15000}],
+ "total": 2, "truncated": false}
+```
+
+A number matches values equal to it (a whole number also as text); `0x` and eight hex digits match that key; other
+text matches key names and text values, without regard to case (an unnamed key's hex digits never match text). At
+most 500 places; `total` counts every one. Errors: 400 `empty` or `too_short` (one letter), 404 `no_slot`,
+422 `not_searchable`.
+
 ## GET /api/savedata?file=…[&section=…&path=…&offset=…]
 
 Without `section`: every section of the save (`hash`, `name` where known, `bytes`, `readOnly` reason, `risky`).
