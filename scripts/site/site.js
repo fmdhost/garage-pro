@@ -4,7 +4,7 @@
 (() => {
   const AR = {
     by: 'من تطوير <b>Fahad</b>', title: 'عدّل حفظات قصة GTA VI', lead: 'Garage Pro ينقل حفظاتك بين جهاز PS5 وكمبيوترك، ويخليك تغيّر الفلوس والأسلحة والسيارات والملابس وأكثر. مجاني، ويحدّث نفسه.',
-    download: 'تنزيل', all: 'كل التنزيلات', source: 'الكود المصدري (GNU GPL v3)', install: 'طريقة التثبيت', whatsnew: 'وش الجديد',
+    download: 'تنزيل', all: 'كل التنزيلات', sourceNote: 'الكود المصدري لهالإصدار هنا، حسب رخصة GNU GPL:', install: 'طريقة التثبيت', whatsnew: 'وش الجديد',
     phone: 'Garage Pro يشتغل على الكمبيوتر (ماك، ويندوز أو لينكس)، مو على الجوال. افتح هالصفحة من كمبيوترك.',
     mac1: 'افتح ملف zip واسحب <b>GaragePro.app</b> لمجلد <b>Applications</b>. لازم يكون فيه عشان يحدّث نفسه.',
     mac2: 'أول مرة، الماك يقول ما يقدر يتحقق من التطبيق. افتح <b>إعدادات النظام › الخصوصية والأمان</b> واضغط <b>فتح على أي حال</b>.',
@@ -93,7 +93,7 @@
       btn.removeAttribute('download');
       document.getElementById('main-sub').textContent = '';
     }
-    if (m.source) document.getElementById('source').href = m.source.name;
+    if (m.source) Object.assign(document.getElementById('source'), {href: m.source.name, textContent: m.source.name});
     const notes = document.getElementById('notes');
     notes.replaceChildren(...((lang === 'ar' && m.notesAr && m.notesAr.length ? m.notesAr : m.notes) || []).map(n => Object.assign(document.createElement('li'), {textContent: n})));
   }

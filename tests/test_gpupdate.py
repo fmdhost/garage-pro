@@ -96,6 +96,9 @@ class Release(unittest.TestCase):
         for f in ('index.html', 'site.js', 'site.css', 'garagepro-wordmark.svg', '.nojekyll'):
             self.assertTrue((self.out / f).is_file(), f)
         self.assertIn('Based on Save Garage by NotHGM', (self.out / 'index.html').read_text())
+        # the GNU GPL: clear directions to the source next to the downloads (a footer line), and the source itself
+        self.assertIn('id="source"', (self.out / 'index.html').read_text())
+        self.assertTrue((self.out / m['source']['name']).is_file())
 
     def test_signature(self):
         data = (self.out / 'latest.json').read_bytes()
