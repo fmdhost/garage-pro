@@ -135,20 +135,73 @@ jobs:
           name: GaragePro-macos-${{ matrix.arch }}
           path: build_out/dist/GaragePro-macos-${{ matrix.arch }}.zip
 
+  desktop-app:
+    # Garage Pro for Windows and Linux: built with scripts/build_windows.bat and build_linux.sh, started once to check
+    # that it answers and reports its version, and kept as the run's artifact (the download page offers them)
+    name: ${{ matrix.name }} app
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            name: Windows
+            file: GaragePro-windows-x64.zip
+            exe: build_out/dist/GaragePro/GaragePro.exe
+          - runner: ubuntu-22.04
+            name: Linux
+            file: GaragePro-linux-x64.tar.gz
+            exe: build_out/dist/GaragePro/GaragePro
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build
+        shell: bash
+        run: |
+          export GP_VERSION="$(tr -d '[:space:]' < VERSION).${{ github.run_number }}"
+          if [ "${{ matrix.name }}" = Windows ]; then
+            python -m pip install -q -r requirements.txt pyinstaller
+            cmd //c scripts\\build_windows.bat
+          else
+            PYTHON=python bash scripts/build_linux.sh
+          fi
+          ls -la build_out/dist
+      - name: Start it and ask for its state
+        shell: bash
+        run: |
+          SAVEGARAGE_NO_BROWSER=1 SAVEGARAGE_PORT=7391 "${{ matrix.exe }}" --no-browser > build_out/first-start.log 2>&1 &
+          ok=
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json; then ok=1; break; fi
+            sleep 2
+          done
+          cat build_out/first-start.log || true
+          [ -n "$ok" ]
+          python -c "import json; v = json.load(open('build_out/gp.json'))['current']; print('version', v); assert v == open('VERSION').read().strip() + '.${{ github.run_number }}', v"
+          curl -sf -X POST -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:7391/api/quit || true
+      - name: Keep the app
+        uses: actions/upload-artifact@v5
+        with:
+          name: GaragePro-${{ matrix.name }}
+          path: build_out/dist/${{ matrix.file }}
+
   publish:
     # Garage Pro's updates: on main, once everything passed, the two Mac apps become the release in the public
     # repository fmdhost/garage-pro-releases (scripts/publish_release.py lays it out and signs latest.json; the app
     # checks it, engine/gpupdate.py). The releases repository keeps one commit: this release.
     name: Publish the update
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [python, browser, macos-app]
+    needs: [python, browser, macos-app, desktop-app]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v5
         with:
-          pattern: GaragePro-macos-*
+          pattern: GaragePro-*
           path: zips
           merge-multiple: true
       - name: Lay out and sign the release

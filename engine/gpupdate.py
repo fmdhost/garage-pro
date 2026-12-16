@@ -39,13 +39,13 @@ import gpversion
 
 REPO = 'fmdhost/garage-pro-releases'
 BASE = 'https://raw.githubusercontent.com/%s/main/' % REPO
-PAGE = 'https://github.com/%s' % REPO
+PAGE = 'https://fmdhost.github.io/garage-pro-releases/'     # the download page (GitHub Pages of REPO)
 PUBLIC_KEY = bytes.fromhex('907e1c33dcb5a494fba5d9283f7f2a20432003335378deb6b1ec24e3eaf87471')
 CHECK_EVERY = 3 * 3600              # seconds between automatic checks
 FIRST_CHECK = 8                     # seconds after start
 MANIFEST_LIMIT = 64 << 10
 SIZE_LIMIT = 200 << 20
-USER_AGENT = 'GaragePro-update-check (+%s)' % PAGE
+USER_AGENT = 'GaragePro-update-check (+https://github.com/%s)' % REPO
 NAME_RE = re.compile(r'GaragePro-(\d{1,6}\.\d{1,6}\.\d{1,9})-macos-(arm64|x86_64)\.zip')
 
 
@@ -56,10 +56,15 @@ class UpdateError(Exception):
 
 
 def flavour():
-    """'macos-arm64' or 'macos-x86_64' for this Mac, else None."""
+    """'macos-arm64' or 'macos-x86_64' for this Mac; 'windows-x64' or 'linux-x64' (which only say an update is out, with
+    the download page); else None."""
+    m = platform.machine()
+    if sys.platform.startswith('win'):
+        return 'windows-x64' if m.lower() in ('amd64', 'x86_64') else None
+    if sys.platform.startswith('linux'):
+        return 'linux-x64' if m == 'x86_64' else None
     if sys.platform != 'darwin':
         return None
-    m = platform.machine()
     return 'macos-' + ('arm64' if m in ('arm64', 'aarch64') else 'x86_64' if m in ('x86_64', 'AMD64') else m)
 
 

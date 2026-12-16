@@ -4,10 +4,14 @@
 
     python3 scripts/publish_release.py --version 1.0.57 --zips <dir with GaragePro-macos-<arch>.zip> --out <dir>
 
-writes into <out>: GaragePro-<version>-macos-<arch>.zip for each zip found, GaragePro-<version>-source.tar.gz
+writes into <out>: GaragePro-<version>-macos-<arch>.zip for each zip found, and the Windows and Linux builds when
+present (GaragePro-windows-x64.zip, GaragePro-linux-x64.tar.gz, under "downloads": the Mac updater reads "files" only),
+GaragePro-<version>-source.tar.gz
 (git archive of HEAD: the GPL's corresponding source), latest.json and latest.json.sig (Ed25519 over latest.json's
-exact bytes, with the 32-byte seed in hex from the environment variable GP_SIGNING_KEY), and README.md.
-The notes are the bullets of the newest section of CHANGES-GARAGE-PRO.md."""
+exact bytes, with the 32-byte seed in hex from the environment variable GP_SIGNING_KEY), README.md, and the download
+page (scripts/site: index.html, its script and art, served by GitHub Pages from the releases repository).
+The notes are the newest entry of ui/whatsnew.json (English in "notes", Arabic in "notesAr"), or else the bullets of
+the newest section of CHANGES-GARAGE-PRO.md."""
 import argparse
 import datetime
 import hashlib
@@ -31,6 +35,16 @@ def sha256(p):
         for chunk in iter(lambda: f.read(1 << 20), b''):
             h.update(chunk)
     return h.hexdigest()
+
+
+def friendly_notes(path):
+    """(English, Arabic) items of the newest entry of ui/whatsnew.json: what the app's What's new page says."""
+    try:
+        news = json.loads(Path(path).read_text('utf-8'))
+        items = news[0]['items']
+        return [i['en'][:300] for i in items][:12], [i['ar'][:300] for i in items][:12]
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None, None
 
 
 def notes(changes):
@@ -72,11 +86,27 @@ def main(argv=None):
         files['macos-' + arch] = {'name': name, 'sha256': sha256(out / name), 'size': (out / name).stat().st_size}
     if not files:
         sys.exit('no app zips in %s' % a.zips)
+    downloads = {}
+    for key, src_name, ext in (('windows-x64', 'GaragePro-windows-x64.zip', 'zip'), ('linux-x64', 'GaragePro-linux-x64.tar.gz', 'tar.gz')):
+        src = Path(a.zips) / src_name
+        if src.is_file():
+            name = 'GaragePro-%s-%s.%s' % (a.version, key, ext)
+            shutil.copyfile(src, out / name)
+            downloads[key] = {'name': name, 'sha256': sha256(out / name), 'size': (out / name).stat().st_size}
+    site = ROOT / 'scripts' / 'site'
+    for f in site.iterdir() if site.is_dir() else []:
+        if f.is_file():
+            shutil.copyfile(f, out / f.name)
+    for art in ('garagepro-icon.svg', 'garagepro-wordmark.svg'):
+        shutil.copyfile(ROOT / 'ui' / 'art' / art, out / art)
+    (out / '.nojekyll').write_text('', 'ascii')
     source = 'GaragePro-%s-source.tar.gz' % a.version
     subprocess.run(['git', '-C', str(ROOT), 'archive', '--format=tar.gz', '--prefix=garage-pro-%s/' % a.version,
                     '-o', str((out / source).resolve()), 'HEAD'], check=True)
+    en_notes, ar_notes = friendly_notes(ROOT / 'ui' / 'whatsnew.json')
     manifest = {'version': a.version, 'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                'commit': a.commit, 'notes': notes(ROOT / 'CHANGES-GARAGE-PRO.md'), 'files': files,
+                'commit': a.commit, 'notes': en_notes or notes(ROOT / 'CHANGES-GARAGE-PRO.md'), 'notesAr': ar_notes or [],
+                'files': files, 'downloads': downloads,
                 'source': {'name': source, 'sha256': sha256(out / source)}}
     data = (json.dumps(manifest, indent=1, ensure_ascii=False) + '\n').encode('utf-8')
     gpupdate.parse_manifest(data, ed25519.sign(seed, data))        # the app must accept what is published

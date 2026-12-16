@@ -1,0 +1,151 @@
+[
+ {
+  "when": "2026-12-16",
+  "en": "A download page for every computer",
+  "ar": "صفحة تنزيل لكل جهاز",
+  "items": [
+   {
+    "en": "A public download page: fmdhost.github.io/garage-pro-releases picks the right file for your computer.",
+    "ar": "صفحة تنزيل عامة: fmdhost.github.io/garage-pro-releases تختار الملف المناسب لجهازك."
+   },
+   {
+    "en": "Garage Pro for Windows 10 and 11, and for Linux, built and checked with every update.",
+    "ar": "Garage Pro لويندوز 10 و11 ولينكس، يتبنى ويتجرّب مع كل تحديث."
+   },
+   {
+    "en": "On Windows and Linux, the Tools bar says when a new version is out, with the download page.",
+    "ar": "على ويندوز ولينكس، شريط الأدوات يقولك إذا نزل إصدار جديد ويعطيك رابط التنزيل."
+   },
+   {
+    "en": "Fixed: the Windows build left out the Body sliders data, so that card never showed.",
+    "ar": "إصلاح: نسخة ويندوز كانت ناقصة بيانات أشكال الجسم، فبطاقتها ما كانت تظهر."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-16",
+  "en": "Automatic updates, packs and your own kits",
+  "ar": "تحديث تلقائي، باكات، وأطقمك الخاصة",
+  "items": [
+   {
+    "en": "Garage Pro updates itself on a Mac: it downloads a new version in the background, checks its signature, and installs it when you quit or press Restart to update.",
+    "ar": "Garage Pro يتحدث تلقائيًا على الماك: ينزّل النسخة الجديدة بالخلفية، يتحقق من توقيعها، ويثبتها لما تقفل البرنامج أو تضغط أعد التشغيل للتحديث."
+   },
+   {
+    "en": "Garage Pro has its own version number, shown in the Tools bar and in the Mac app.",
+    "ar": "صار لـ Garage Pro رقم إصدار خاص فيه، يظهر في شريط الأدوات وفي تطبيق الماك."
+   },
+   {
+    "en": "Ready-made packs: Full arsenal, Supplies, Full wallet, Edition cars, and an Experimental pack for guns and cars held back by default.",
+    "ar": "باكات جاهزة: ترسانة كاملة، إمدادات، محفظة ممتلئة، سيارات الإصدارات، وباك تجريبي للأسلحة والسيارات المخفية افتراضيًا."
+   },
+   {
+    "en": "My kits: save the guns, ammo, supplies, money and cars of one save, and apply them to any other.",
+    "ar": "أطقمي: احفظ أسلحة وذخيرة وإمدادات وفلوس وسيارات حفظ، وطبّقها على أي حفظ ثاني."
+   },
+   {
+    "en": "Packs and kits keep the edits a save has already, and every one is checked on a copy of the save first.",
+    "ar": "الباكات والأطقم تحافظ على تعديلاتك السابقة، وكل وحدة تتجرّب على نسخة من الحفظ قبل."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-16",
+  "en": "A cleaner look, Save search and a check before sending",
+  "ar": "شكل أنظف، بحث في الحفظ، وفحص قبل الإرسال",
+  "items": [
+   {
+    "en": "A calmer, more professional design: one tidy header, clear cards, smooth motion and a Tools bar on every screen.",
+    "ar": "تصميم أهدأ وأكثر احترافية: هيدر مرتّب، بطاقات واضحة، حركة ناعمة، وشريط أدوات في كل شاشة."
+   },
+   {
+    "en": "Search a save: find every place a number, a name or a key appears.",
+    "ar": "البحث في الحفظ: تلاقي كل مكان يظهر فيه رقم أو اسم أو مفتاح."
+   },
+   {
+    "en": "Before Send back, Garage Pro checks every open save and says if one has a problem.",
+    "ar": "قبل الإرسال، Garage Pro يفحص كل الحفظات المفتوحة ويقولك لو فيه مشكلة."
+   },
+   {
+    "en": "Download a health report to share when you need help with a save.",
+    "ar": "نزّل تقرير الفحص عشان ترسله لو احتجت مساعدة في حفظ."
+   },
+   {
+    "en": "Keyboard shortcuts: Alt+1 to 6 jump between steps, Alt+K opens the Tools.",
+    "ar": "اختصارات الكيبورد: Alt مع 1 إلى 6 تنقلك بين الخطوات، و Alt+K يفتح الأدوات."
+   },
+   {
+    "en": "The app is called Garage Pro everywhere: the page, dialogs, the window and its messages.",
+    "ar": "اسم التطبيق Garage Pro في كل مكان: الصفحة، الرسائل، النافذة."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-16",
+  "en": "Its own window, theme and checks",
+  "ar": "نافذة وثيم وفحص خاص فيه",
+  "items": [
+   {
+    "en": "On a Mac, Garage Pro opens in its own window with a Dock icon, not a browser tab.",
+    "ar": "على الماك يفتح Garage Pro في نافذته الخاصة وأيقونته في الـ Dock، مو في تبويب متصفح."
+   },
+   {
+    "en": "A GTA VI night theme: fuchsia, sunset orange and teal on night navy, with a logo that lights up like a neon sign and views that rise in.",
+    "ar": "ثيم ليل GTA VI: فوشي وبرتقالي غروب وتركوازي على كحلي ليلي، وشعار يشتغل مثل لوحة نيون، والصفحات تطلع بحركة ناعمة."
+   },
+   {
+    "en": "Save health check: the structure, sections, end of file, size, inventories and money of a save, before you edit it or send it back.",
+    "ar": "فحص سلامة الحفظ: البنية والأقسام ونهاية الملف والحجم والمخزون والفلوس، قبل ما تعدّل أو ترجّع الحفظ."
+   },
+   {
+    "en": "The packaged app keeps its own port (7284) and data folder, so it never mixes with an installed Save Garage.",
+    "ar": "النسخة المثبّتة لها منفذ (7284) ومجلد بيانات خاص، فما تتداخل مع Save Garage لو كان مثبّت."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-16",
+  "en": "Garage Pro's own logo and the Mac app",
+  "ar": "شعار Garage Pro وتطبيق الماك",
+  "items": [
+   {
+    "en": "A logo of its own: a roof line over GP.",
+    "ar": "شعار خاص: خط سقف فوق GP."
+   },
+   {
+    "en": "GaragePro.app for Apple silicon and Intel Macs, built and started on every change.",
+    "ar": "تطبيق GaragePro.app لأجهزة Apple Silicon وIntel، يتبنى ويتجرّب مع كل تعديل."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-15",
+  "en": "Compare saves",
+  "ar": "مقارنة حفظين",
+  "items": [
+   {
+    "en": "Pick two saves and see every money row, section and value that differs.",
+    "ar": "اختر حفظين وشوف كل حساب فلوس وقسم وقيمة تختلف بينهم."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-15",
+  "en": "Safer under the hood",
+  "ar": "أمان أكثر من الداخل",
+  "items": [
+   {
+    "en": "Never installs Save Garage's official releases over Garage Pro.",
+    "ar": "ما يثبّت تحديثات Save Garage الرسمية فوق Garage Pro أبد."
+   },
+   {
+    "en": "7,000 tests run offline on every change, in a real browser too.",
+    "ar": "٧٠٠٠ اختبار تشتغل بدون إنترنت مع كل تعديل، وفي متصفح حقيقي بعد."
+   },
+   {
+    "en": "The engine's biggest file split into eleven sections, word for word.",
+    "ar": "أكبر ملف في المحرك انقسم إلى ١١ قسم بنفس الكود حرف بحرف."
+   }
+  ]
+ }
+]

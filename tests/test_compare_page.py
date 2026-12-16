@@ -17,7 +17,7 @@ from test_platforms import money_jsav
 from test_savecompare import cash_edit
 
 UI = Path(__file__).resolve().parents[1] / 'ui'
-TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'}
+TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json'}
 
 
 def saves():

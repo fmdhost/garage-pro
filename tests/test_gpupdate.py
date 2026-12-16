@@ -54,6 +54,8 @@ class Release(unittest.TestCase):
         zips.mkdir()
         for arch in ('arm64', 'x86_64'):
             app_zip(zips / ('GaragePro-macos-%s.zip' % arch), '1.0.9')
+        (zips / 'GaragePro-windows-x64.zip').write_bytes(b'windows build')
+        (zips / 'GaragePro-linux-x64.tar.gz').write_bytes(b'linux build')
         cls.out = cls.tmp / 'release'
         with patch.dict(os.environ, {'GP_SIGNING_KEY': SEED.hex()}), patch.object(U, 'PUBLIC_KEY', KEY), \
                 patch('sys.stdout', io.StringIO()):
@@ -83,6 +85,17 @@ class Release(unittest.TestCase):
             self.assertTrue((self.out / f).is_file(), f)
         self.assertTrue(m['notes'])
         self.assertIn('Save Garage by NotHGM', (self.out / 'README.md').read_text())
+        # Windows and Linux are downloads, not files: the Mac updater only reads "files" and accepts this manifest
+        self.assertEqual(set(m['downloads']), {'windows-x64', 'linux-x64'})
+        self.assertTrue((self.out / m['downloads']['windows-x64']['name']).is_file())
+        # the friendly notes of ui/whatsnew.json, in English and Arabic
+        news = json.loads((ROOT / 'ui' / 'whatsnew.json').read_text())
+        self.assertEqual(m['notes'][0], news[0]['items'][0]['en'])
+        self.assertEqual(m['notesAr'][0], news[0]['items'][0]['ar'])
+        # the download page and its art, for GitHub Pages
+        for f in ('index.html', 'site.js', 'site.css', 'garagepro-wordmark.svg', '.nojekyll'):
+            self.assertTrue((self.out / f).is_file(), f)
+        self.assertIn('Based on Save Garage by NotHGM', (self.out / 'index.html').read_text())
 
     def test_signature(self):
         data = (self.out / 'latest.json').read_bytes()
@@ -175,6 +188,14 @@ class Versions(unittest.TestCase):
         self.assertEqual(gpversion.build_info(d)['version'], '1.0.0-dev')
         (d / 'garagepro-build.json').write_text(json.dumps({'version': '1.0.57', 'arch': 'arm64'}))
         self.assertEqual(gpversion.build_info(d)['version'], '1.0.57')
+
+    def test_flavours(self):
+        with patch.object(U.sys, 'platform', 'win32'), patch.object(U.platform, 'machine', lambda: 'AMD64'):
+            self.assertEqual(U.flavour(), 'windows-x64')
+        with patch.object(U.sys, 'platform', 'linux'), patch.object(U.platform, 'machine', lambda: 'x86_64'):
+            self.assertEqual(U.flavour(), 'linux-x64')
+        with patch.object(U.sys, 'platform', 'darwin'), patch.object(U.platform, 'machine', lambda: 'arm64'):
+            self.assertEqual(U.flavour(), 'macos-arm64')
 
     def test_published_key_is_set(self):
         self.assertNotEqual(U.PUBLIC_KEY, bytes(32))

@@ -154,3 +154,18 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Packs and kits are sent together with the edits a save has already, since /api/patch replaces a save's whole set
   of edits, and the combination is checked on a copy first.
 
+## 2026-12-16 (a download page; Windows and Linux builds)
+
+- A public download page, https://fmdhost.github.io/garage-pro-releases/ (GitHub Pages of the releases repository;
+  `scripts/site`, copied in by `scripts/publish_release.py`): the download for the visitor's computer first (Mac Apple
+  silicon or Intel, Windows, Linux), every download with its size and SHA-256, the source, the install steps and
+  what's new, in English and Arabic.
+- CI builds Garage Pro for Windows (windows-latest) and Linux, starts each once to check it answers with its version,
+  and publishes them with each release, under "downloads" (the Mac updater reads "files" only).
+- The Windows and Linux builds carry Garage Pro's own name (GaragePro.exe, GaragePro; NOTICE term 4), its version and
+  CHANGES-GARAGE-PRO.md. On those systems the Tools bar says when a newer version is out, with the download page.
+- What's new lives in `ui/whatsnew.json`, read by the app's What's new page and by the release notes (English and
+  Arabic).
+- Fix: the Windows build now bundles engine/bodysliders.json (the Body sliders card was missing there, as it was on
+  Linux before Save Garage 1.60.0).
+

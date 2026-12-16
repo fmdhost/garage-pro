@@ -1,6 +1,7 @@
 # Garage Pro
 
-**Garage Pro by Fahad.** Its own Mac window, a GTA VI night theme, Compare saves and a Save health check. See
+**Garage Pro by Fahad.** Download it for Mac, Windows or Linux: https://fmdhost.github.io/garage-pro-releases/
+Its own Mac window, a GTA VI night theme, Compare saves and a Save health check. See
 [What's new](ui/whatsnew.html) or [CHANGES-GARAGE-PRO.md](CHANGES-GARAGE-PRO.md).
 
 > **Garage Pro is a modified version of Save Garage, not the official release.**
