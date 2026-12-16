@@ -138,3 +138,19 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Keyboard shortcuts: Alt+1 to Alt+6 go to the steps, Alt+K moves to the Tools bar.
 - Fixes: each save is named once in the pickers of Garage Pro's pages; the What's new badge comes back for new entries.
 
+## 2026-12-16 (automatic updates, Garage Pro's version, packs and kits)
+
+- Garage Pro has its own version: <VERSION>.<CI run number> (VERSION holds 1.0), in the Mac app's Info.plist and
+  garagepro-build.json, shown in the Tools bar (`engine/gpversion.py`).
+- Automatic updates for the Mac app (`engine/gpupdate.py`): every change to main that passes CI is published to the
+  public repository fmdhost/garage-pro-releases (the two Mac zips, the source, and latest.json signed with Ed25519).
+  The app checks every 3 hours, downloads a newer version for its CPU, checks the signature, the SHA-256 and the
+  bundle's version, and installs it when Garage Pro quits, or at once with Restart to update in the Tools bar. Updates
+  can be turned off; an app run from Downloads (App Translocation) or a folder it can't write to only says one is out.
+- Packs (`engine/gppacks.py`, `ui/packs.html`): Full arsenal, Supplies, Full wallet, Edition cars, and an Experimental
+  pack (experimental and standout guns, edition cars only added with Experimental), built only of edits the Guns, Ammo,
+  Money and Garage tabs make, matched to the save with copyedits.translate.
+- My kits: keep what one save has (guns, ammo, supplies, money, cars) and apply it to others.
+- Packs and kits are sent together with the edits a save has already, since /api/patch replaces a save's whole set
+  of edits, and the combination is checked on a copy first.
+

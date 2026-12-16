@@ -1182,6 +1182,29 @@ text matches key names and text values, without regard to case (an unnamed key's
 most 500 places; `total` counts every one. Errors: 400 `empty` or `too_short` (one letter), 404 `no_slot`,
 422 `not_searchable`.
 
+## Packs and kits (Garage Pro)
+
+`engine/gppacks.py`, the routes in `engine/app_compare.py`, the page `ui/packs.html`. Nothing is written by these
+routes: they work out edits, and the page sends them with `POST /api/patch` (the Edit step's own request).
+
+- `GET /api/gp/pack` lists the packs: `{"packs": [{"id", "group", "experimental"}]}`.
+- `GET /api/gp/pack?file=…&id=…` and `GET /api/gp/kit?file=…&id=…` answer
+  `{"edits", "skipped", "count", "send", "adds", "selectionId", "file"}`. `edits` is what the pack or kit asks for
+  as that save takes it (`copyedits.translate` on a copy); `send` is the save's own edits (`slot.applied`) with those
+  added, since `/api/patch` replaces a save's whole set of edits; `adds` is how many changes are new. Errors: 404
+  `no_slot`, 400 `no_pack`, `no_kit`, `not_combinable`, `autosave_too_big`, `garage_<problem>`, 422 `not_packable`.
+- `GET /api/gp/kit` lists the kits: `{"kits": [{"id", "name", "created", "from", "parts", "sizes"}], "parts": [...]}`.
+- `POST /api/gp/kits {"action": "save", "file", "name", "parts": ["guns", "ammo", "consumables", "money", "garage"]}`
+  keeps what that save has now (with its edits) as a kit in `<data>/garagepro-kits/`; `{"action": "delete", "id"}`.
+
+## Garage Pro's version and updates
+
+`GET /api/gp/update`: `{"current", "latest", "status": "idle" | "checking" | "current" | "available" | "downloading" |
+"ready" | "failed" | "offline", "why": null | "source" | "translocated" | "read_only", "auto", "progress", "total",
+"notes", "page"}`. `POST /api/gp/update {"action": "check" | "download" | "restart" | "auto", "on": bool}`. Updates
+come from the public repository fmdhost/garage-pro-releases (`engine/gpupdate.py`, published by CI's `publish` job
+with `scripts/publish_release.py`), signed with Ed25519.
+
 ## GET /api/savedata?file=…[&section=…&path=…&offset=…]
 
 Without `section`: every section of the save (`hash`, `name` where known, `bytes`, `readOnly` reason, `risky`).

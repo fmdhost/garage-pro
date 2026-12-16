@@ -58,3 +58,85 @@ def search_view(query):
     except (money.SaveError, ValueError) as e:
         return 422, {'error': 'not_searchable', 'detail': str(e)[:200]}
     return 200, dict(out, file=name, title=slot.get('title'))
+
+
+# ---------------- Packs and kits (Garage Pro; engine/gppacks.py, docs/API.md "Packs and kits") ----------------
+# Packs and kits only work out edits (copyedits.translate on a copy of the save); the page sends them with /api/patch,
+# the same request the Edit step's Save makes, so writing, backups and the review are Save Garage's own. "send" is the
+# save's own edits (slot['applied']) with the new ones added, since /api/patch replaces a save's whole set of edits.
+import gppacks
+
+GP_KITS = gppacks.Kits(DATA)
+
+
+def _gp_slot(query):
+    name = (query.get('file') or [''])[0]
+    slot = slot_by_file(name) if STATE.get('session') else None
+    return name, slot
+
+
+def _gp_limit(name):
+    return savedit.AUTOSAVE_MAX if name == savedit.AUTOSAVE_FILE else None
+
+
+def gp_pack_view(query):
+    """GET /api/gp/pack?file=&id=: a pack's edits as that save takes them. Without id: the packs."""
+    pid = (query.get('id') or [''])[0]
+    if not pid:
+        return 200, {'packs': gppacks.PACKS}
+    name, slot = _gp_slot(query)
+    if not slot:
+        return 404, {'error': 'no_slot', 'missing': [name]}
+    try:
+        b = slot_bytes(slot)
+        out = gppacks.preview(gppacks.pack_edits(pid, b), b, _gp_limit(name))
+        out['send'], out['adds'] = gppacks.with_save(slot.get('applied'), out['edits'], b, _gp_limit(name))
+    except gppacks.PackError as e:
+        return 400, {'error': e.code, 'detail': e.detail}
+    except (money.SaveError, ValueError) as e:
+        return 422, {'error': 'not_packable', 'detail': str(e)[:200]}
+    return 200, dict(out, id=pid, file=name, selectionId=STATE.get('selectionId'))
+
+
+def gp_kit_view(query):
+    """GET /api/gp/kit?file=&id=: a kit's edits as that save takes them. Without id: the saved kits."""
+    kid = (query.get('id') or [''])[0]
+    if not kid:
+        return 200, {'kits': GP_KITS.list(), 'parts': list(gppacks.KIT_PARTS)}
+    name, slot = _gp_slot(query)
+    if not slot:
+        return 404, {'error': 'no_slot', 'missing': [name]}
+    try:
+        kit = GP_KITS.get(kid)
+        b = slot_bytes(slot)
+        out = gppacks.preview(gppacks.kit_edits(kit.get('parts') or {}, b), b, _gp_limit(name))
+        out['send'], out['adds'] = gppacks.with_save(slot.get('applied'), out['edits'], b, _gp_limit(name))
+    except gppacks.PackError as e:
+        return 400, {'error': e.code, 'detail': e.detail}
+    except (money.SaveError, ValueError) as e:
+        return 422, {'error': 'not_packable', 'detail': str(e)[:200]}
+    return 200, dict(out, id=kid, name=kit['name'], file=name, selectionId=STATE.get('selectionId'))
+
+
+def gp_kit_post(body):
+    """POST /api/gp/kits {"action": "save", "file", "name", "parts": [...]} | {"action": "delete", "id"}."""
+    body = body if isinstance(body, dict) else {}
+    try:
+        if body.get('action') == 'delete':
+            GP_KITS.delete(body.get('id'))
+            return 200, {'kits': GP_KITS.list()}
+        if body.get('action') == 'save':
+            name, slot = _gp_slot({'file': [str(body.get('file') or '')]})
+            if not slot:
+                return 404, {'error': 'no_slot', 'missing': [name]}
+            parts = body.get('parts') if isinstance(body.get('parts'), list) else None
+            b = slot_bytes(slot)
+            if slot.get('applied'):
+                b, _ = savedit.apply(b, slot['applied'])   # the save as it is now, with the edits it has
+            kit = GP_KITS.save(body.get('name'), gppacks.capture(b, parts), source=slot.get('title') or name)
+            return 200, {'kit': {'id': kit['id'], 'name': kit['name']}, 'kits': GP_KITS.list()}
+    except gppacks.PackError as e:
+        return 400, {'error': e.code}
+    except (money.SaveError, ValueError) as e:
+        return 422, {'error': 'not_packable', 'detail': str(e)[:200]}
+    return 400, {'error': 'bad_request'}

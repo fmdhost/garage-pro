@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packs and kits · Garage Pro</title>
+  <link rel="icon" href="art/garagepro-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="garagepro.css">
+  <link rel="stylesheet" href="gp-page.css">
+  <script defer src="gp-page.js"></script>
+  <script defer src="packs.js"></script>
+</head>
+<body>
+  <main class="cmp">
+    <nav class="gp-top"><a class="gp-back" href="./" data-gp="back">← Back to Garage Pro</a><img src="art/garagepro-wordmark.svg" alt="Garage Pro"><a class="gp-back gp-lang" id="gp-lang" href="#" data-gp="switchLang">العربية</a></nav>
+    <header class="cmp-head">
+      <h1 data-gp="pTitle">Packs and kits</h1>
+      <p class="cmp-lead" data-gp="pLead">Many edits in one click.</p>
+    </header>
+    <form class="cmp-pick" id="pick" onsubmit="return false">
+      <label><span data-gp="pickSave">Save</span> <select id="save" required></select></label>
+    </form>
+    <p class="cmp-status" id="status" role="status"></p>
+    <h2 data-gp="packs">Ready-made packs</h2>
+    <div class="pk-grid" id="packs"></div>
+    <h2 data-gp="kits">My kits</h2>
+    <div class="pk-grid" id="kits"></div>
+    <section class="pk-new">
+      <h3 data-gp="kitSave">Save a kit from this save</h3>
+      <p class="cmp-note" data-gp="kitLead"></p>
+      <form id="kitform" class="pk-kitform">
+        <label class="grow"><span data-gp="kitName">Kit name</span> <input id="kitname" maxlength="60" required></label>
+        <div class="pk-parts" id="kitparts"></div>
+        <button type="submit" class="cmp-go" data-gp="kitSave">Save a kit</button>
+      </form>
+    </section>
+  </main>
+  <footer class="cmp-foot">
+    <p><b>Garage Pro</b> by <b>Fahad</b>. <b>Garage Pro</b> is a modified version of Save Garage, not the official release. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>)</p>
+  </footer>
+</body>
+</html>

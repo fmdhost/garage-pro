@@ -4091,6 +4091,9 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/health':                       # Garage Pro: is this save in the shape the game writes
             status, body = health_view(parse_qs(url.query))
             return self._send(status, body)
+        if path in ('/api/gp/pack', '/api/gp/kit'):     # Garage Pro's packs and kits: edits worked out, nothing written
+            status, body = (gp_pack_view if path == '/api/gp/pack' else gp_kit_view)(parse_qs(url.query))
+            return self._send(status, body)
         if path == '/api/gp/update':                    # Garage Pro's version and its own updates (engine/gpupdate.py)
             return self._send(200, GP_UPDATER.public())
         if path == '/api/search':                       # Garage Pro: every place a value or a name appears in an open save
@@ -4637,6 +4640,9 @@ class H(BaseHTTPRequestHandler):
                 if not isinstance(ids, list) or not ids or len(ids) > 64 or not all(isinstance(i, str) and 0 < len(i) <= 1024 for i in ids):
                     raise Fail('bad_request')
                 return self._send(200, winfirewall.disable_blocks(ids, FW_PROGRAM))
+            if path == '/api/gp/kits':                  # Garage Pro's kits: save one from a save, or delete one (nothing in a save changes)
+                status, out = gp_kit_post(body)
+                return self._send(status, out)
             if path == '/api/gp/update':                # Garage Pro's own updates: check, download, restart, automatic on/off
                 status, out = gp_update_post(body)
                 return self._send(status, out)

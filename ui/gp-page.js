@@ -33,6 +33,22 @@
       sReady: '{n} saves open. Pick one and type what to find.', sFound: '{n} places found', sNone: 'Nothing in this save matches.',
       sShort: 'Type at least two letters, a number or a key.', sMatch: 'Found in', sValue: 'Value', sKey: 'name', sVal: 'value',
       report: 'Download report', tools: 'Tools',
+      pTitle: 'Packs and kits', pLead: 'Many edits in one click, made only of edits Garage Pro already makes. Every pack is checked on a copy of the save first; what the save can\'t take is left out and said.',
+      packs: 'Ready-made packs', kits: 'My kits', preview: 'Preview', apply: 'Apply', applying: 'Applying…', del: 'Delete',
+      adds: '{n} new changes', nothingNew: 'Nothing new for this save: it has all of this already.', left: 'Left out',
+      applied: 'Applied. Open Garage Pro to see the changes, then Send back or export as usual.', exp: 'Experimental',
+      expWarn: 'Not tested on a PS5. Keep a backup of this save.', kitName: 'Kit name', kitSave: 'Save a kit from this save',
+      kitLead: 'A kit keeps what this save has now (guns, ammo, supplies, money, cars) so you can apply it to other saves.',
+      kitNone: 'No kits yet.', kitSaved: 'Kit saved.', kitFrom: 'from {s}',
+      part_guns: 'Guns', part_ammo: 'Ammo', part_consumables: 'Supplies', part_money: 'Money', part_garage: 'Cars',
+      pk_arsenal: 'Full arsenal', pkd_arsenal: 'Every gun this save can take for Lucia and Jason, the standout weapons that are ready, the ammo types they don\'t carry yet, and every ammo row full.',
+      pk_supplies: 'Supplies', pkd_supplies: 'Every consumable at the most, and every ammo row full.',
+      pk_wallet: 'Full wallet', pkd_wallet: 'Every account and wallet at the most this save allows.',
+      pk_editions: 'Edition cars', pkd_editions: 'The edition cars this save can take, in the first free garage spots.',
+      pk_experimental: 'Experimental arsenal and cars', pkd_experimental: 'Experimental and standout guns, and the edition cars added only with Experimental on.',
+      e_not_combinable: 'This doesn\'t go together with the edits this save has already.', e_autosave_too_big: 'This would make the Autosave too big. Try a manual save.',
+      e_garage_garage_layout: 'This save\'s garages can\'t be read, so no cars can be added.', e_no_kit: 'That kit is gone.', e_no_name: 'Give the kit a name.',
+      e_too_many: 'You have 50 kits: delete one first.', e_busy: 'Garage Pro is busy with another job. Try again in a moment.', e_selection_changed: 'The open saves changed: reload this page.',
       nTitle: 'What\'s new in Garage Pro', nBy: 'Garage Pro by <b>Fahad</b>, a modified version of Save Garage by NotHGM.',
     },
     ar: {
@@ -63,6 +79,22 @@
       sReady: '{n} حفظ مفتوح. اختر واحد واكتب اللي تبي تلقاه.', sFound: 'لقينا {n} مكان', sNone: 'ما فيه شي يطابق في هالحفظ.',
       sShort: 'اكتب حرفين على الأقل، أو رقم، أو مفتاح.', sMatch: 'لقيناه في', sValue: 'القيمة', sKey: 'الاسم', sVal: 'القيمة',
       report: 'نزّل التقرير', tools: 'الأدوات',
+      pTitle: 'الباكات والأطقم', pLead: 'تعديلات كثيرة بضغطة وحدة، كلها من تعديلات Garage Pro نفسها. كل باك يتجرّب على نسخة من الحفظ أول، واللي ما يقبله الحفظ ينشال ونقولك.',
+      packs: 'باكات جاهزة', kits: 'أطقمي', preview: 'معاينة', apply: 'طبّق', applying: 'جاري التطبيق…', del: 'احذف',
+      adds: '{n} تغيير جديد', nothingNew: 'ما فيه جديد لهالحفظ: كل هذا موجود فيه.', left: 'ما انضاف',
+      applied: 'تم. افتح Garage Pro عشان تشوف التغييرات، وبعدها أرجع الحفظ أو صدّره مثل العادة.', exp: 'تجريبي',
+      expWarn: 'ما تجرّب على PS5. خذ نسخة احتياطية من الحفظ.', kitName: 'اسم الطقم', kitSave: 'احفظ طقم من هالحفظ',
+      kitLead: 'الطقم يحفظ اللي في هالحفظ الحين (الأسلحة، الذخيرة، الإمدادات، الفلوس، السيارات) عشان تطبّقه على حفظات ثانية.',
+      kitNone: 'ما فيه أطقم للحين.', kitSaved: 'انحفظ الطقم.', kitFrom: 'من {s}',
+      part_guns: 'الأسلحة', part_ammo: 'الذخيرة', part_consumables: 'الإمدادات', part_money: 'الفلوس', part_garage: 'السيارات',
+      pk_arsenal: 'ترسانة كاملة', pkd_arsenal: 'كل سلاح يقبله الحفظ للوسيا وجيسون، والأسلحة المميزة الجاهزة، وأنواع الذخيرة اللي ما عندهم، وكل الذخيرة ممتلئة.',
+      pk_supplies: 'إمدادات', pkd_supplies: 'كل المستهلكات لأقصى حد، وكل الذخيرة ممتلئة.',
+      pk_wallet: 'محفظة ممتلئة', pkd_wallet: 'كل حساب ومحفظة لأقصى حد يسمح فيه الحفظ.',
+      pk_editions: 'سيارات الإصدارات', pkd_editions: 'سيارات الإصدارات اللي يقبلها الحفظ، في أول أماكن فاضية بالقراج.',
+      pk_experimental: 'أسلحة وسيارات تجريبية', pkd_experimental: 'الأسلحة التجريبية والمميزة، وسيارات الإصدارات اللي ما تنضاف إلا مع التجريبي.',
+      e_not_combinable: 'هذا ما يمشي مع التعديلات اللي في الحفظ.', e_autosave_too_big: 'هذا بيكبّر الحفظ التلقائي زيادة. جرّب حفظ يدوي.',
+      e_garage_garage_layout: 'ما قدرنا نقرأ قراجات هالحفظ، فما نقدر نضيف سيارات.', e_no_kit: 'الطقم انحذف.', e_no_name: 'سمّ الطقم.',
+      e_too_many: 'عندك 50 طقم: احذف واحد أول.', e_busy: 'Garage Pro مشغول بشغلة ثانية. حاول بعد شوي.', e_selection_changed: 'الحفظات المفتوحة تغيّرت: حدّث الصفحة.',
       nTitle: 'وش الجديد في Garage Pro', nBy: 'Garage Pro من تطوير <b>Fahad</b>، نسخة معدّلة من Save Garage لـ NotHGM.',
     },
   };
@@ -98,6 +130,14 @@
     });
   }
 
-  window.GP = {t, lang: () => lang, getJSON};
+  async function postJSON(url, body) {
+    const r = await fetch(url, {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(body)});
+    let out = null;
+    try { out = await r.json(); } catch { /* not JSON */ }
+    if (!r.ok) { const e = new Error((out && out.error) || 'http_' + r.status); e.code = (out && out.error) || ''; throw e; }
+    return out;
+  }
+
+  window.GP = {t, lang: () => lang, getJSON, postJSON};
   document.addEventListener('DOMContentLoaded', apply);
 })();

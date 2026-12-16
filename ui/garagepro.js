@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-16.2';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-16.3';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -63,8 +63,8 @@
 
   // the footer's Garage Pro line in the page's language
   const CREDIT = {
-    en: {by: [' by '], links: {'search.html': 'Search a save', 'compare.html': 'Compare saves', 'health.html': 'Save health check', 'whatsnew.html': 'What\'s new in Garage Pro'}},
-    ar: {by: [' من تطوير '], links: {'search.html': 'البحث في الحفظ', 'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'whatsnew.html': 'وش الجديد في Garage Pro'}},
+    en: {by: [' by '], links: {'packs.html': 'Packs and kits', 'search.html': 'Search a save', 'compare.html': 'Compare saves', 'health.html': 'Save health check', 'whatsnew.html': 'What\'s new in Garage Pro'}},
+    ar: {by: [' من تطوير '], links: {'packs.html': 'الباكات والأطقم', 'search.html': 'البحث في الحفظ', 'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'whatsnew.html': 'وش الجديد في Garage Pro'}},
   };
   function credit() {
     const c = CREDIT[lang() === 'ar' ? 'ar' : 'en'];
@@ -77,6 +77,7 @@
   // ------------------------------------------------------------------ the Tools bar
   const ar = () => lang() === 'ar';
   const TOOLS = [
+    ['packs.html', 'i-gun', 'Packs and kits', 'الباكات والأطقم'],
     ['search.html', 'i-search', 'Search a save', 'البحث في الحفظ'],
     ['compare.html', 'i-copy', 'Compare saves', 'مقارنة حفظين'],
     ['health.html', 'i-health', 'Health check', 'فحص السلامة'],

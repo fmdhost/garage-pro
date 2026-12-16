@@ -77,3 +77,27 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 #hits .tag.key { background: rgb(34 211 197 / .16); color: #5fe6da; }
 .row-actions { display: flex; gap: .5rem; margin: .2rem 0 1rem; }
 .cmp-swap.wide { width: auto; padding-inline: 1rem; font-weight: 600; }
+
+/* Packs and kits */
+.pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 14px; margin: 10px 0 26px; }
+.pk-card { display: grid; align-content: start; gap: 8px; padding: 16px; border-radius: 16px; border: 1px solid var(--sg-line-1, rgb(255 255 255 / .08));
+  background: linear-gradient(180deg, rgb(33 26 67 / .7), rgb(23 18 51 / .7)); box-shadow: 0 12px 32px -16px rgb(0 0 0 / .7); animation: gp-rise .4s both; }
+.pk-card.exp { border-color: rgb(255 138 61 / .45); }
+.pk-card h3 { margin: 0; font-size: 1.05rem; display: flex; gap: 8px; align-items: center; }
+.pk-card p { margin: 0; color: var(--sg-text-2); font-size: .9rem; }
+.pk-exp { font-size: .68rem; font-weight: 700; padding: .15rem .5rem; border-radius: 999px; background: rgb(255 138 61 / .18); color: #ffb27d; }
+.pk-warn { color: #ffb27d !important; font-size: .82rem !important; }
+.pk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pk-adds { font-weight: 700; color: #5fe6da !important; }
+.pk-done { color: #5fe6da !important; font-weight: 600; }
+.pk-out .bad, .pk-out .bad { color: #ff8a80 !important; }
+.pk-out details { font-size: .85rem; color: var(--sg-text-2); }
+.pk-new { padding: 16px; border-radius: 16px; border: 1px dashed rgb(255 255 255 / .16); }
+.pk-new h3 { margin: 0 0 4px; }
+.pk-kitform { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 10px; }
+.pk-kitform label.grow { display: grid; gap: 4px; font-size: 13px; color: var(--sg-text-2); flex: 1 1 16rem; }
+.pk-kitform input#kitname { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .16);
+  background: rgb(8 6 26 / .7); color: var(--sg-text-1); font: inherit; }
+.pk-parts { display: flex; flex-wrap: wrap; gap: 10px; }
+.pk-part { display: inline-flex; gap: 4px; align-items: center; font-size: .88rem; color: var(--sg-text-2); }
+.link-btn { display: inline-block; text-decoration: none; padding: 8px 14px; }

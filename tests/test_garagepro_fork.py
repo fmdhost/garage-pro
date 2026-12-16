@@ -122,13 +122,13 @@ class GaragePro2(unittest.TestCase):
         self.assertIn('by Fahad', self.read('scripts', 'build_macos.sh'))
 
     def test_new_pages_keep_the_notices(self):
-        for name in ('compare.html', 'health.html', 'whatsnew.html', 'search.html'):
+        for name in ('compare.html', 'health.html', 'whatsnew.html', 'search.html', 'packs.html'):
             html = self.read('ui', name)
             Notices.check(self, html[html.index('<footer'):html.index('</footer>')], name)
             for asset in ('garagepro.css', 'gp-page.css', 'gp-page.js'):
                 self.assertIn(asset, html, name)
         index = self.read('ui', 'index.html')
-        for link in ('search.html', 'compare.html', 'health.html', 'whatsnew.html', 'garagepro.css', 'garagepro.js'):
+        for link in ('packs.html', 'search.html', 'compare.html', 'health.html', 'whatsnew.html', 'garagepro.css', 'garagepro.js'):
             self.assertIn(link, index)
 
     def test_theme_has_a_reduced_motion_switch(self):
@@ -180,7 +180,7 @@ class AppName(unittest.TestCase):
     def test_builds_bundle_the_new_engine_files(self):
         for script in ('build_macos.sh', 'build_linux.sh', 'build_windows.bat'):
             text = self.read('scripts', script)
-            for mod in ('savehealth', 'savesearch'):
+            for mod in ('savehealth', 'savesearch', 'gpversion', 'gpupdate', 'gppacks'):
                 self.assertIn('--hidden-import ' + mod, text, script)
 
 

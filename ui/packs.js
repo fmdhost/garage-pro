@@ -1,0 +1,117 @@
+// Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Packs and kits (packs.html): GET /api/gp/pack and /api/gp/kit work out a pack's or kit's edits for one open save (with
+// the edits it has already: "send"), and Apply sends them with POST /api/patch, the Edit step's own request.
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const t = (k, v) => window.GP.t(k, v);
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const k of kids) n.append(k instanceof Node ? k : document.createTextNode(k == null ? '' : String(k)));
+    return n;
+  };
+  const num = n => Number(n).toLocaleString('en-US');
+  const status = (text, bad) => { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); };
+  const err = e => { const k = 'e_' + (e.code || ''); const w = t(k); return w === k ? t('failed') : w; };
+  const file = () => $('save').value;
+  let PARTS = [];
+
+  async function loadSaves() {
+    let st;
+    try { st = await window.GP.getJSON('/api/state'); } catch { status(t('offline'), true); return false; }
+    const saves = (st.slots || []).filter(s => s && s.file && !s.decrypt);
+    $('save').replaceChildren(...saves.map(s => el('option', {value: s.file}, s.title && s.title !== s.file ? `${s.title} (${s.file})` : s.file)));
+    status(saves.length ? '' : t('needOne'));
+    return saves.length > 0;
+  }
+
+  // one card: a pack or a kit, with Preview, then Apply
+  function card({title, text, exp, url, extra}) {
+    const out = el('div', {className: 'pk-out'});
+    const go = el('button', {type: 'button', className: 'cmp-swap wide'}, t('preview'));
+    const box = el('article', {className: 'pk-card' + (exp ? ' exp' : '')},
+      el('h3', {}, title, exp ? el('span', {className: 'pk-exp'}, t('exp')) : ''), el('p', {}, text),
+      exp ? el('p', {className: 'pk-warn'}, t('expWarn')) : '', el('div', {className: 'pk-actions'}, go, ...(extra || [])), out);
+    go.addEventListener('click', async () => {
+      go.disabled = true;
+      out.replaceChildren(el('p', {className: 'cmp-note'}, '…'));
+      try {
+        const r = await window.GP.getJSON(url());
+        if (!r.adds) { out.replaceChildren(el('p', {className: 'empty'}, t('nothingNew'))); return; }
+        const apply = el('button', {type: 'button', className: 'cmp-go'}, t('apply'));
+        const skipped = (r.skipped || []).length ? el('details', {}, el('summary', {}, `${t('left')} (${r.skipped.length})`),
+          el('ul', {}, ...r.skipped.map(s => el('li', {}, `${s.label || s.part}: ${s.why}${s.count ? ` ×${s.count}` : ''}`)))) : '';
+        out.replaceChildren(el('p', {className: 'pk-adds'}, t('adds', {n: num(r.adds)})),
+          el('p', {className: 'cmp-note'}, Object.keys(r.edits).map(p => t('part_' + ({missingAmmo: 'ammo'}[p] || p))).filter((v, i, a) => a.indexOf(v) === i && !v.startsWith('part_')).join(' · ')),
+          skipped, apply);
+        apply.addEventListener('click', () => doApply(r, apply, out));
+      } catch (e) {
+        out.replaceChildren(el('p', {className: 'bad'}, err(e)));
+      } finally { go.disabled = false; }
+    });
+    return box;
+  }
+
+  async function doApply(r, btn, out) {
+    btn.disabled = true;
+    btn.textContent = t('applying');
+    try {
+      const res = await window.GP.postJSON('/api/patch', Object.assign({}, r.send, {slot: r.file, selectionId: r.selectionId}));
+      for (let i = 0; i < 120; i++) {
+        await new Promise(ok => setTimeout(ok, 700));
+        const st = await window.GP.getJSON('/api/state');
+        const j = st.job || {};
+        if (j.id === res.job && j.status !== 'running') {
+          if (j.status === 'done') { out.replaceChildren(el('p', {className: 'pk-done'}, t('applied')), el('a', {className: 'cmp-go link-btn', href: './'}, t('back'))); return; }
+          throw Object.assign(new Error(j.error || 'failed'), {code: j.error || ''});
+        }
+      }
+    } catch (e) {
+      out.append(el('p', {className: 'bad'}, err(e)));
+      btn.disabled = false;
+      btn.textContent = t('apply');
+    }
+  }
+
+  async function drawPacks() {
+    const {packs} = await window.GP.getJSON('/api/gp/pack');
+    $('packs').replaceChildren(...packs.map(p => card({title: t('pk_' + p.id), text: t('pkd_' + p.id), exp: p.experimental,
+      url: () => `/api/gp/pack?file=${encodeURIComponent(file())}&id=${p.id}`})));
+  }
+
+  async function drawKits(list) {
+    const r = list ? {kits: list, parts: PARTS} : await window.GP.getJSON('/api/gp/kit');
+    PARTS = r.parts || PARTS;
+    if (!$('kitparts').children.length) {
+      $('kitparts').replaceChildren(...PARTS.map(p => el('label', {className: 'pk-part'},
+        Object.assign(el('input', {type: 'checkbox', value: p}), {checked: true}), ' ', t('part_' + p))));
+    }
+    if (!r.kits.length) { $('kits').replaceChildren(el('p', {className: 'empty'}, t('kitNone'))); return; }
+    $('kits').replaceChildren(...r.kits.map(k => {
+      const del = el('button', {type: 'button', className: 'cmp-swap'}, t('del'));
+      del.addEventListener('click', async () => {
+        try { drawKits((await window.GP.postJSON('/api/gp/kits', {action: 'delete', id: k.id})).kits); } catch (e) { status(err(e), true); }
+      });
+      const sizes = Object.entries(k.sizes || {}).filter(([, n]) => n).map(([p, n]) => `${t('part_' + (p === 'cars' ? 'garage' : p))} ${num(n)}`).join(' · ');
+      return card({title: k.name, text: [k.from ? t('kitFrom', {s: k.from}) : '', sizes].filter(Boolean).join(' — '),
+        url: () => `/api/gp/kit?file=${encodeURIComponent(file())}&id=${k.id}`, extra: [del]});
+    }));
+  }
+
+  async function saveKit(ev) {
+    ev.preventDefault();
+    const parts = [...$('kitparts').querySelectorAll('input:checked')].map(i => i.value);
+    try {
+      const r = await window.GP.postJSON('/api/gp/kits', {action: 'save', file: file(), name: $('kitname').value, parts});
+      $('kitname').value = '';
+      status(t('kitSaved'));
+      drawKits(r.kits);
+    } catch (e) { status(err(e), true); }
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    $('kitform').addEventListener('submit', saveKit);
+    if (await loadSaves()) { drawPacks().catch(() => status(t('failed'), true)); }
+    drawKits().catch(() => {});
+  });
+})();

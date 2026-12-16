@@ -3,8 +3,15 @@
 // Opening the page marks the newest entry as seen, which takes the "New" badge off the main page's footer link.
 'use strict';
 (() => {
-  const SEEN = '2026-12-16.2';                    // garagepro.js WHATSNEW_VERSION: bump both with a new entry
+  const SEEN = '2026-12-16.3';                    // garagepro.js WHATSNEW_VERSION: bump both with a new entry
   const NEWS = [
+    {when: '2026-12-16', en: 'Automatic updates, packs and your own kits', ar: 'تحديث تلقائي، باكات، وأطقمك الخاصة', items: [
+      ['Garage Pro updates itself on a Mac: it downloads a new version in the background, checks its signature, and installs it when you quit or press Restart to update.', 'Garage Pro يتحدث تلقائيًا على الماك: ينزّل النسخة الجديدة بالخلفية، يتحقق من توقيعها، ويثبتها لما تقفل البرنامج أو تضغط أعد التشغيل للتحديث.'],
+      ['Garage Pro has its own version number, shown in the Tools bar and in the Mac app.', 'صار لـ Garage Pro رقم إصدار خاص فيه، يظهر في شريط الأدوات وفي تطبيق الماك.'],
+      ['Ready-made packs: Full arsenal, Supplies, Full wallet, Edition cars, and an Experimental pack for guns and cars held back by default.', 'باكات جاهزة: ترسانة كاملة، إمدادات، محفظة ممتلئة، سيارات الإصدارات، وباك تجريبي للأسلحة والسيارات المخفية افتراضيًا.'],
+      ['My kits: save the guns, ammo, supplies, money and cars of one save, and apply them to any other.', 'أطقمي: احفظ أسلحة وذخيرة وإمدادات وفلوس وسيارات حفظ، وطبّقها على أي حفظ ثاني.'],
+      ['Packs and kits keep the edits a save has already, and every one is checked on a copy of the save first.', 'الباكات والأطقم تحافظ على تعديلاتك السابقة، وكل وحدة تتجرّب على نسخة من الحفظ قبل.'],
+    ]},
     {when: '2026-12-16', en: 'A cleaner look, Save search and a check before sending', ar: 'شكل أنظف، بحث في الحفظ، وفحص قبل الإرسال', items: [
       ['A calmer, more professional design: one tidy header, clear cards, smooth motion and a Tools bar on every screen.', 'تصميم أهدأ وأكثر احترافية: هيدر مرتّب، بطاقات واضحة، حركة ناعمة، وشريط أدوات في كل شاشة.'],
       ['Search a save: find every place a number, a name or a key appears.', 'البحث في الحفظ: تلاقي كل مكان يظهر فيه رقم أو اسم أو مفتاح.'],
