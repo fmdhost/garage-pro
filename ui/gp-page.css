@@ -1,5 +1,5 @@
 /* Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-   The Compare saves page (compare.html). */
+   Garage Pro's own pages: Compare saves, Save health check, What's new (loaded after tokens.css and garagepro.css). */
 body { margin: 0; background: var(--sg-bg); color: var(--sg-text-1); font: 400 15px/1.5 var(--sg-font-text, system-ui, sans-serif); }
 .cmp { max-width: 1100px; margin: 0 auto; padding: 24px 20px 48px; }
 .cmp-head h1 { margin: 0 0 6px; font-family: var(--sg-font-display, inherit); font-size: 28px; }
@@ -32,3 +32,38 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 .empty { color: var(--sg-text-2); font-style: italic; }
 .cmp-foot { max-width: 1100px; margin: 0 auto; padding: 0 20px 24px; color: var(--sg-text-3); font-size: 12.5px; }
 .cmp-foot a { color: inherit; }
+
+/* ---- shared by Garage Pro's pages (compare, health, what's new) ---- */
+.gp-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 18px; }
+.gp-top img { height: 26px; width: auto; display: block; }
+.gp-back { color: var(--sg-text-2); text-decoration: none; font-size: 14px; }
+.gp-back:hover { color: var(--sg-text-1); }
+.gp-lang { font-size: 13px; }
+[dir="rtl"] .num { text-align: left; }
+[dir="rtl"] th, [dir="rtl"] td { text-align: right; }
+[dir="rtl"] td.num { text-align: left; }
+.cmp-head h1 { background: linear-gradient(90deg, var(--gp-fuchsia), var(--gp-orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cmp main, .cmp > * { animation: gp-rise .45s ease-out both; }
+.checks { display: grid; gap: 10px; }
+.check { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: start; padding: 14px 16px; border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md, 10px); background: var(--sg-surface-1); animation: gp-rise .4s ease-out both; }
+.check .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; background: var(--sg-text-3); }
+.check.ok .dot { background: var(--sg-ok); box-shadow: 0 0 10px var(--sg-ok); }
+.check.warn .dot { background: var(--sg-wait); box-shadow: 0 0 10px var(--sg-wait); }
+.check.fail .dot { background: var(--sg-bad); box-shadow: 0 0 10px var(--sg-bad); }
+.check.info .dot { background: var(--gp-teal); }
+.check h3 { margin: 0; font-size: 16px; }
+.check p { grid-column: 2; margin: 0; color: var(--sg-text-2); font-size: 14px; }
+.verdict { font-size: 18px; font-weight: 700; margin: 0 0 14px; }
+.verdict.ok { color: var(--sg-sign-green-text); } .verdict.warn { color: var(--sg-sign-yellow-text); } .verdict.fail { color: var(--sg-sign-red-text); }
+.news { display: grid; gap: 16px; }
+.news-item { padding: 18px 20px; border: 1px solid var(--sg-line-1); border-radius: var(--sg-radius-md, 12px); background: var(--sg-surface-1);
+  position: relative; overflow: hidden; animation: gp-rise .5s ease-out both; }
+.news-item::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: 0; width: 3px; background: linear-gradient(var(--gp-fuchsia), var(--gp-orange)); }
+.news-item h3 { margin: 0 0 4px; font-size: 18px; }
+.news-item .when { color: var(--gp-teal); font-size: 12.5px; font-weight: 600; letter-spacing: .04em; }
+.news-item ul { margin: 8px 0 0; padding-inline-start: 1.2em; color: var(--sg-text-2); }
+.news-item li { margin: 4px 0; }
+.hero-by { margin: 4px 0 22px; color: var(--sg-text-2); }
+.hero-by b { background: linear-gradient(90deg, var(--gp-fuchsia), var(--gp-orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: reduce) { .cmp > *, .check, .news-item { animation: none; } }

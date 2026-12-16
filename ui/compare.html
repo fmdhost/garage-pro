@@ -6,36 +6,39 @@
   <title>Compare saves · Garage Pro</title>
   <link rel="icon" href="art/garagepro-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="tokens.css">
-  <link rel="stylesheet" href="compare.css">
+  <link rel="stylesheet" href="garagepro.css">
+  <link rel="stylesheet" href="gp-page.css">
+  <script defer src="gp-page.js"></script>
   <script defer src="compare.js"></script>
 </head>
 <body>
   <main class="cmp">
+    <nav class="gp-top"><a class="gp-back" href="./" data-gp="back">← Back to Garage Pro</a><img src="art/garagepro-wordmark.svg" alt="Garage Pro"><a class="gp-back gp-lang" id="gp-lang" href="#" data-gp="switchLang">العربية</a></nav>
     <header class="cmp-head">
-      <h1>Compare saves</h1>
-      <p class="cmp-lead">Pick two saves of the download open in Garage Pro to see what differs: money, then every value in the save. Nothing is changed.</p>
+      <h1 data-gp="cmpTitle">Compare saves</h1>
+      <p class="cmp-lead" data-gp="cmpLead">Pick two saves of the download open in Garage Pro to see what differs: money, then every value in the save. Nothing is changed.</p>
     </header>
     <form class="cmp-pick" id="pick">
-      <label>Save A <select id="a" required></select></label>
-      <button type="button" class="cmp-swap" id="swap" aria-label="Swap A and B">⇄</button>
-      <label>Save B <select id="b" required></select></label>
-      <button type="submit" class="cmp-go" id="go">Compare</button>
+      <label><span data-gp="saveA">Save A</span> <select id="a" required></select></label>
+      <button type="button" class="cmp-swap" id="swap" aria-label="Swap A and B" data-gp-label="swap">⇄</button>
+      <label><span data-gp="saveB">Save B</span> <select id="b" required></select></label>
+      <button type="submit" class="cmp-go" id="go" data-gp="compare">Compare</button>
     </form>
     <p class="cmp-status" id="status" role="status"></p>
     <section id="out" hidden>
-      <h2>Money</h2>
+      <h2 data-gp="money">Money</h2>
       <div id="money"></div>
-      <h2>Sections</h2>
+      <h2 data-gp="sections">Sections</h2>
       <p class="cmp-note" id="secnote"></p>
       <div id="sections"></div>
-      <h2>Values that differ</h2>
+      <h2 data-gp="values">Values that differ</h2>
       <p class="cmp-note" id="chgnote"></p>
-      <label class="cmp-filter">Filter <input id="filter" type="search" placeholder="A name or a key in the path"></label>
+      <label class="cmp-filter"><span data-gp="filter">Filter</span> <input id="filter" type="search" placeholder="A name or a key in the path" data-gp-placeholder="filterHint"></label>
       <div id="changes"></div>
     </section>
   </main>
   <footer class="cmp-foot">
-    <p><b>Garage Pro</b> is a modified version of Save Garage, not the official release. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>)</p>
+    <p><b>Garage Pro</b> by <b>Fahad</b>. <b>Garage Pro</b> is a modified version of Save Garage, not the official release. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>)</p>
   </footer>
 </body>
 </html>

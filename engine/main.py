@@ -91,4 +91,8 @@ if __name__ == '__main__':
         import bootstrap                # installs an update downloaded earlier, before the app's modules load
         bootstrap.run(BASE)
         import app
-        app.main()
+        import nativewindow             # Garage Pro: the packaged Mac app shows the page in its own window
+        if nativewindow.wanted():
+            nativewindow.run(app)
+        else:
+            app.main()

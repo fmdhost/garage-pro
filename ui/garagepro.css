@@ -1,0 +1,94 @@
+/* Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+   Garage Pro's theme and motion, loaded after tokens.css and styles.css (index.html) and by Garage Pro's own pages
+   (compare.html, health.html, whatsnew.html).
+
+   The colours: GTA VI's Vice City at night, pushed a little brighter than Save Garage's own: fuchsia #ff2d8a, sunset
+   orange #ff8a3d and a teal #22d3c5 for Garage Pro's own highlights, on night navy #0d0a1f. Every animation stops under
+   prefers-reduced-motion (tokens.css already collapses the durations there) and for the app's reduced-motion setting. */
+
+:root {
+  --gp-fuchsia: #ff2d8a;
+  --gp-orange: #ff8a3d;
+  --gp-teal: #22d3c5;
+  --gp-violet: #8b5cf6;
+  --gp-night: #0d0a1f;
+  --gp-glow: 0 0 22px rgb(255 45 138 / .45), 0 0 44px rgb(255 138 61 / .18);
+
+  --sg-night-950: #08061a;
+  --sg-night-900: var(--gp-night);
+  --sg-night-850: #171233;
+  --sg-night-800: #211a43;
+  --sg-vice-magenta: var(--gp-fuchsia);
+  --sg-tangerine: var(--gp-orange);
+  --sg-lagoon: var(--gp-teal);
+  --sg-sunset: linear-gradient(var(--sg-sunset-angle), var(--gp-fuchsia) 0%, #ff5a6a 50%, var(--gp-orange) 100%);
+  --sg-sunset-hi: linear-gradient(var(--sg-sunset-angle), #ff4a9b 0%, #ff6f78 50%, #ff9b55 100%);
+  --sg-horizon: linear-gradient(90deg, transparent 0%, var(--gp-fuchsia) 12%, var(--gp-orange) 55%, var(--gp-teal) 88%, transparent 100%);
+}
+
+/* ------------------------------------------------------------------ the masthead logo: a neon sign warming up */
+.brand img { filter: drop-shadow(0 0 0 rgb(255 45 138 / 0)); animation: gp-sign-on 1.6s var(--sg-ease-out, ease-out) .2s both; }
+@keyframes gp-sign-on {
+  0% { opacity: 0; transform: translateY(-4px); filter: drop-shadow(0 0 0 rgb(255 45 138 / 0)); }
+  35% { opacity: 1; filter: drop-shadow(0 0 14px rgb(255 45 138 / .9)); }
+  45% { opacity: .55; }
+  60% { opacity: 1; filter: drop-shadow(0 0 10px rgb(255 138 61 / .7)); }
+  100% { opacity: 1; transform: none; filter: drop-shadow(0 0 6px rgb(255 45 138 / .35)); }
+}
+
+/* ------------------------------------------------------------------ views come in from below */
+.gp-enter { animation: gp-rise .45s var(--sg-ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
+.gp-enter:nth-child(2) { animation-delay: .05s; }
+.gp-enter:nth-child(3) { animation-delay: .1s; }
+.gp-enter:nth-child(n+4) { animation-delay: .14s; }
+@keyframes gp-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------------ the sunset buttons: a light sweeps across */
+.btn.primary { overflow: hidden; }
+.btn.primary::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .38) 48%, transparent 66%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) {
+  .btn.primary:hover:not(:disabled)::after { transform: translateX(120%); transition: transform .8s var(--sg-ease-out, ease-out); }
+}
+
+/* ------------------------------------------------------------------ horizon lines flow */
+.pending::before, .bank-face::after { background-size: 200% 100%; animation: gp-flow 6s linear infinite; }
+@keyframes gp-flow { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+
+/* ------------------------------------------------------------------ the footer: credit and What's new */
+.gp-credit { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; margin: 0 0 .6rem; color: var(--sg-text-2); }
+.gp-credit b { color: var(--sg-text-1); }
+.gp-credit .gp-by { background: linear-gradient(90deg, var(--gp-fuchsia), var(--gp-orange)); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+.gp-new { position: relative; }
+.gp-new[data-fresh]::after {
+  content: attr(data-fresh); position: relative; inset-block-start: -.45em; margin-inline-start: .35em; padding: .05em .45em;
+  font-size: .68em; font-weight: 700; border-radius: 999px; color: var(--gp-night); background: var(--gp-teal);
+  box-shadow: 0 0 12px rgb(34 211 197 / .7); animation: gp-pulse 2.4s ease-in-out infinite;
+}
+@keyframes gp-pulse { 50% { box-shadow: 0 0 2px rgb(34 211 197 / .2); } }
+
+/* ------------------------------------------------------------------ the opening: the logo, once per start */
+.gp-splash {
+  position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background:
+    radial-gradient(60% 50% at 50% 42%, rgb(255 45 138 / .28), transparent 70%),
+    radial-gradient(50% 40% at 60% 70%, rgb(255 138 61 / .16), transparent 70%), var(--gp-night);
+  animation: gp-splash-out .6s ease-in 1.5s forwards; pointer-events: none;
+}
+.gp-splash img { width: min(42vw, 360px); height: auto; animation: gp-splash-in 1.1s cubic-bezier(.2, .9, .2, 1.1) both; }
+.gp-splash p { margin: 1rem 0 0; text-align: center; color: var(--sg-text-2, #c4c1d8); font: 600 .95rem var(--sg-font-text, system-ui);
+  letter-spacing: .14em; text-transform: uppercase; animation: gp-rise .7s .45s both; }
+.gp-splash p b { color: var(--gp-teal); }
+@keyframes gp-splash-in { from { opacity: 0; transform: scale(.82); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes gp-splash-out { to { opacity: 0; visibility: hidden; } }
+
+/* ------------------------------------------------------------------ no motion when asked */
+@media (prefers-reduced-motion: reduce) {
+  .brand img, .gp-enter, .pending::before, .bank-face::after, .gp-new[data-fresh]::after, .gp-splash img, .gp-splash p { animation: none !important; }
+  .gp-splash { display: none; }
+  .btn.primary::after { display: none; }
+}
+html[data-motion="reduce"] .brand img, html[data-motion="reduce"] .gp-enter, html[data-motion="reduce"] .gp-splash img { animation: none !important; }
+html[data-motion="reduce"] .gp-splash { display: none; }

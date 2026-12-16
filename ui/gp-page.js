@@ -1,0 +1,93 @@
+// Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+// Shared by Garage Pro's own pages (compare, health, what's new): their words in English and Arabic, the language the
+// main page uses (its own setting, 'save-garage-language'), right-to-left for Arabic, and a small JSON fetch.
+// Elements with data-gp="key" get their text from WORDS; scripts call GP.t('key', {name: value}).
+'use strict';
+(() => {
+  const WORDS = {
+    en: {
+      back: '← Back to Garage Pro', switchLang: 'العربية',
+      cmpTitle: 'Compare saves', cmpLead: 'Pick two saves of the download open in Garage Pro to see what differs: money, then every value in the save. Nothing is changed.',
+      saveA: 'Save A', saveB: 'Save B', swap: 'Swap A and B', compare: 'Compare', money: 'Money', sections: 'Sections',
+      values: 'Values that differ', filter: 'Filter', filterHint: 'A name or a key in the path',
+      account: 'Account', difference: 'Difference', section: 'Section', status: 'Status', bytesA: 'Bytes A', bytesB: 'Bytes B',
+      where: 'Where', what: 'What', changed: 'changed', onlyA: 'only in A', onlyB: 'only in B', length: 'length',
+      noMoney: 'No money differs.', moneyUnread: 'Money rows could not be read in one of the saves.',
+      allSame: 'Every section is the same.', noValues: 'No values differ.', noMatch: 'Nothing matches the filter.',
+      nSections: '{n} sections, {d} differ.', nValues: '{n} values differ', firstN: '; the first {n} are listed.',
+      nMatch: ' {n} match the filter.', comparing: 'Comparing…', sameSaves: 'These two saves are the same.',
+      ab: 'A: {a}. B: {b}.', pickTwo: 'Pick two different saves.', saves: '{n} saves open. Pick two and press Compare.',
+      needTwo: 'Open a download with at least two decrypted saves in Garage Pro, then reload this page.',
+      noSlot: 'That save is not open or not decrypted yet. Open the download in Garage Pro first.',
+      unreadable: 'One of these saves could not be read as a story save.', offline: 'Garage Pro is not answering. Is it running?',
+      failed: 'That didn\'t work. Try again.',
+      hTitle: 'Save health check', hLead: 'Checks a save against the shape the game writes, before you edit it or send it back. Nothing is changed.',
+      pickSave: 'Save', check: 'Check', checking: 'Checking…', saveOne: '{n} saves open. Pick one and press Check.',
+      needOne: 'Open a download in Garage Pro first, then reload this page.',
+      v_ok: 'This save looks healthy.', v_info: 'This save looks healthy (see the notes).', v_warn: 'Worth a look before you send it back.',
+      v_fail: 'This save has a problem: don\'t send it back as it is.',
+      c_structure: 'Save structure', c_sections: 'Sections', c_padding: 'End of the file', c_size: 'Size',
+      c_inventory: 'Inventories', c_money: 'Money',
+      nTitle: 'What\'s new in Garage Pro', nBy: 'Garage Pro by <b>Fahad</b>, a modified version of Save Garage by NotHGM.',
+    },
+    ar: {
+      back: 'الرجوع إلى Garage Pro →', switchLang: 'English',
+      cmpTitle: 'مقارنة حفظين', cmpLead: 'اختر حفظين من التنزيل المفتوح في Garage Pro عشان تشوف وش يختلف: الفلوس، وبعدها كل قيمة في الحفظ. ما يتغيّر شي.',
+      saveA: 'الحفظ A', saveB: 'الحفظ B', swap: 'بدّل A و B', compare: 'قارن', money: 'الفلوس', sections: 'الأقسام',
+      values: 'القيم اللي تختلف', filter: 'فلتر', filterHint: 'اسم أو مفتاح في المسار',
+      account: 'الحساب', difference: 'الفرق', section: 'القسم', status: 'الحالة', bytesA: 'حجم A', bytesB: 'حجم B',
+      where: 'المكان', what: 'النوع', changed: 'تغيّر', onlyA: 'في A بس', onlyB: 'في B بس', length: 'الطول',
+      noMoney: 'ما فيه فلوس تختلف.', moneyUnread: 'ما قدرنا نقرأ الفلوس في أحد الحفظين.',
+      allSame: 'كل الأقسام نفسها.', noValues: 'ما فيه قيم تختلف.', noMatch: 'ما فيه شي يطابق الفلتر.',
+      nSections: '{n} قسم، {d} منها تختلف.', nValues: '{n} قيمة تختلف', firstN: '؛ معروض أول {n}.',
+      nMatch: ' {n} تطابق الفلتر.', comparing: 'جاري المقارنة…', sameSaves: 'الحفظين نفس الشي.',
+      ab: 'A: {a}. B: {b}.', pickTwo: 'اختر حفظين مختلفين.', saves: '{n} حفظ مفتوح. اختر اثنين واضغط قارن.',
+      needTwo: 'افتح تنزيل فيه حفظين مفكوك تشفيرهم على الأقل في Garage Pro، وبعدها حدّث الصفحة.',
+      noSlot: 'هالحفظ مو مفتوح أو ما انفك تشفيره للحين. افتح التنزيل في Garage Pro أول.',
+      unreadable: 'ما قدرنا نقرأ أحد الحفظين كحفظ قصة.', offline: 'Garage Pro ما يرد. هل هو شغّال؟',
+      failed: 'ما زبطت. حاول مرة ثانية.',
+      hTitle: 'فحص سلامة الحفظ', hLead: 'يفحص الحفظ على الشكل اللي تكتبه اللعبة، قبل ما تعدّله أو ترجّعه. ما يتغيّر شي.',
+      pickSave: 'الحفظ', check: 'افحص', checking: 'جاري الفحص…', saveOne: '{n} حفظ مفتوح. اختر واحد واضغط افحص.',
+      needOne: 'افتح تنزيل في Garage Pro أول، وبعدها حدّث الصفحة.',
+      v_ok: 'الحفظ سليم.', v_info: 'الحفظ سليم (شوف الملاحظات).', v_warn: 'يستاهل تشيّك عليه قبل ما ترجّعه.',
+      v_fail: 'في الحفظ مشكلة: لا ترجّعه بحالته هذي.',
+      c_structure: 'بنية الحفظ', c_sections: 'الأقسام', c_padding: 'نهاية الملف', c_size: 'الحجم',
+      c_inventory: 'المخزون', c_money: 'الفلوس',
+      nTitle: 'وش الجديد في Garage Pro', nBy: 'Garage Pro من تطوير <b>Fahad</b>، نسخة معدّلة من Save Garage لـ NotHGM.',
+    },
+  };
+  let lang = 'en';
+  try { lang = (localStorage.getItem('save-garage-language') || 'en') === 'ar' ? 'ar' : 'en'; } catch { /* private mode */ }
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ar' || q === 'en') lang = q; } catch { /* old browser */ }
+
+  const t = (key, vars) => String((WORDS[lang] || WORDS.en)[key] ?? WORDS.en[key] ?? key)
+    .replace(/\{(\w+)\}/g, (_, k) => (vars && k in vars ? vars[k] : ''));
+
+  async function getJSON(url) {
+    const r = await fetch(url, {credentials: 'same-origin', headers: {Accept: 'application/json'}});
+    let body = null;
+    try { body = await r.json(); } catch { /* not JSON */ }
+    if (!r.ok) { const e = new Error((body && body.error) || 'http_' + r.status); e.code = (body && body.error) || ''; throw e; }
+    return body;
+  }
+
+  function apply() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    for (const el of document.querySelectorAll('[data-gp]')) el.textContent = t(el.dataset.gp);
+    for (const el of document.querySelectorAll('[data-gp-html]')) el.innerHTML = t(el.dataset.gpHtml);   // our own strings only
+    for (const el of document.querySelectorAll('[data-gp-placeholder]')) el.placeholder = t(el.dataset.gpPlaceholder);
+    for (const el of document.querySelectorAll('[data-gp-label]')) el.setAttribute('aria-label', t(el.dataset.gpLabel));
+    const sw = document.getElementById('gp-lang');
+    if (sw) sw.addEventListener('click', ev => {
+      ev.preventDefault();
+      const next = lang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem('save-garage-language', next); } catch { /* private mode */ }
+      location.search = '';
+      location.reload();
+    });
+  }
+
+  window.GP = {t, lang: () => lang, getJSON};
+  document.addEventListener('DOMContentLoaded', apply);
+})();

@@ -111,7 +111,9 @@ except ValueError:
 # loopback there, there is no ifconfig to run and no psutil. SAVEGARAGE_NETIFS=1 asks for it (the Android app, whose
 # Python says 'linux'); Python 3.13+ on Android or iOS says so itself. The send-back tool reads the same setting.
 NETIFS = os.environ.get('SAVEGARAGE_NETIFS') == '1' or sys.platform in ('android', 'ios')
-PORT =int(os.environ.get('SAVEGARAGE_PORT', '7283'))          # 7283 spells SAVE on a phone keypad
+# Garage Pro: the packaged app listens on 7284, so it never finds an installed Save Garage on 7283 and opens that page
+# as if it were its own (already_running). A source run keeps 7283, as before.
+PORT =int(os.environ.get('SAVEGARAGE_PORT', '7284' if DESKTOP else '7283'))     # 7283 spells SAVE on a phone keypad
 # The UI listens on this computer only unless SAVEGARAGE_HOST says otherwise. SAVEGARAGE_ALLOW lists the client
 # networks that may use the UI and API (default: this computer). The Host and Origin checks below also accept
 # the SAVEGARAGE_HOST address.
@@ -4085,6 +4087,9 @@ class H(BaseHTTPRequestHandler):
                 return self._send(400, {'error': 'bad_request', 'detail': repr(e)[:300]})
         if path == '/api/compare':                      # Garage Pro: what differs between two open saves
             status, body = compare_view(parse_qs(url.query))
+            return self._send(status, body)
+        if path == '/api/health':                       # Garage Pro: is this save in the shape the game writes
+            status, body = health_view(parse_qs(url.query))
             return self._send(status, body)
         if path == '/api/world':                        # time of day, health and armour, the characters, levels, capacities, the map and the position (the Teleport tab, while savedit.TELEPORT is on)
             slot = slot_by_file((parse_qs(url.query).get('file') or [''])[0]) if STATE['session'] else None

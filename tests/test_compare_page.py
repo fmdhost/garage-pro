@@ -11,11 +11,12 @@ from urllib.parse import urlsplit, parse_qs
 import synth  # noqa: F401
 import savedit
 import savecompare
+import savehealth
 from test_platforms import money_jsav
 from test_savecompare import cash_edit
 
 UI = Path(__file__).resolve().parents[1] / 'ui'
-TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'}
+TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'}
 
 
 def saves():
@@ -48,6 +49,12 @@ class Stub(BaseHTTPRequestHandler):
             a, b = self.SAVES[q['a'][0]], self.SAVES[q['b'][0]]
             out = savecompare.compare(a[1], b[1])
             return self.send(200, dict(out, a={'file': q['a'][0], 'title': a[0]}, b={'file': q['b'][0], 'title': b[0]}))
+        if url.path == '/api/health':
+            f = parse_qs(url.query)['file'][0]
+            if f not in self.SAVES:
+                return self.send(404, {'error': 'no_slot'})
+            t, b = self.SAVES[f]
+            return self.send(200, dict(savehealth.check(b), file=f, title=t))
         f = (UI / url.path.lstrip('/')).resolve()
         if UI.resolve() not in f.parents or not f.is_file():
             return self.send(404, {'error': 'not_found'})
@@ -119,6 +126,58 @@ class ComparePage(unittest.TestCase):
         self.page.select_option('#b', 'memory1.dat')
         self.page.click('#go')
         self.assertIn('two different', self.page.inner_text('#status'))
+
+
+    def test_arabic(self):
+        self.page.evaluate("localStorage.setItem('save-garage-language', 'ar')")
+        self.page.reload()
+        self.page.wait_for_function("document.getElementById('a').options.length > 0")
+        self.assertEqual(self.page.get_attribute('html', 'dir'), 'rtl')
+        self.assertEqual(self.page.inner_text('h1'), 'مقارنة حفظين')
+        self.page.click('#go')
+        self.page.wait_for_selector('#out:not([hidden])')
+        self.assertIn('الكاش', self.page.inner_text('#money'))
+        self.page.evaluate("localStorage.removeItem('save-garage-language')")
+
+
+@unittest.skipUnless(_playwright(), 'Playwright for Python is not installed')
+class OtherPages(unittest.TestCase):
+    """Save health check and What's new, on the same stand-in engine."""
+    setUpClass = classmethod(ComparePage.setUpClass.__func__)
+    tearDownClass = classmethod(ComparePage.tearDownClass.__func__)
+
+    def open(self, name):
+        page = self.browser.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(self.url.replace('compare.html', name))
+        self.addCleanup(lambda: (page.close(), self.assertEqual(errors, [])))
+        return page
+
+    def test_health_check(self):
+        page = self.open('health.html')
+        page.wait_for_function("document.getElementById('save').options.length > 0")
+        self.assertEqual(page.eval_on_selector_all('#save option', 'o => o.map(x => x.value)'),
+                         ['memory1.dat', 'memory2.dat'])
+        page.click('#go')
+        page.wait_for_selector('#out:not([hidden])')
+        self.assertIn('healthy', page.inner_text('#verdict'))
+        self.assertEqual(page.locator('.check').count(), 6)
+        self.assertIn('Save structure', page.inner_text('#checks'))
+
+    def test_whats_new_marks_itself_seen_and_credits_fahad(self):
+        page = self.open('whatsnew.html')
+        page.wait_for_selector('.news-item')
+        self.assertGreaterEqual(page.locator('.news-item').count(), 3)
+        self.assertIn('Fahad', page.inner_text('.hero-by'))
+        self.assertIn('Save Garage by NotHGM', page.inner_text('footer'))
+        seen = page.evaluate("localStorage.getItem('garagepro-whatsnew-seen')")
+        self.assertRegex(seen or '', r'^\d{4}-\d{2}-\d{2}$')
+
+    def test_back_link_on_every_page(self):
+        for name in ('compare.html', 'health.html', 'whatsnew.html'):
+            page = self.open(name)
+            self.assertEqual(page.get_attribute('.gp-back', 'href'), './')
 
 
 if __name__ == '__main__':

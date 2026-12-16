@@ -961,7 +961,7 @@ class Updater:
                 'status': s['status'], 'current': self.version, 'latest': s['latest'], 'error': s['error'],
                 'progress': s['progress'], 'total': s['total'], 'checked': s['checked'], 'installed': s['installed'],
                 'notes': notes_url(s['latest'] or self.version), 'phase': s['phase'], 'skip': self.skip,
-                'chosen': chosen, 'action': self.action(s)}
+                'chosen': chosen, 'action': self.action(s), 'fork': FORK}   # fork: Garage Pro (the page hides updates)
 
     def notes(self):
         """The release notes of the latest version seen in this run, for GET /api/update/notes."""

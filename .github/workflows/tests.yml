@@ -23,13 +23,13 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Install dependencies
@@ -41,7 +41,7 @@ jobs:
         run: python scripts/run_tests.py --shard ${{ matrix.shard }}/4 -j 2 --report build_out/test-report-${{ matrix.shard }}.json
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: test-report-${{ matrix.shard }}
           path: build_out/test-report-${{ matrix.shard }}.json
@@ -52,13 +52,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Install dependencies and Chromium
@@ -72,7 +72,7 @@ jobs:
         run: python scripts/run_tests.py -j 1 --timeout 900 --report build_out/test-report-browser.json $(grep -l playwright tests/test_*.py)
       - name: Keep the report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: test-report-browser
           path: build_out/test-report-browser.json
@@ -92,8 +92,8 @@ jobs:
           - runner: macos-15-intel
             arch: x86_64
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Build GaragePro.app
@@ -101,7 +101,7 @@ jobs:
       - name: Start it and ask for its state
         run: |
           APP=build_out/dist/GaragePro.app/Contents/MacOS/GaragePro
-          SAVEGARAGE_PORT=7391 "$APP" --no-browser > build_out/first-start.log 2>&1 &
+          GARAGE_PRO_WINDOW=0 SAVEGARAGE_PORT=7391 "$APP" --no-browser > build_out/first-start.log 2>&1 &
           for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:7391/api/state > build_out/state.json; then break; fi
             sleep 2
@@ -109,8 +109,21 @@ jobs:
           kill %1 || true
           cat build_out/first-start.log
           python -c "import json; s = json.load(open('build_out/state.json')); print('state ok:', sorted(s)[:5])"
+      - name: Start it with its own window
+        run: |
+          APP=build_out/dist/GaragePro.app/Contents/MacOS/GaragePro
+          SAVEGARAGE_PORT=7392 "$APP" > build_out/window-start.log 2>&1 &
+          ok=
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:7392/api/state > /dev/null; then ok=1; break; fi
+            sleep 2
+          done
+          sleep 3
+          kill %1 || true
+          cat build_out/window-start.log
+          [ -n "$ok" ] && grep -q "Garage Pro window: opening" build_out/window-start.log
       - name: Keep the app
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: GaragePro-macos-${{ matrix.arch }}
           path: build_out/dist/GaragePro-macos-${{ matrix.arch }}.zip

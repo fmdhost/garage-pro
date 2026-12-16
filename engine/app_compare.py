@@ -23,3 +23,17 @@ def compare_view(query):
         return 422, {'error': 'not_comparable', 'detail': str(e)[:200]}
     titles = [s.get('title') for s in slots]
     return 200, dict(out, a={'file': names[0], 'title': titles[0]}, b={'file': names[1], 'title': titles[1]})
+
+
+# ---------------- Save health check (Garage Pro; engine/savehealth.py, docs/API.md "GET /api/health") ----------------
+import savehealth
+
+
+def health_view(query):
+    """GET /api/health?file=<file>: (status, body). 404 no_slot when it isn't an open, decrypted save of this session."""
+    name = (query.get('file') or [''])[0]
+    slot = slot_by_file(name) if STATE.get('session') else None
+    if not slot:
+        return 404, {'error': 'no_slot', 'missing': [name]}
+    out = savehealth.check(slot_bytes(slot))
+    return 200, dict(out, file=name, title=slot.get('title'))

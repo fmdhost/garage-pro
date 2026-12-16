@@ -98,3 +98,24 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   never shares sign-ins, downloads or settings with an installed Save Garage.
 - CI builds the macOS app on Apple silicon (macos-15) and Intel (macos-15-intel), starts it once to check that `/api/state`
   answers, and keeps each zip as an artifact of the run.
+
+## 2026-12-16 (its own window, the GTA VI theme, Save health check, What's new; by Fahad)
+
+- The macOS app opens Garage Pro in its own window (WebKit through pywebview, `engine/nativewindow.py`) with a Dock
+  icon instead of a browser tab. Closing the window quits Garage Pro and asks first while a job is running.
+  `GARAGE_PRO_WINDOW=0` brings back the browser tab. CI starts the app both ways on both Mac architectures.
+- A GTA VI night theme (`ui/garagepro.css`, `ui/garagepro.js`): fuchsia `#ff2d8a`, sunset orange `#ff8a3d` and teal
+  `#22d3c5` on night navy `#0d0a1f`. The wordmark lights up like a neon sign, views rise in, primary buttons catch a
+  light sweep, and a short splash says "by Fahad" once per session. Everything moving stops under the system's Reduce
+  motion setting. The logo was redrawn in the same colours.
+- Credit: "Garage Pro by Fahad" in the footer, the Credits view, the new pages and the Mac app's copyright line.
+- Save health check (`engine/savehealth.py`, `GET /api/health`, `ui/health.html`): structure, sections, end of file,
+  size against the Autosave slot, inventories and money, each ok, a note, worth a look, or a problem.
+- What's new in Garage Pro (`ui/whatsnew.html`): what this fork added, in English and Arabic; the footer link carries
+  a "New" badge until it is opened.
+- Garage Pro's own pages (Compare saves, Save health check, What's new) share `ui/gp-page.css` and `ui/gp-page.js`,
+  follow the page's language (Arabic right to left) and link back to the main page.
+- Fixes: the packaged app uses port 7284, so it no longer clashes with an installed Save Garage on 7283; the footer
+  and masthead no longer offer Save Garage's updates, which Garage Pro never installs (the updater says `fork`);
+  CI actions moved to their current major versions.
+

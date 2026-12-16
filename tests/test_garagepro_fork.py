@@ -104,5 +104,56 @@ class OwnNameAndLogo(unittest.TestCase):
         self.assertIn("DATA = APP_SUPPORT / 'GaragePro' if DESKTOP", src)
 
 
+class GaragePro2(unittest.TestCase):
+    """The native window, the theme, the credit to Fahad, the new pages, and the hidden update controls."""
+
+    def read(self, *p):
+        return (ROOT.joinpath(*p)).read_text(encoding='utf-8')
+
+    def test_updates_are_hidden_on_the_page(self):
+        self.assertIn("'fork': FORK", self.read('engine', 'updater.py'))
+        self.assertIn('if (!u || u.fork)', self.read('ui', 'app.js'))
+
+    def test_credit_to_fahad(self):
+        self.assertIn('by <span class="gp-by">Fahad</span>', self.read('ui', 'index.html'))
+        js = self.read('ui', 'app.js')
+        start = js.index('<h1>Credits</h1>')
+        self.assertIn('Fahad', js[start:start + 1200])
+        self.assertIn('by Fahad', self.read('scripts', 'build_macos.sh'))
+
+    def test_new_pages_keep_the_notices(self):
+        for name in ('compare.html', 'health.html', 'whatsnew.html'):
+            html = self.read('ui', name)
+            Notices.check(self, html[html.index('<footer'):html.index('</footer>')], name)
+            for asset in ('garagepro.css', 'gp-page.css', 'gp-page.js'):
+                self.assertIn(asset, html, name)
+        index = self.read('ui', 'index.html')
+        for link in ('compare.html', 'health.html', 'whatsnew.html', 'garagepro.css', 'garagepro.js'):
+            self.assertIn(link, index)
+
+    def test_theme_has_a_reduced_motion_switch(self):
+        self.assertIn('prefers-reduced-motion', self.read('ui', 'garagepro.css'))
+        self.assertIn('#ff2d8a', self.read('ui', 'garagepro.css'))
+
+    def test_own_port_when_packaged(self):
+        self.assertIn("'7284' if DESKTOP else '7283'", self.read('engine', 'app.py'))
+
+    def test_native_window_on_mac(self):
+        main = self.read('engine', 'main.py')
+        self.assertIn('nativewindow.wanted()', main)
+        mac = self.read('scripts', 'build_macos.sh')
+        for piece in ('pywebview', '--hidden-import nativewindow', '--collect-submodules webview'):
+            self.assertIn(piece, mac)
+        nw = self.read('engine', 'nativewindow.py')
+        self.assertIn("GARAGE_PRO_WINDOW", nw)
+        self.assertIn("sys.platform != 'darwin'", nw)
+
+    def test_native_window_is_off_here(self):
+        code = 'import sys; sys.path.insert(0, sys.argv[1]); import nativewindow; print(nativewindow.wanted())'
+        out = subprocess.run([sys.executable, '-c', code, str(ROOT / 'engine')], capture_output=True, text=True,
+                             timeout=60, check=True)
+        self.assertEqual(out.stdout.strip(), 'False')      # not a packaged Mac app
+
+
 if __name__ == '__main__':
     unittest.main()

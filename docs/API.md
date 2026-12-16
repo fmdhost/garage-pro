@@ -1150,6 +1150,21 @@ page is `ui/compare.html`, linked as Compare saves in the footer). Both must be 
 `{"kind": "object" | "list", "size": n}`. At most 1,000 changes in all and 200 per section; `total` counts every one.
 Errors: 400 `same_file`, 404 `no_slot` (with `missing`), 422 `not_comparable` (a file that isn't a story save).
 
+## GET /api/health?file=… (Garage Pro)
+
+Save health check, read only (`engine/savehealth.py`, `health_view` in `engine/app_compare.py`; the page is
+`ui/health.html`, linked as Save health check in the footer). The save must be a decrypted save of this session.
+
+```
+{"status": "ok" | "info" | "warn" | "fail", "ok": true, "file": "memory1.dat", "title": "…",
+ "checks": [{"id": "structure" | "sections" | "padding" | "size" | "inventory" | "money",
+             "status": "ok" | "info" | "warn" | "fail", "detail": "…", …}],
+ "counts": {"ok": 5, "info": 1, "warn": 0, "fail": 0}}
+```
+
+`status` is the worst check; `ok` is true when it is ok or info. A check that can't run is info and the rest still run.
+Errors: 404 `no_slot` (with `missing`).
+
 ## GET /api/savedata?file=…[&section=…&path=…&offset=…]
 
 Without `section`: every section of the save (`hash`, `name` where known, `bytes`, `readOnly` reason, `risky`).

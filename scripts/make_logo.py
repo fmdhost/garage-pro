@@ -8,7 +8,7 @@ assets/garagepro.ico for Windows), the same icon at ui/art/garagepro-icon.svg fo
 ui/art/garagepro-wordmark.svg. The letters are outlines of Archivo (ui/fonts, SIL Open Font License), drawn as paths so
 the SVGs look the same everywhere without loading a font. Needs fontTools, brotli, Pillow and rsvg-convert.
 
-The design: a roof line over the letters GP on a deep-blue tile, the roof in a gold-to-coral gradient, a short bar
+The design: a roof line over the letters GP on a night-navy tile, the roof in a fuchsia-to-orange gradient, a short bar
 under the letters. Nothing in it comes from Save Garage's icon (a garage door opening onto a sunset).
 """
 import io
@@ -24,8 +24,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT = ROOT / 'ui' / 'fonts' / 'archivo-display.woff2'
-NAVY_TOP, NAVY_BOTTOM = '#10204a', '#0a1230'
-GOLD, CORAL = '#ffc23d', '#ff6a3d'
+NAVY_TOP, NAVY_BOTTOM = '#221650', '#0d0a1f'
+GOLD, CORAL = '#ff2d8a', '#ff8a3d'      # the theme's fuchsia and sunset orange
 WHITE = '#f6f3ff'
 
 
