@@ -106,13 +106,15 @@ jobs:
           APP=build_out/dist/GaragePro.app/Contents/MacOS/GaragePro
           GARAGE_PRO_WINDOW=0 SAVEGARAGE_PORT=7391 "$APP" --no-browser > build_out/first-start.log 2>&1 &
           for i in $(seq 1 60); do
-            if curl -sf http://127.0.0.1:7391/api/state > build_out/state.json; then break; fi
+            if curl -sf http://127.0.0.1:7391/api/state > build_out/state.json; then
+              curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json || true
+              break
+            fi
             sleep 2
           done
           kill %1 || true
           cat build_out/first-start.log
           python -c "import json; s = json.load(open('build_out/state.json')); print('state ok:', sorted(s)[:5])"
-          curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json || true
           python -c "import json; v = json.load(open('build_out/gp.json'))['current']; print('version', v); assert v == open('VERSION').read().strip() + '.${{ github.run_number }}', v"
       - name: Start it with its own window
         run: |
