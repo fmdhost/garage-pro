@@ -60,7 +60,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("const CL_SL_TESTED = '%s';" % NOTE, APP)
         self.assertIn('Not tested on an Xbox yet', NOTE)
         self.assertIn('Keep a backup of your save', NOTE)
-        self.assertEqual(APP.count('T(CL_SL_STATUS)'), 2)         # the Review list and What's being sent
+        self.assertEqual(APP.count('T(CL_SL_STATUS)'), 4)         # the Review list and What's being sent, for a slider pick and for a Reset to default (resetsliders-164)
         for s in (STATUS, NOTE):
             self.assertNotIn('—', s)
 
@@ -71,7 +71,7 @@ class Wiring(unittest.TestCase):
 
 class Languages(unittest.TestCase):
     def test_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in (STATUS, NOTE, 'Experimental', 'Tested on PS5'):
                 self.assertTrue(d.get(k), (code, k))

@@ -1,0 +1,40 @@
+# Garage Pro: when the tests pass on upstream-sync (a merge of Save Garage made by upstream-sync.yml), main moves on to
+# it and the tests run on main, whose last job publishes the update. A failure opens an issue instead.
+name: upstream promote
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [upstream-sync]
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Move main on, or say why not
+        run: |
+          sha=${{ github.event.workflow_run.head_sha }}
+          if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
+            gh issue create --title "Save Garage merge: tests failed" --body "The tests failed on upstream-sync ($sha): ${{ github.event.workflow_run.html_url }}. main is unchanged. Fix it by hand, or ask Claude to."
+            exit 0
+          fi
+          git fetch -q origin main upstream-sync
+          [ "$(git rev-parse origin/upstream-sync)" = "$sha" ] || { echo "upstream-sync moved on since; the next run promotes it"; exit 0; }
+          if ! git merge-base --is-ancestor origin/main "$sha"; then
+            gh issue create --title "Save Garage merge: main moved" --body "main changed while Save Garage was merged ($sha). The next sync merges again."
+            exit 0
+          fi
+          git push origin "$sha:refs/heads/main"
+          gh workflow run tests.yml --ref main

@@ -195,11 +195,11 @@ jobs:
           path: build_out/dist/${{ matrix.file }}
 
   publish:
-    # Garage Pro's updates: on main, once everything passed, the two Mac apps become the release in the public
+    # Garage Pro's updates: on main (a push, or upstream-promote.yml's run after a Save Garage merge), once everything passed, the two Mac apps become the release in the public
     # repository fmdhost/garage-pro-releases (scripts/publish_release.py lays it out and signs latest.json; the app
     # checks it, engine/gpupdate.py). The releases repository keeps one commit: this release.
     name: Publish the update
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [python, browser, macos-app, desktop-app]
     runs-on: ubuntu-latest
     timeout-minutes: 20

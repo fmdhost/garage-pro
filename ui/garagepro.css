@@ -13,7 +13,11 @@
   --gp-violet: #8b5cf6;
   --gp-night: #0d0a1f;
   --gp-glow: 0 0 22px rgb(255 45 138 / .45), 0 0 44px rgb(255 138 61 / .18);
+}
 
+/* Save Garage's own colour names, in Garage Pro's palette; a colour theme the player picks (themes.css, data-palette)
+   is left alone, so it wins even though this file loads after it */
+:root:not([data-palette]) {
   --sg-night-950: #08061a;
   --sg-night-900: var(--gp-night);
   --sg-night-850: #171233;

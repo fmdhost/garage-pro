@@ -11,6 +11,7 @@ import email.message
 import io
 import json
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -178,6 +179,41 @@ class WhatWasFound(unittest.TestCase):
         self.assertEqual((code, out['why'], out['found']['names'][0]), (200, 'platform_no_saves', 'notes.json'))
 
 
+class DamagedZip(unittest.TestCase):
+    """A zip whose list of files reads but whose packed data doesn't unpack (a download or a drive that damaged it):
+    zipfile raises zlib.error for it, which is none of the errors caught until now, so the page got "internal"."""
+
+    @staticmethod
+    def damaged(zb):
+        b = bytearray(zb)
+        name, extra = struct.unpack_from('<HH', b, 26)          # the first file: its packed data follows its name
+        at = 30 + name + extra
+        b[at:at + 4] = b'\xff' * 4
+        return bytes(b)
+
+    def test_open_a_save_file(self):
+        info = P.inspect('saves.zip', self.damaged(zip_of(ps5_folder())))
+        self.assertEqual((info['why'], info['supported']), ('platform_bad_zip', False))
+
+    def test_open_an_encrypted_save(self):
+        with self.assertRaises(E.EncSaveError) as e:
+            E.read_upload('saves.zip', self.damaged(zip_of([('PPSA01547/sdimg_SAVEDATASARC0003', image())])))
+        self.assertEqual(e.exception.code, 'enc_not_image')
+
+    def test_the_api_says_it(self):
+        import app
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        p = patch.object(app, 'DATA', Path(tmp.name))
+        p.start()
+        self.addCleanup(p.stop)
+        code, out = call(app, 'POST', '/api/platform/inspect?name=saves.zip', self.damaged(zip_of(ps5_folder())))
+        self.assertEqual((code, out['why']), (200, 'platform_bad_zip'))
+        code, out = call(app, 'POST', '/api/local-enc/inspect?name=saves.zip',
+                         self.damaged(zip_of([('PPSA01547/sdimg_SAVEDATASARC0003', image())])))
+        self.assertEqual((code, out['error']), (409, 'enc_not_image'))
+
+
 def call(app, method, path, data):
     h = app.H.__new__(app.H)
     h.client_address, h.path, h.command, h.request_version = ('127.0.0.1', 50000), path, method, 'HTTP/1.1'
@@ -250,7 +286,7 @@ class EveryLanguage(unittest.TestCase):
         for k in self.KEYS:
             self.assertIn(k.replace('{0} files', '${f.files} files').replace('{0} file,', '1 file,'), js)
         langs = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))
-        self.assertEqual(len(langs), 14)
+        self.assertEqual(len(langs), 15)
         for f in langs:
             d = json.loads(f.read_text('utf-8'))
             for k in self.KEYS:

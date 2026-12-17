@@ -208,3 +208,14 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - The ready-made save's card on the Packs page says how to put it on an Xbox, and when saves are open already (a busy
   engine) it says so and points there, instead of "Garage Pro is busy".
 
+## 2026-12-17 (Save Garage 1.64.0 merged; merged by itself from now on)
+
+- Merged Save Garage 1.63.0, 1.63.1 and 1.64.0 (184 commits) from NotHGM/save-garage.
+- engine/app.py is Save Garage's own file again, with Garage Pro's small changes in it: the eleven sections split out
+  of it on 15 December (app_signin.py ... app_encsaves.py) are back in place, so its updates merge as plain git merges.
+  Garage Pro's own engine sections stay in engine/app_compare.py, run by `_include`; scripts/split_app_block.py is gone.
+- `.github/workflows/upstream-sync.yml` merges Save Garage's main every 6 hours into the branch upstream-sync, with a
+  What's new entry (`scripts/upstream_sync.py`), and starts the tests there; `upstream-promote.yml` moves main on when
+  they pass, and the tests on main publish the update. A merge that needs a hand, or failed tests, opens an issue.
+  Save Garage's .github changes stay out: Garage Pro keeps its own CI.
+

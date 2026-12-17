@@ -1,0 +1,66 @@
+# Garage Pro: take Save Garage's new versions on its own. Every 6 hours (or by hand) this merges NotHGM/save-garage's
+# main into the branch upstream-sync, with a What's new entry (scripts/upstream_sync.py), and starts the tests there.
+# upstream-promote.yml moves main on once they pass, which publishes the update. A merge git can't do alone, or a
+# change to .github from Save Garage (this fork keeps its own CI), opens an issue for a hand merge instead.
+name: upstream sync
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge Save Garage's main
+        id: merge
+        run: |
+          git config user.name "Garage Pro"
+          git config user.email "fahad@fahadceo.com"
+          git remote add upstream https://github.com/NotHGM/save-garage.git
+          git fetch -q upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then echo "Nothing new in Save Garage."; echo "new=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          ver() { sed -n "s/^VERSION = '\([0-9.]*\)'.*/\1/p" "$1" | head -1; }
+          old=$(ver engine/app.py)
+          new=$(git show upstream/main:engine/app.py | sed -n "s/^VERSION = '\([0-9.]*\)'.*/\1/p" | head -1)
+          git log --format=%s HEAD..upstream/main > /tmp/subjects.txt
+          git checkout -q -B upstream-sync
+          if ! git merge --no-edit -m "Merge Save Garage $new" upstream/main; then
+            files=$(git diff --name-only --diff-filter=U | head -40)
+            git merge --abort
+            echo "new=conflict" >> "$GITHUB_OUTPUT"
+            body=$(printf 'Save Garage %s has changes git could not merge into Garage Pro by itself (from %s).\n\nFiles:\n```\n%s\n```\nMerge it by hand (git merge upstream/main), or ask Claude to.' "$new" "$old" "$files")
+            n=$(gh issue list --state open --search "Save Garage needs a hand merge in:title" --json number --jq '.[0].number')
+            if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Save Garage $new needs a hand merge" --body "$body"; fi
+            exit 0
+          fi
+          # this fork keeps its own CI: Save Garage's .github changes stay out (and the token can't push workflows)
+          if [ -n "$(git diff --name-only ORIG_HEAD HEAD -- .github)" ]; then
+            git checkout ORIG_HEAD -- .github
+            for f in $(git diff --name-only --diff-filter=A ORIG_HEAD HEAD -- .github); do git rm -q --cached "$f"; rm -f "$f"; done
+            git commit -q --amend --no-edit
+          fi
+          python3 scripts/upstream_sync.py --from "$old" --to "$new" --subjects /tmp/subjects.txt
+          git add -A && git commit -q -m "What's new: Save Garage $new merged"
+          git push -f origin upstream-sync
+          echo "new=1" >> "$GITHUB_OUTPUT"
+      - name: Start the tests on upstream-sync
+        if: steps.merge.outputs.new == '1'
+        run: gh workflow run tests.yml --ref upstream-sync

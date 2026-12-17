@@ -1,5 +1,6 @@
 # Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""The sections moved out of engine/app.py (scripts/split_app_block.py) are each run once, in order, and are packaged."""
+"""Garage Pro's own sections of the engine (engine/app_*.py, run in app's namespace by _include) are each run once, in order,
+and are packaged. engine/app.py itself follows Save Garage's word for word apart from Garage Pro's small changes."""
 import ast
 import re
 import sys

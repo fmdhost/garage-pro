@@ -1,6 +1,45 @@
 [
  {
   "when": "2026-12-17",
+  "en": "Save Garage 1.64.0 merged, and merged by itself from now on",
+  "ar": "دمج Save Garage 1.64.0، والدمج صار تلقائي",
+  "items": [
+   {
+    "en": "Garage Pro now has everything new in Save Garage 1.63.0 to 1.64.0, by NotHGM and its contributors.",
+    "ar": "Garage Pro صار فيه كل جديد Save Garage من 1.63.0 إلى 1.64.0، من NotHGM والمساهمين معه."
+   },
+   {
+    "en": "Body sliders: a 3D preview of the body as you move them, and Reset to default. Three unnamed body controls have names.",
+    "ar": "منزلقات الجسم: معاينة ثلاثية الأبعاد وأنت تحرّكها، وزر رجوع للافتراضي. وثلاث منزلقات صار لها أسماء."
+   },
+   {
+    "en": "New clothes: a SWAT outfit, military body-armour colours, a Lucia flip-flop, Vicki's outfits for Lucia, five character chains as jewellery.",
+    "ar": "ملابس جديدة: زي SWAT، ألوان دروع عسكرية، شبشب للوسيا، ملابس Vicki للوسيا، وخمس سلاسل شخصيات كمجوهرات."
+   },
+   {
+    "en": "Experimental: 21 club dancer faces and four more NPC looks, two pieces in one wardrobe slot, the Snap Gun and Key Cloner early.",
+    "ar": "تجريبي: 21 وجه راقصات وأربع أشكال NPC زيادة، قطعتين في خانة لبس وحدة، وأدوات Snap Gun وKey Cloner مبكّر."
+   },
+   {
+    "en": "Vicki's look writes her own hair, tattoos and skin, as in the game.",
+    "ar": "شكل Vicki ينكتب بشعرها ووشومها وبشرتها مثل اللعبة."
+   },
+   {
+    "en": "Cars: no nitro on vehicles that crash the game with it, bulletproof tyres kept on a wheel change, plate fixes.",
+    "ar": "السيارات: ما فيه نيترو على المركبات اللي تكرّش اللعبة فيه، الكفرات المضادة للرصاص تبقى لما تتغير الجنوط، وإصلاحات للوحات."
+   },
+   {
+    "en": "Stats edit to the full 0 to 255, Vietnamese, optional colour themes for Dark, and Xbox fixes.",
+    "ar": "تعديل الإحصائيات للحد الكامل 0 إلى 255، لغة فيتنامية، ثيمات ألوان اختيارية للوضع الداكن، وإصلاحات إكس بوكس."
+   },
+   {
+    "en": "From now on Garage Pro takes Save Garage's new versions by itself, once its tests pass.",
+    "ar": "ومن الحين Garage Pro ياخذ إصدارات Save Garage الجديدة لحاله، بعد ما تنجح اختباراته."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-17",
   "en": "The 100% save on an Xbox in one click",
   "ar": "حفظ الـ100% على الإكس بوكس بضغطة",
   "items": [

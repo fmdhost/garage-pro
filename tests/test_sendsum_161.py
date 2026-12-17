@@ -99,7 +99,7 @@ class WhatsBeingSent(unittest.TestCase):
         self.assertIn('<li><span>Island Dreams: Bank account</span><span>10 to 20</span></li>', self.r['bank'])
 
     def test_the_status_is_still_said_in_two_places(self):
-        self.assertEqual(APP.count('T(CL_SL_STATUS)'), 2)            # the Review list and What's being sent
+        self.assertEqual(APP.count('T(CL_SL_STATUS)'), 4)            # the Review list and What's being sent, for a slider pick and for a Reset to default (resetsliders-164)
         self.assertIn('[cl, clSentSliders(c)].filter(Boolean)', APP)
 
 
@@ -116,7 +116,7 @@ class KentonNote(unittest.TestCase):
         self.assertNotIn(KENTON_OLD, APP)
 
     def test_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             self.assertNotIn(KENTON_OLD, d, code)
             v = d.get(KENTON_NOTE)

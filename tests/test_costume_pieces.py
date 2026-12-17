@@ -139,9 +139,13 @@ class Edit(unittest.TestCase):
             kits = [[p['id'], p['state']]]
             with self.subTest(p['id']):
                 pieces = lambda who, allow: X.check_pieces(self.b, edit(who, kits, allow)['outfitEditor'])[who][EMPTY][p['id']]  # noqa: E731
-                if p['noshow']:                                                 # 1.57.0 (#297): refused, the allow or not
+                if p['noshow']:                                                 # 1.57.0 (#297): refused without the allow.
+                    # 1.64.0 (noshow-164, #297): the noshow='xbox' block is platform-gated. On a non-Xbox target (the
+                    # default here, no xbox flag) the experimental allow now lets these try-on pieces through as any
+                    # other unwritten piece; without the allow they stay not_shown. On Xbox they stay not_shown both
+                    # ways (test_noshow_164 covers the Xbox path).
                     self.assertEqual(pieces(p['who'], None), ['not_shown'])
-                    self.assertEqual(pieces(p['who'], True), ['not_shown'])
+                    self.assertEqual(pieces(p['who'], True), ['unwritten_garment'])
                     self.assertEqual(pieces(OTHER[p['who']], True), ['not_compatible'])
                     continue
                 self.assertEqual(pieces(p['who'], None), ['unverified_garment'])
@@ -254,7 +258,7 @@ class Page(unittest.TestCase):
         self.assertIn("find: 'Costume looks'", APP)
 
     def test_new_text_in_every_language(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         texts = ({LINES['lucia'], 'Costume looks', M.COMBOS['try_on']['note'], M.COMBOS['mascot_head']['note']}
                  | {lk['title'] for lk in COSTUME}
                  | {f'Furry, mascot and animal costumes and a few uniforms for {w}. Most use pieces only other characters wear '

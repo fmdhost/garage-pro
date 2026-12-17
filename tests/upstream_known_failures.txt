@@ -1,0 +1,8 @@
+# Garage Pro: tests that fail in Save Garage's own release too, checked on an untouched copy of that release.
+# conftest.py marks them xfail (not strict), so they still run, and pass as XPASS once Save Garage fixes them.
+# One test id per line: <file>::<class>::<test>, then the release it was seen failing in.
+tests/test_consumables_count_158.py::Page::test_draft_sent_counted_and_compared    1.64.0 (gtCount used outside its scope)
+tests/test_remove_other_character.py::PageShowsSaveForARemoval::test_a_removal_alone_is_an_unsaved_edit    1.64.0 (same)
+tests/test_jasonlook_159.py::OwnSkin::test_confirmed_looks_unchanged    1.64.0 (Vicki look hashes moved again)
+tests/test_storyclothes_161.py::Xbox381::test_storyblock_is_not_gated_by_platform    1.64.0 (outfitEditor and npcDress also pass xbox)
+tests/test_appearance.py::InTheBrowser::test_every_language    1.64.0 (Vietnamese on a phone: the save header is 450px wide in Save Garage too)

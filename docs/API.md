@@ -79,7 +79,7 @@ The whole app state, polled about once a second by the UI.
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
   "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
-  "version": "1.62.0",
+  "version": "1.64.0",
   "canQuit": false,                                   // true in the desktop builds
   "update": {"auto": true, "mode": "install", "why": null, "flavour": "windows", "status": "ready", "current": "1.30.0",
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
@@ -463,7 +463,7 @@ item by hash refuse it for them (`hides_outfit`).
 
 The wardrobe's garment names in one of the page's languages (engine/garmentnames_i18n.py, read only, the same for every
 save), for display and search only: nothing that checks or writes a save reads them. From 1.52.0. `lang` is one of the
-page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, `tr`); English,
+page's language codes (`de`, `nl`, `fr`, `es`, `pt-BR`, `it`, `pl`, `ru`, `ar`, `ja`, `ko`, `zh-CN`, `zh-TW`, `tr`, `vi`); English,
 or a code it doesn't know, answers empty maps.
 
 ```jsonc
@@ -474,8 +474,8 @@ or a code it doesn't know, answers empty maps.
 
 `names` is per item hash the game's own name in that language (its text tables, "Name (Variant)" as in English), or,
 for a piece the game has no text for, Save Garage's own descriptive name translated. `types` translates
-`itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch, Arabic and Turkish, which
-the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
+`itemcatalog.TYPES`, the words for pieces with no other name. `gameText` is false for Dutch, Arabic, Turkish and
+Vietnamese, which the game doesn't ship: the page keeps the game's English names there, as the game shows them to those players.
 
 ## GET /api/outfit-art
 

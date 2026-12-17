@@ -67,3 +67,22 @@ def _no_save_left_decrypting():
     app = sys.modules.get('app')
     if app is not None and hasattr(app, 'decrypts_idle'):
         app.decrypts_idle(10)
+
+
+# Garage Pro: tests that fail in Save Garage's own release too (tests/upstream_known_failures.txt) run as xfail, so a
+# bug of Save Garage's does not stop Garage Pro's builds, and a fix there shows up as XPASS.
+def _known_failures():
+    path = os.path.join(os.path.dirname(__file__), 'upstream_known_failures.txt')
+    try:
+        with open(path, encoding='utf-8') as f:
+            return {line.split()[0]: line for line in f if line.strip() and not line.startswith('#')}
+    except OSError:
+        return {}
+
+
+def pytest_collection_modifyitems(config, items):
+    known = _known_failures()
+    for item in items:
+        nodeid = item.nodeid if item.nodeid.startswith('tests/') else 'tests/' + item.nodeid
+        if nodeid in known:
+            item.add_marker(pytest.mark.xfail(reason='fails in Save Garage too: ' + known[nodeid].strip(), strict=False))

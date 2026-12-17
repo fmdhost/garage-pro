@@ -42,6 +42,13 @@ ADDED BY HAND (1.57.0, put back after a regeneration): ALSO (after LABELS), item
   "costume cap", the words the player looked for it by. Its name stays.
 CHANGED BY HAND (1.56.0): 94cb20e2, a6e45ac6 (night vision goggles), 0ba2a683 and 37291f24 (the Headliners T-shirt) carry
   their garments.EVIDENCE labels, the 'tested' rows a regeneration would make from them.
+CHANGED BY HAND (GitHub #383, put back after a regeneration): 9909f547 and ff5e50aa are two colour slots of one Delights
+  Cap model (garment_s01_hatcapcasual_mr1_009, colours 008 and 013) that the game names the same, "Delights Cap (Black &
+  Pink)", so the clothes picker showed two entries that read exactly alike. The game's colour slot number is added inside
+  the brackets ("#8" and "#13", the 008/013 of the internal names, which match the colour number here) so each entry is
+  unique; ff5e50aa (colour 013) is the one seen in game-written saves (itemcatalog tag 'game'), 9909f547 (colour 008) only
+  in edited saves (tag 'edited'). The marker is a number, the same in every language; the translated names table adds it
+  too (its SLOT block).
 """
 LABELS = {
     "0008a1ae": ["Retro Zipped Windbreaker (Earthy Green)", 4, 1, 2, "game"],
@@ -3493,7 +3500,7 @@ LABELS = {
     "98d147cd": ["B&G Ark Royal Ashore Chrono (Platinum & White)", 1, 3, None, "game"],
     "98f34eb2": ["Couture Criminali Tank (Black)", 26, 8, None, "game"],
     "9903a28a": ["Baggy Jeans (Indigo Pinstripe)", 44, 21, None, "game"],
-    "9909f547": ["Delights Cap (Black & Pink)", 9, 8, None, "game"],
+    "9909f547": ["Delights Cap (Black & Pink, #8)", 9, 8, None, "game"],
     "99170d20": ["Weathered Ringer T-Shirt (Black)", 24, 11, 33, "game"],
     "991d5deb": ["Vintage Hinterland T-Shirt (Faded White Heather Melange)", 37, 6, None, "game"],
     "9920ad2a": ["Lucia body/look item", None, None, None, "costume"],
@@ -5752,7 +5759,7 @@ LABELS = {
     "ff542e8d": ["3 Hole Ski Mask (Green Gun Pattern)", None, None, None, "game"],
     "ff56c990": ["Basic Jersey T-Shirt (Muted Brown)", 28, 15, None, "game"],
     "ff589435": ["Thick Wrap Shades", None, None, None, "model"],
-    "ff5e50aa": ["Delights Cap (Black & Pink)", 9, 13, None, "game"],
+    "ff5e50aa": ["Delights Cap (Black & Pink, #13)", 9, 13, None, "game"],
     "ff627064": ["Eris Rise Low (Oxblood, Sandstone & Pink)", 57, 17, None, "game"],
     "ff72b62f": ["Hoop earrings", 9, None, None, "drawn"],
     "ff7b17bc": ["Slim Metal Shades (Gold & Clear)", 6, 5, None, "game"],
@@ -5769,6 +5776,20 @@ LABELS = {
 }
 import tryonpieces as _tryon  # noqa: E402  (1.54.0: other characters' pieces to try on, names in English)
 LABELS.update(_tryon.labels())
+# 1.64.0 (ADDED BY HAND, put back after a regeneration): the English names of the three item-database colour slots
+# 1.64.0 adds to the garment-families table (a51741f8/92501c6a Military Body Armor, d6c55241 Lucia Classic Foam Slides),
+# so they read with a name, not a hash. Names the game's own (gamewardrobeitems); other languages come from the
+# translated-names table.
+for _h, _w in (("a51741f8", "Body Armor (Brown)"),
+               ("92501c6a", "Body Armor (Brown Camo)"),
+               ("d6c55241", "Classic Foam Slides (Slate Blue)")):
+    LABELS.setdefault(_h, [_w, None, None, None, "game"])
+# 1.64.0 (ADDED BY HAND, put back after a regeneration): Raymond's chain (a5431c7e), a character chain requested on
+# Discord (thread 1577318283181301924) with the Roxy/Bae-Luxe chains. The gta6-hash-database names it
+# u_m_m_tower_able_necklacependant_mo1_000_large_ws04_full: a necklace pendant on the mo1 ambient body, NOT a player
+# body (mr1/fr1), so it stays NPC-only (a try-on piece of it would be refused as not_compatible on both leads, so it is
+# not in tryonpieces). Named here only, so a save that holds it (an NPC swap) reads with a name instead of the hash.
+LABELS.setdefault("a5431c7e", ["Raymond's Chain", None, None, None, "game"])
 ALSO = {
     "c3a087dc": ["Tomás Pendant", "Tomás necklace"],
     "c8d69f59": ["costume cap"],

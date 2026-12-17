@@ -122,8 +122,73 @@ HAIR_TYPES = {'afro': 'afro', 'afropuff': 'afro puffs', 'bob': 'bob', 'boxbraid'
               'fohawk': 'faux hawk', 'halfbun': 'half bun', 'knot': 'knot', 'lob': 'lob', 'mullet': 'mullet',
               'ponytail': 'ponytail', 'quiff': 'quiff'}
 HAIR_MODEL = re.compile(r'hair([a-z]+)_[a-z]{2}\d_\d{3}_([a-z]+)_')
+# 1.63.0 (s4shair): hair_name() reads a hairstyle's name off the game's internal hair-model name (its type and texture
+# word), which for the San4San (gang 's4s') and PTT Youngin$ gangs is misleading, so a community member (Sanfos) went
+# through those gang members' hairstyles and gave the real salon names. Keyed by the hairstyle's hair kit (the hair
+# item hash, h in the HAIR_VARIANTS loop), so the one name lands on every gang member who wears that exact hairstyle
+# (San4San (M), its boss and guard; PTT Youngin$ (M) and #2) and never on another model that shares only a generic
+# auto-name. A label-only override: it changes the name shown, never a kit, hash, look id or outfit.
+# Left as their auto names (not in Sanfos's list, or Sanfos was unsure and the ped data did not confirm): the box
+# braids / quiff / mullet San4San (M) wears, San4San (M) 'Curly afro 2' d77d1ddb (Sanfos "same as curly locs??", but
+# the data shows a different hair model from the curly locs), PTT 'Curly afro 2' 5e5ba844 ("same as s4", the same
+# unsure one), PTT 'Twisted locs' ba178a12 (Sanfos "Messy Bun locs", which would read the same as the confirmed
+# 2e3c75eb "messy bun locs" beside it), and the PTT Youngin$ base-look hairstyles (PTTY$ / PTTY$2; a base look shows no
+# hairstyle name and this never adds one).
+HAIR_NAMES = {
+    '8f9848fa': 'Plaits',                '7cb47be2': 'Long Wicks',           '75ed5138': 'Thick Wicks',
+    '2349f3ac': 'Tied Locs',             '1081af08': 'medium wicks',         '5b420f3e': '2 strands',
+    '8dd3af92': '2 barrels',             '2e3c75eb': 'messy bun locs',       '4e975100': 'TempFade FreeForms',
+    'fdfe4fb1': 'hightop freeforms',     '7348fd6e': '3 Barrels',            '72b5a434': 'Asap Rocky Braids',
+    'e2db323d': 'cash city',             '79d66bb2': 'Bantu Knots',          '46f9a75f': 'shoulder length locs',
+    '0fdc1235': 'finger coils',          '9d5af8a6': 'front taper Plaits',   '0c6e6288': 'barrel Twist bun',
+    '6d0cd71a': 'pop smoke braids',      '05e5ce95': 'odell mohawk',         'ee257325': 'Kill monger dreads',
+}
 OWN_HAIR = {'lucia': ['c3705dc9', 'b9691420', '776b20b8', '72c83830'],
             'jason': ['cce8414e', '1aa4451f', '38c92bd2', 'bb795106', 'bdbfef4d', 'ca00e972']}
+# 1.62.0 (npcwants; Discord channel 1580962722991054939 and the owner's list): more NPC-swap looks were asked for. Each
+# was checked against the game ped data on this machine (the SixNG ped_models index, clean_names, the ped-variations in
+# --vars, and the community "swap" saves in research/swapsaves-159). None of these is newly offerable, and the reasons
+# stand so the same ground is not walked again. ALREADY OFFERED by this generator or charlooksdata.py: Shirley
+# (cs_shirley_baker "Shirley Baker"); Meghan from nine1nine is a nine1nine club dancer, already offered as the ambient
+# dancer models that carry the hc_stripper_nine1nine heads (s_f_y_aa_dancernine1nine_00, _cuban_00) and is a DIFFERENT
+# person from Cellerica Megan (cs_cellerica_megan, also offered); the S4S boss is San4San's boss (the game gang's
+# internal name is s4s), ped_aca5cb57 "San4San - boss (M)", and the Suede-4-Speed store artists are cs_s4s_artist_01..04;
+# the Port Gellhorn tattoo parlour artist is the parlour staff "Tattoo Par Lour Casual PG" (ped_0036febb (F), 2d087147
+# (M)), there is no separate s_*_tattooartist model; Manny Muscles (cs_manny_muscles) is the one muscular male offered.
+# NEEDS DATA (not fabricated): the Jack of Hearts dancers Bella and Chasity are JOH club strippers (hc_stripper_joh, 6
+# heads in brute_garment_forms) whose model is NOT in the ped_models index and whose heads are in no --vars resource, so
+# there are no ped-variations to build from; neither name appears anywhere in the corpus (the JOH dancer-card roster is
+# Blue, Campbell, Christel, Jemila, Kadisha, Kelly, Luckett, Malena, Monalisa, Pace, Vanessa, Watts). A specifically
+# named club dancer (Meghan, Kelly, ...) cannot be built either: the data has no name->head mapping, only a card prop
+# per name. To offer the JOH dancers later, dump the JOH dancer resource's ped-variations into --vars for Bella/Chasity.
+# 1.64.0 (npcadds; the owner lifted the PS5-test gate and asked for the chapter-4 body builders by name): the body
+# builders Nate Bozer (cs_nate_bozer), Francisco Delgado (cs_francisco_delgado) and Kordell Grant (cs_kordell_grant), on
+# Jason, and Raina Koleva (cs_raina_koleva, GitHub #447), on Lucia, are fit mb1 and fb1 (the game's bigger male and
+# female bodies), not the player's mr1/fr1: every head set they have is a head_mb1_/head_fb1_ mesh and their outfits are
+# authored for that body (gen_charlooks FITS is fr1->lucia, mr1->jason by design), so only a FACE-AND-HAIR-ONLY look
+# (BIGBODY below), which keeps the player's own body and skin, can be offered; the bigger-body outfit still goes to the
+# opt-in saved-outfit slot like every look's. The swap saves in research/swapsaves-159 only ever put an mr1/fr1
+# character on the player (cs_andy, cs_tal_sr, cs_tal_kb, cs_nicole), so none proves a bigger-body head renders on the
+# player body; that is why these are face-and-hair-only and marked generated-never-console-tested (the page's note), and
+# a PS5 A/B of one of them (apply the look, confirm the face and hair render and the own body stays) is still wanted.
+# 1.62.0 (npcwants; Discord: Cleo at the Delights club, Meghan at nine1nine, and "other dancers"): FACE_VARIANTS (joaat
+# of the model) are the strip-club dancer models of many people (fr1, Lucia's body) whose data carries a set of named
+# club dancers as its own head sets: the Delights dancers s_f_x_pg_stripclubdancers_00 (Vicki's club; the hc_stripper_
+# delights heads), the nine1nine dancers s_f_y_aa_dancernine1nine_00 and the nine1nine Cuban dancers _cuban_00 (the
+# hc_stripper_nine1nine heads). A 'people' look offers one face of such a model; for these three, every OTHER dancer
+# head set (a head whose drawable is hc_stripper_*, so a real club stripper and not a reused ambient face) is a look of
+# its own too, the same face-and-hair-only shape (the player's own body stays), named from the model with a number.
+# The game's data has no name->head map, so the looks are not named Cleo or Meghan; every dancer face is there to pick.
+FACE_VARIANTS = frozenset({'77958696', '778938c0', '9c3db918'})
+STRIPPER = 'hc_stripper_'
+# 1.64.0 (npcadds): BIGBODY are the bigger-body (mb1/fb1) story characters offered as a face-and-hair-only look on the
+# matching player body (FITS_BIG: mb1->jason, fb1->lucia), built by bigbody() from the ped's own head set and the
+# hairstyle its outfits wear, or the player's own hair when its data has none (Francisco Delgado is shaved: no hairstyle
+# in any of his outfits and no hat hiding one, so his look takes the player's own hair, as bald() does). The player's
+# own body and skin stay (the mb1/fb1 body mesh is never written); the ped's outfit still fills the opt-in slot. See the
+# npcwants/npcadds note above for why this is the only offerable shape and why it is experimental.
+BIGBODY = frozenset({'cs_kordell_grant', 'cs_nate_bozer', 'cs_francisco_delgado', 'cs_raina_koleva'})
+FITS_BIG = {'mb1': 'jason', 'fb1': 'lucia'}
 
 
 def joaat(s):
@@ -357,6 +422,21 @@ def bald(vs, kinds, who, look):
     return look, {**kinds, **{k: (C.OWN[who][k], BASE) for k in OWN_HAIR[who]}}
 
 
+def bigbody(vs, kinds, who, shop):
+    """(look, outfit, kinds) of a bigger-body story character (BIGBODY) as a face-and-hair-only look on the player's
+    body, or an _finish reason. Its one head set and the hairstyle its outfits wear (face_look), or the player's own
+    hair when its data has none (a shaved head, as bald()); the player's own body and skin stay (no body kit is
+    written). The mb1/fb1 body mesh and outfit are never a look record; the outfit goes to the opt-in slot (_finish's
+    out). Experimental: the bigger-body head mesh on the player body is not console-tested."""
+    import charlooksdata as C
+    head_var = heads(vs, kinds)[0][0]
+    look = face_look(vs, kinds, head_var)
+    if not any(kinds.get(k, ('',))[0] == 'hair' for g in look.values() for k, _ in g):
+        look['hair'] = [[k, BASE] for k in OWN_HAIR[who]]
+        kinds = {**kinds, **{k: (C.OWN[who][k], BASE) for k in OWN_HAIR[who]}}
+    return _finish(vs, kinds, who, look, True, shop)
+
+
 def head_items(v, kinds):
     return sorted(it['item'] for it in v['items'] if kinds.get(it['item'], ('',))[0] == 'head')
 
@@ -479,6 +559,22 @@ def outfit_with(vs, kinds, hair):
     return [[it['item'], it.get('state') or BASE] for it in v['items'] if it['item'] not in kinds and it.get('drawable')]
 
 
+def stripper_heads(vs, kinds):
+    """[(variation, head item)] of the model's head sets whose head drawable is a club stripper's (STRIPPER), one per
+    head item, in drawable order: the named club dancers (FACE_VARIANTS)."""
+    out, seen = [], set()
+    for v in vs:
+        if v.get('listed'):
+            continue
+        for it in v['items']:
+            if kinds.get(it['item'], ('',))[0] == 'head' and STRIPPER in str(it.get('drawable') or ''):
+                if it['item'] not in seen:
+                    seen.add(it['item'])
+                    out.append((v, it['item'], str(it.get('drawable') or '')))
+    out.sort(key=lambda x: x[2])
+    return [(v, i) for v, i, _ in out]
+
+
 def look_kits(p, own):
     """The look kits charlooks.now() tells looks apart by: every kit of face, hair and body but the player's own."""
     return {k for g in ('face', 'hair', 'body') for k, _ in p[g] if k not in own}
@@ -537,7 +633,7 @@ def build(a):
     # one-face models first (the cast keep their own faces), then the people: their head sets shared out so that as
     # many as can get a face of their own (share_faces), each in the menu's order
     order = sorted(menu, key=lambda e: (not ONE_FACE.match(names[e['index']] or ''), e['index']))
-    rows, wants, extras, bases = {}, [], [], []
+    rows, wants, extras, bases, fbases = {}, [], [], [], []
     hand_heads = set(used)
     extra_models = {m for m, _ in EXTRA}
 
@@ -571,6 +667,8 @@ def build(a):
         presets.append(p)
         if e['model'] in HAIR_VARIANTS and pick is not None and extra is None:
             bases.append((e, row, vs, pick, p))
+        if e['model'] in FACE_VARIANTS and pick is not None and extra is None:
+            fbases.append((e, row, vs, pick, p))
         return p
     for e in order:
         h = str(int(e['model'], 16))
@@ -601,6 +699,12 @@ def build(a):
             continue
         got = classify(e, model, vs, own_heads, used, shop)
         if got[0] is None:
+            if got[1] == 'body' and model in BIGBODY and got[2] in FITS_BIG:   # 1.64.0 (npcadds): face-and-hair-only
+                who = FITS_BIG[got[2]]
+                bb = bigbody(vs, G.classify(vs, {}), who, shop)
+                if bb[0] is not None:
+                    offer(e, row, vs, (who, bb[0], bb[1], bb[2], 'people'))
+                    continue
             row.update(status='skip', reason=got[1], detail=got[2])
         elif got[0] == 'choose':
             rows[e['index']] = (e, row, vs)
@@ -656,26 +760,47 @@ def build(a):
             trial = {'who': base['who'], **look, '_heads': base['_heads']}
             if not apart(trial, presets, own[base['who']]):
                 continue
-            label = hair_name(drawable)
+            base_label = HAIR_NAMES.get(h) or hair_name(drawable)  # Sanfos's real name for s4s/ptt hairstyles, else auto
+            label = base_label
             k = 2
             while label.lower() in said:
-                label = '%s %d' % (hair_name(drawable), k)
+                label = '%s %d' % (base_label, k)
                 k += 1
             said.add(label.lower())
             n += 1
             offer(e, row, vs, (base['who'], look, None, kinds2, 'people'), pid='%s_hair%d' % (base['id'], n),
                   name='%s, %s' % (base['name'], label), out=outfit_with(vs, kinds, h),
                   extra={'hairOf': base['id'], 'shared': True})
+    # FACE_VARIANTS (1.62.0): every other club dancer face of the model (STRIPPER heads), the same face-and-hair-only
+    # shape as the base people look, named from the base with a number. The base already shows one face of the model
+    # (its pick); each stripper head set that isn't that one, and that the page can tell apart (apart()), is a look too.
+    for e, row, vs, pick, base in fbases:
+        kinds = G.classify(vs, {})
+        n = 1
+        for v, head in stripper_heads(vs, kinds):
+            if v['id'] == pick:
+                continue
+            got = _finish(vs, kinds, base['who'], face_look(vs, kinds, v), True, shop)
+            if got[0] is None:
+                continue
+            look, out, kinds2 = got
+            heads = {i for i, _ in look['face'] if kinds2[i][0] == 'head'}
+            trial = {'who': base['who'], **look, '_heads': heads}
+            if not apart(trial, presets, own[base['who']]):
+                continue
+            n += 1
+            offer(e, row, vs, (base['who'], look, out, kinds2, 'people'), pid='%s_face%d' % (base['id'], n),
+                  name='%s #%d' % (base['name'], n), extra={'faceOf': base['id']})
     report.sort(key=lambda r: r['index'])
     # names offered twice for one body (two menu entries with one display name): the model tells them apart
     count = collections.Counter((p['who'], p['name'].lower()) for p in presets)
     for p in presets:
         if count[(p['who'], p['name'].lower())] > 1:
             p['name'] += ' (%s)' % (p['model'] if not p['model'].startswith('0x') else p['model'][2:])
-    # a hairstyle look (HAIR_VARIANTS) right after the look it is a hairstyle of
+    # a hairstyle look (HAIR_VARIANTS) or another dancer face (FACE_VARIANTS) right after the look it is a variant of
     first = {p['id']: p['name'].lower() for p in presets}
-    presets.sort(key=lambda p: (p['who'] != 'lucia', p['kind'] != 'cast', first[p.get('hairOf') or p['id']],
-                                p.get('hairOf') is not None, p['name'].lower()))
+    presets.sort(key=lambda p: (p['who'] != 'lucia', p['kind'] != 'cast', first[p.get('hairOf') or p.get('faceOf') or p['id']],
+                                (p.get('hairOf') or p.get('faceOf')) is not None, p['name'].lower()))
     return presets, roles, report
 
 
@@ -697,6 +822,8 @@ def render(presets, roles):
              'ROLES: role -> the look kits of that role (as charlooksdata.ROLES).',
              'HAIR (1.62.0): look id -> the look it is a hairstyle of (the same face, another hairstyle of that model\'s outfits;',
              '  tools/gen_charlooksnpc.py HAIR_VARIANTS).',
+             'FACE (1.62.0): look id -> the look it is another face of (another club dancer of that model, face and hair only;',
+             '  tools/gen_charlooksnpc.py FACE_VARIANTS). Each has its own head, so charlooks.now() tells them apart by it.',
              'SHARED (1.62.0): the looks whose head another look has too (HAIR, and models the menu lacks whose every face is',
              '  another look\'s: EXTRA); charlooks.now() tells them apart by the share of their kits the records hold.',
              'Generated, never tested on a console: the page says so.',
@@ -715,6 +842,11 @@ def render(presets, roles):
     for p in presets:
         if p.get('hairOf'):
             lines.append('    %s: %s,' % (json.dumps(p['id']), json.dumps(p['hairOf'])))
+    lines.append('}')
+    lines.append('FACE = {')
+    for p in presets:
+        if p.get('faceOf'):
+            lines.append('    %s: %s,' % (json.dumps(p['id']), json.dumps(p['faceOf'])))
     lines.append('}')
     lines.append('SHARED = frozenset({')
     for p in presets:

@@ -153,8 +153,8 @@ class Source(unittest.TestCase):
         self.assertIn(f'{BUTTON}</a>', help_tips)
 
     def test_the_vip_link_counts_as_following_a_tip(self):
-        self.assertIn("if (a === 'tip' || a === 'vip') {", APP)
-        h = cut(APP, "if (a === 'tip' || a === 'vip') {", "if (b.tagName === 'A') return;")
+        self.assertIn("if (a === 'tip' || a === 'vip' || a === 'roles') {", APP)
+        h = cut(APP, "if (a === 'tip' || a === 'vip' || a === 'roles') {", "if (b.tagName === 'A') return;")
         self.assertIn('supportSeen();', h)
         self.assertIn("if (b.closest('dialog')) setTimeout(supportClose);", h)
 
@@ -176,7 +176,7 @@ class Source(unittest.TestCase):
 
 class Translations(unittest.TestCase):
     def test_every_language_has_every_new_text(self):
-        self.assertEqual(len(LANGS), 14)
+        self.assertEqual(len(LANGS), 15)
         for code, d in LANGS.items():
             for k in NEW_TEXTS:
                 with self.subTest(lang=code, key=k[:30]):
