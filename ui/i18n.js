@@ -52,7 +52,8 @@
   const APP_NAME = 'Garage Pro';
   const KEEP = '[data-keep-name]';
   // also left: Save Garage's own Discord, VIP and 3D asset server, which are NotHGM's, not Garage Pro's
-  const BRAND = /Save Garage(?! by NotHGM)(?!\s*©)(?![’']s (?:official|own releases|releases))(?! (?:Discord|3D assets|server|VIP))/g;
+  // and the sentences about who makes Save Garage and what a donation to NotHGM keeps going ("is made and run by HGM")
+  const BRAND = /Save Garage(?! by NotHGM)(?!\s*©)(?![’']s (?:official|own releases|releases))(?! (?:Discord|3D assets|server|VIP))(?! is made and run)/g;
   const KEEP_PHRASE = /(?:version of|official|upstream|the original|[Ss]upport) Save Garage/g;   // support and VIP go to NotHGM
   function brand(s, el) {
     if (!s || s.indexOf('Save Garage') < 0 || (el && el.closest && el.closest(KEEP))) return s;

@@ -28,7 +28,7 @@ def saves():
 
 PF_PAGE = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="garagepro.css"><script src="garagepro.js"></script></head><body>
-<header class="mast"><nav class="route" id="route"><ol class="steps">
+<header class="mast"><select id="lang"><option value="en">English</option><option value="ar">العربية</option></select><nav class="route" id="route"><ol class="steps">
 <li><button class="step" data-view="connect">Connect</button></li><li><button class="step" data-view="edit">Edit</button></li>
 <li><button class="step" data-view="send" id="send">Send back</button></li></ol></nav></header><main id="main"></main>
 <footer><p class="gp-credit"><span></span><a href="whatsnew.html" id="gp-whatsnew">x</a></p></footer></body></html>'''
@@ -245,6 +245,15 @@ class OtherPages(unittest.TestCase):
         self.assertIn('problem', page.inner_text('#gp-preflight'))
         self.assertIn('health.html?file=memory1.dat', page.inner_html('#gp-preflight'))
 
+    def test_tools_bar_in_the_saved_language(self):
+        # the page's language menu reads 'en' until i18n.js fills it in: the bar must follow the saved choice
+        page = self.browser.new_page()
+        page.add_init_script("localStorage.setItem('save-garage-language', 'ar')")
+        page.goto(self.url.replace('compare.html', 'pf.html'))
+        page.wait_for_selector('#gp-tools')
+        self.assertIn('الباكات والأطقم', page.inner_text('#gp-tools'))
+        page.close()
+
     def test_shortcuts(self):
         page = self.open('pf.html')
         page.wait_for_selector('#gp-tools')
@@ -277,6 +286,10 @@ class Name(unittest.TestCase):
     def test_renamed(self):
         got = self.brand(['Save Garage talks to your PS5.', 'Quit Save Garage', 'لا يحتاج Save Garage إلى', 'Update Save Garage.'])
         self.assertEqual(got, ['Garage Pro talks to your PS5.', 'Quit Garage Pro', 'لا يحتاج Garage Pro إلى', 'Update Garage Pro.'])
+
+    def test_support_banner_names_save_garage(self):
+        t = 'Save Garage is made and run by HGM, with the contributors who open pull requests.'
+        self.assertEqual(self.brand([t, '<strong>Support Save Garage</strong>']), [t, '<strong>Support Save Garage</strong>'])
 
     def test_kept(self):
         kept = ['Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)', 'Save Garage © 2026 NotHGM.',

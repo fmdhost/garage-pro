@@ -1,5 +1,24 @@
 [
  {
+  "when": "2026-12-17",
+  "en": "Ready-made saves",
+  "ar": "حفظات جاهزة",
+  "items": [
+   {
+    "en": "A 100% save with the whole story done (all 101 missions, the last one End of the Road), shared by its author on LibertyCity.net and included with permission. Open it from Packs and kits, then send it to your PS5 or Xbox.",
+    "ar": "حفظ 100% بالقصة كاملة خالصة (كل المهام الـ101، وآخرها «نهاية الطريق»)، نشره صاحبه على LibertyCity.net ومضاف بإذنه. افتحه من الباكات والأطقم، وأرسله لـ PS5 أو إكس بوكس."
+   },
+   {
+    "en": "Fixed: the Tools bar came up in English when the app started in another language.",
+    "ar": "إصلاح: شريط الأدوات كان يطلع بالإنجليزي لما البرنامج يشتغل بلغة ثانية."
+   },
+   {
+    "en": "Fixed: the support banner for Save Garage's author keeps the name Save Garage.",
+    "ar": "إصلاح: إعلان دعم مطوّر Save Garage يحافظ على اسم Save Garage."
+   }
+  ]
+ },
+ {
   "when": "2026-12-16",
   "en": "A download page for every computer",
   "ar": "صفحة تنزيل لكل جهاز",

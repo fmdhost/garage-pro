@@ -4,13 +4,14 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-16.4';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-17.1';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
+  // (the menu's own value only after a change: until i18n.js has filled it in, it reads 'en' whatever was saved)
+  let chosen = null;
   const lang = () => {
-    const sel = document.getElementById('lang');
-    if (sel && sel.value) return sel.value;
+    if (chosen) return chosen;
     try { return localStorage.getItem('save-garage-language') || 'en'; } catch { return 'en'; }
   };
   const store = {
@@ -251,7 +252,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates();
     // the language menu: i18n.js saves the choice first, then Garage Pro's own words follow it
-    document.getElementById('lang')?.addEventListener('change', () => setTimeout(() => {
+    document.getElementById('lang')?.addEventListener('change', ev => setTimeout(() => {
+      chosen = ev.target.value || null;
       toolsBar(); badge(); drawUpdate(); pre.key = ''; if (document.getElementById('gp-preflight')) { document.getElementById('gp-preflight').dataset.html = ''; preflight(); }
     }, 0));
   });

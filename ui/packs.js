@@ -73,6 +73,31 @@
     }
   }
 
+  // ready-made saves (engine/gpstarter.py): opened like Open a save file, then sent from the main page
+  async function drawStarters() {
+    let r;
+    try { r = await window.GP.getJSON('/api/gp/starters'); } catch { return; }
+    $('starters').replaceChildren(...(r.starters || []).filter(x => x.available).map(x => {
+      const key = x.id === 'end-of-the-road' ? 'eotr' : x.id;
+      const out = el('div', {className: 'pk-out'});
+      const go = el('button', {type: 'button', className: 'cmp-go'}, t('st_open'));
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        try {
+          await window.GP.postJSON('/api/gp/starter', {id: x.id});
+          out.replaceChildren(el('p', {className: 'pk-done'}, t('st_opened')), el('a', {className: 'cmp-go link-btn', href: './'}, t('st_go')));
+        } catch (e) { out.replaceChildren(el('p', {className: 'bad'}, err(e))); go.disabled = false; }
+      });
+      return el('article', {className: 'pk-card st-card exp'},
+        el('h3', {}, t('st_' + key), el('span', {className: 'pk-exp'}, `${x.percent}%`)),
+        el('p', {}, t('st_' + key + '_d')),
+        x.id === 'end-of-the-road' ? el('p', {}, t('st_bank')) : '',
+        el('p', {className: 'pk-warn'}, t('st_warn')),
+        el('p', {className: 'st-credit'}, t('st_credit', {site: x.source.site, title: x.source.title})),
+        el('div', {className: 'pk-actions'}, go), out);
+    }));
+  }
+
   async function drawPacks() {
     const {packs} = await window.GP.getJSON('/api/gp/pack');
     $('packs').replaceChildren(...packs.map(p => card({title: t('pk_' + p.id), text: t('pkd_' + p.id), exp: p.experimental,
@@ -113,5 +138,6 @@
     $('kitform').addEventListener('submit', saveKit);
     if (await loadSaves()) { drawPacks().catch(() => status(t('failed'), true)); }
     drawKits().catch(() => {});
+    drawStarters();
   });
 })();

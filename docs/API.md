@@ -1197,6 +1197,13 @@ routes: they work out edits, and the page sends them with `POST /api/patch` (the
 - `POST /api/gp/kits {"action": "save", "file", "name", "parts": ["guns", "ammo", "consumables", "money", "garage"]}`
   keeps what that save has now (with its edits) as a kit in `<data>/garagepro-kits/`; `{"action": "delete", "id"}`.
 
+## Ready-made saves (Garage Pro)
+
+`GET /api/gp/starters`: `{"starters": [{"id", "percent", "missions", "chapter", "origin", "source": {"site", "title",
+"date"}, "available"}]}`. `POST /api/gp/starter {"id"}` opens that save in the editor as `POST /api/local-open` does
+(memory.dat) and answers the state; 404 `starter_no_starter` or `starter_missing`, 500 `starter_damaged`
+(`engine/gpstarter.py`, `assets/starter-saves`).
+
 ## Garage Pro's version and updates
 
 `GET /api/gp/update`: `{"current", "latest", "status": "idle" | "checking" | "current" | "available" | "downloading" |

@@ -169,3 +169,17 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Fix: the Windows build now bundles engine/bodysliders.json (the Body sliders card was missing there, as it was on
   Linux before Save Garage 1.60.0).
 
+## 2026-12-17 (ready-made saves)
+
+- Ready-made saves (`engine/gpstarter.py`, `assets/starter-saves`, `GET /api/gp/starters`, `POST /api/gp/starter`, the
+  Packs and kits page): story saves shipped with the app, opened in the editor like Open a save file (memory.dat), to
+  send to a PS5 or an Xbox in place of a save. The first: a 100% save with the whole story done (all 101 missions,
+  chapter 5, last mission End of the Road), from LibertyCity.net, "100% Completion Save - After the "End of the Road"
+  Mission [VIctory]" (7 Dec 2026), shared by its author and included with his permission; slot SARC0001 of its Xbox
+  Series save, decrypted, gzip'd and checked by SHA-256. Its bank of $999,000,000 is its author's edit. On a PS5 it is
+  experimental (a save from an Xbox, Save Garage's "saves from other platforms").
+- Fix: the Tools bar's language followed the language menu before i18n.js had filled it in, so it came up in English
+  when the app started in another language.
+- Fix: the support banner and its dialog ("Save Garage is made and run by HGM ...") keep the name Save Garage: they
+  ask for donations to NotHGM.
+

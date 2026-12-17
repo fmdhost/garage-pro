@@ -4091,6 +4091,9 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/health':                       # Garage Pro: is this save in the shape the game writes
             status, body = health_view(parse_qs(url.query))
             return self._send(status, body)
+        if path == '/api/gp/starters':                  # Garage Pro's ready-made saves (engine/gpstarter.py)
+            import gpstarter
+            return self._send(200, {'starters': gpstarter.listing()})
         if path in ('/api/gp/pack', '/api/gp/kit'):     # Garage Pro's packs and kits: edits worked out, nothing written
             status, body = (gp_pack_view if path == '/api/gp/pack' else gp_kit_view)(parse_qs(url.query))
             return self._send(status, body)
@@ -4497,6 +4500,17 @@ class H(BaseHTTPRequestHandler):
                 if len(data) != n:
                     raise Fail('invalid_recovery_file')
                 open_decrypted(parse_qs(urlsplit(self.path).query).get('name', [''])[0], data)
+                return self._send(200, public_state())
+            if urlsplit(self.path).path == '/api/gp/starter':   # Garage Pro: open a ready-made save (engine/gpstarter.py)
+                import gpstarter
+                if not 0 < n <= 4096:
+                    raise Fail('bad_request')
+                req = self._json_body(n)
+                try:
+                    data = gpstarter.read(str(req.get('id') or '') if isinstance(req, dict) else '')
+                except gpstarter.StarterError as e:
+                    return self._send(404 if e.code in ('no_starter', 'missing') else 500, {'error': 'starter_' + e.code})
+                open_decrypted('memory.dat', data)
                 return self._send(200, public_state())
             if urlsplit(self.path).path == '/api/recover-slot':
                 if STATE.get('localEdit'):

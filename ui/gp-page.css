@@ -101,3 +101,5 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 .pk-parts { display: flex; flex-wrap: wrap; gap: 10px; }
 .pk-part { display: inline-flex; gap: 4px; align-items: center; font-size: .88rem; color: var(--sg-text-2); }
 .link-btn { display: inline-block; text-decoration: none; padding: 8px 14px; }
+
+.st-credit { font-size: .78rem !important; color: var(--sg-text-3) !important; }
