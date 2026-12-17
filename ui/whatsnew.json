@@ -33,6 +33,14 @@
     "ar": "تعديل الإحصائيات للحد الكامل 0 إلى 255، لغة فيتنامية، ثيمات ألوان اختيارية للوضع الداكن، وإصلاحات إكس بوكس."
    },
    {
+    "en": "The first colour theme in Display is now named Garage Pro, with its own colours in the preview; the other themes are still there if you want them.",
+    "ar": "أول سمة ألوان في العرض صار اسمها Garage Pro وتظهر ألوانها في المعاينة، والسمات الثانية موجودة لو تبيها."
+   },
+   {
+    "en": "Fixed Save Garage 1.64.0 tests that no longer matched its own changes, and the save header no longer spills off a phone screen in Vietnamese.",
+    "ar": "صلّحت اختبارات في Save Garage 1.64.0 ما كانت تطابق تعديلاته، وعنوان الحفظ ما عاد يطلع برّا شاشة الجوال بالفيتنامي."
+   },
+   {
     "en": "From now on Garage Pro takes Save Garage's new versions by itself, once its tests pass.",
     "ar": "ومن الحين Garage Pro ياخذ إصدارات Save Garage الجديدة لحاله، بعد ما تنجح اختباراته."
    }

@@ -218,4 +218,9 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   What's new entry (`scripts/upstream_sync.py`), and starts the tests there; `upstream-promote.yml` moves main on when
   they pass, and the tests on main publish the update. A merge that needs a hand, or failed tests, opens an issue.
   Save Garage's .github changes stay out: Garage Pro keeps its own CI.
-
+- Save Garage 1.64.0's own failing tests fixed in Garage Pro instead of skipped: test stubs gain gtCount (consumables,
+  remove other character), the Vicki hair and whole-look hashes follow d21325b2 (her bun at tint 0), and the platform
+  check knows the Outfit Editor's noshow flag (noshow-164). tests/upstream_known_failures.txt stays for the future, empty.
+- The save header wraps on a phone in every language (Vietnamese at 200% text was 450px wide on a 390px screen).
+- Display, Colour theme: the first choice (no data-palette) is named Garage Pro, with Garage Pro's colours in its preview
+  and its own description in English and Arabic; garagepro.css leaves any other theme the player picks alone.

@@ -60,8 +60,8 @@ NOW_WARN = 'Written without the game’s drawing data'
 CONFIRMED = {
     ('mandy', None): 'd322b0999ed014bd', ('mandy', 'face'): '0f01492ec04a7007', ('mandy', 'hair'): '89f8a360df0e8842',
     ('mandy', 'body'): '9ac7d20d504baf84', ('mandy', 'outfit'): 'b0b1fdf5a9758f6d',
-    ('vicki', None): 'a943e3983d836ea4', ('vicki', 'face'): '99cd69239ab7a2b6', ('vicki', 'hair'): '37fedc72198f2586',
-    ('vicki', 'body'): '9c37e0114c1a5b1f', ('vicki', 'outfit'): '07be4935edeb7de8',   # 1.63.0 vicki1to1 + 1.63.1 vickibody: body + whole
+    ('vicki', None): 'dcabbac77d96fad5', ('vicki', 'face'): '99cd69239ab7a2b6', ('vicki', 'hair'): '76ee31c3d193036b',
+    ('vicki', 'body'): '9c37e0114c1a5b1f', ('vicki', 'outfit'): '07be4935edeb7de8',   # 1.63.0 vicki1to1 + 1.63.1 vickibody: body + whole; 1.64.0 (d21325b2, her bun at tint 0): hair + whole
     ('tal_sr', None): '9a4c9eb2bbabf3b6', ('tal_sr', 'face'): '0c8c1e05259d5752', ('tal_sr', 'hair'): 'c5e2f2279c2c8c99',
     ('tal_sr', 'body'): '7651e12722f1d3b3', ('tal_sr', 'outfit'): '3530c040212e9442',
     ('valentina', None): '5aca81280126bc3d', ('valentina', 'face'): 'd3f49538d69511b8',

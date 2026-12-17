@@ -265,8 +265,26 @@
     setInterval(() => { if (currentStep() === 'send') preflight(); }, 20000);
   }
 
+  // the Display dialog's first colour theme ("Original": no data-palette) is Garage Pro's own look, so it carries Garage
+  // Pro's name and colours; the other themes stay Save Garage's, for players who want them
+  const OWN_THEME = {
+    en: "Garage Pro's GTA VI colours: fuchsia, sunset orange and teal on night navy. The default.",
+    ar: 'ألوان Garage Pro المستوحاة من GTA VI: فوشي وبرتقالي الغروب وتركوازي على كحلي الليل. هي الافتراضية.'};
+  function ownTheme() {
+    const name = document.querySelector('label[for="ap-palette-original"] .cv-opt-name');
+    if (!name) return;
+    // data-no-i18n: a name, and words already in the player's language, that i18n.js should neither translate nor count
+    if (name.textContent !== 'Garage Pro') { name.setAttribute('data-no-i18n', ''); name.textContent = 'Garage Pro'; }
+    const desc = document.getElementById('ap-palette-original-desc'), want = OWN_THEME[lang()];
+    if (desc && want && desc.textContent !== want) { desc.setAttribute('data-no-i18n', ''); desc.textContent = want; }
+  }
+  function watchThemes() {
+    ownTheme();
+    if (window.MutationObserver) new MutationObserver(ownTheme).observe(document.body, {childList: true, subtree: true});
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates();
+    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates(); watchThemes();
     // the language menu: i18n.js saves the choice first, then Garage Pro's own words follow it
     document.getElementById('lang')?.addEventListener('change', ev => setTimeout(() => {
       chosen = ev.target.value || null;

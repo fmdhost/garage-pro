@@ -248,3 +248,15 @@ main h1 { letter-spacing: -.01em; }
   html { scroll-behavior: auto; }
 }
 html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight { animation: none !important; }
+
+/* the save's header fits a phone in every language: the date line wraps instead of widening the page (Vietnamese at
+   200% text was 450px wide in Save Garage 1.64.0, on a 390px screen) */
+.save-head > * { min-width: 0; }
+.save-head .sh-meta > * { min-width: 0; max-width: 100%; }
+.save-head .sh-meta .saved, .save-head .sh-meta .when, .save-head #save-h { overflow-wrap: anywhere; }
+
+/* the Display dialog's preview of the first colour theme: Garage Pro's own colours, whichever theme is on */
+.ap-preview[data-palette-preview="original"] {
+  --sg-night-900: #0d0a1f; --sg-night-850: #171233; --sg-night-800: #211a43;
+  --sg-vice-magenta: #ff2d8a; --sg-coral: #ff5a6a; --sg-tangerine: #ff8a3d;
+}
