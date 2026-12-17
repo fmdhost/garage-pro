@@ -86,13 +86,17 @@
         try {
           await window.GP.postJSON('/api/gp/starter', {id: x.id});
           out.replaceChildren(el('p', {className: 'pk-done'}, t('st_opened')), el('a', {className: 'cmp-go link-btn', href: './'}, t('st_go')));
-        } catch (e) { out.replaceChildren(el('p', {className: 'bad'}, err(e))); go.disabled = false; }
+        } catch (e) {
+          out.replaceChildren(el('p', {className: 'bad'}, e.code === 'busy' || e.code === 'selection_changed' ? t('st_busy') : err(e)));
+          go.disabled = false;
+        }
       });
       return el('article', {className: 'pk-card st-card exp'},
         el('h3', {}, t('st_' + key), el('span', {className: 'pk-exp'}, `${x.percent}%`)),
         el('p', {}, t('st_' + key + '_d')),
         x.id === 'end-of-the-road' ? el('p', {}, t('st_bank')) : '',
         el('p', {className: 'pk-warn'}, t('st_warn')),
+        el('p', {className: 'st-xbox'}, t('st_xbox')),
         el('p', {className: 'st-credit'}, t('st_credit', {site: x.source.site, title: x.source.title})),
         el('div', {className: 'pk-actions'}, go), out);
     }));

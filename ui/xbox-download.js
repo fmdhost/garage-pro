@@ -164,6 +164,7 @@
     return `<div class="panel sgxb-place"><h2>Open a save from this computer</h2>
       <p>Someone else’s save, or your own from another platform: a file, the folder holding Save Game Data and Save Game Header, or a zip.</p>
       <div class="row"><label class="btn file-btn">${ic('upload')}<span>Choose a file</span><input type="file" id="xbox-place-file" hidden ${off?'disabled':''}></label><label class="btn file-btn">${ic('upload')}<span>Choose a folder</span><input type="file" id="xbox-place-folder" webkitdirectory hidden ${off?'disabled':''}></label></div>
+      ${starterRow(off)}
       ${found}
       ${chosen?`<label for="xbox-place-slot">Slot to replace</label><select id="xbox-place-slot">${saves.map(s=>`<option value="${esc(s.container)}" ${s.container===place.container?'selected':''}>${esc(s.title||s.slot)} · ${esc(s.slot)}${s.percent==null?'':' · '+percent(s)}</option>`).join('')}</select>
       ${target?`<div class="callout sgxb-replace"><p>${fact('This slot will be replaced:',`${target.title||target.slot} · ${target.slot}`)}${c.identity?fact('Xbox account:',c.identity.gamertag):''}</p><p>The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.</p></div>`:''}
@@ -171,6 +172,24 @@
       <p class="note">Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.</p>
       <div class="row">${!c.keys?button('keys','Download the key file',busy())+keysPicker(busy()):''}${button('place','Put it in this slot',off||!c.keys||!target)}</div>`:''}
     </div>`;
+  }
+  // Garage Pro: its ready-made 100% save (engine/gpstarter.py) as the file to put in a slot, in one click: the same
+  // as choosing that file, through placeOpen. The words follow the page's language (Garage Pro's own, not i18n's).
+  const gpAr = () => { try { return localStorage.getItem('save-garage-language') === 'ar'; } catch { return false; } };
+  function starterRow(off) {
+    const ar = gpAr();
+    return `<div class="callout sgxb-starter"><p><b>${ar ? 'حفظ Garage Pro الجاهز' : 'Garage Pro’s ready-made save'}</b> · ${ar
+      ? '100%: القصة كاملة خالصة (كل المهام الـ101)، نشره صاحبه على LibertyCity.net ومضاف بإذنه.'
+      : '100%: the whole story done (all 101 missions), shared by its author on LibertyCity.net and included with permission.'}</p>
+      <div class="row"><button type="button" class="btn primary" id="xbox-place-starter" data-no-i18n ${off?'disabled':''}>${ic('upload')}<span>${ar ? 'استخدم حفظ الـ100%' : 'Use the 100% save'}</span></button></div></div>`;
+  }
+  async function placeStarter() {
+    if(busy()||place.busy)return;
+    try {
+      const r=await fetch('/api/gp/starter-file?id=end-of-the-road',{credentials:'same-origin'});
+      if(!r.ok)throw new Error('starter');
+      placeOpen(await r.blob(),'memory.dat');
+    } catch { place={container:place.container,error:errText({code:'platform_no_saves'}),fail:{code:'platform_no_saves'}};bridge.refresh(); }
   }
   // Step 1: what this is, before anything happens. Nothing is contacted until "Check Xbox account" on step 2.
   function intro() {
@@ -442,6 +461,7 @@
     xbox_windows_arm:'The Xbox app’s sign-in didn’t start for Save Garage on this Windows on ARM PC. Install the latest Windows updates, update the Xbox app and Gaming Services in the Microsoft Store, restart the PC, then try again. If it still fails, use a PC with an Intel or AMD processor.'
   };
   document.addEventListener('click', e=>{
+    if(e.target.closest&&e.target.closest('#xbox-place-starter')){placeStarter();return;}
     if(!active())return;
     const nav=e.target.closest('[data-xbox-go], [data-act="go"]');
     const target=nav&&(nav.dataset.xboxGo||nav.dataset.view);

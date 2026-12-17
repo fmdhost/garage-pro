@@ -103,3 +103,4 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 .link-btn { display: inline-block; text-decoration: none; padding: 8px 14px; }
 
 .st-credit { font-size: .78rem !important; color: var(--sg-text-3) !important; }
+.st-xbox { font-size: .85rem !important; color: #5fe6da !important; }

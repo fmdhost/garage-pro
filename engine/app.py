@@ -4091,6 +4091,13 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/health':                       # Garage Pro: is this save in the shape the game writes
             status, body = health_view(parse_qs(url.query))
             return self._send(status, body)
+        if path == '/api/gp/starter-file':              # Garage Pro: a ready-made save's file, for the Xbox steps' Open a save
+            import gpstarter
+            try:
+                data = gpstarter.read((parse_qs(url.query).get('id') or [''])[0])
+            except gpstarter.StarterError as e:
+                return self._send(404 if e.code in ('no_starter', 'missing') else 500, {'error': 'starter_' + e.code})
+            return self._send(200, raw=data, ctype='application/octet-stream', headers={'Content-Disposition': content_disposition('memory.dat')})
         if path == '/api/gp/starters':                  # Garage Pro's ready-made saves (engine/gpstarter.py)
             import gpstarter
             return self._send(200, {'starters': gpstarter.listing()})

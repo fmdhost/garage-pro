@@ -200,3 +200,11 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - The Windows zip is written with Python's zipfile (paths with /), not PowerShell 5's Compress-Archive (paths with \).
 - CI checks that each desktop build serves its page, not only the engine, and that the Windows zip holds the page.
 
+## 2026-12-17 (the ready-made save on an Xbox)
+
+- The Xbox steps' Open a save from this computer has Use the 100% save (ui/xbox-download.js starterRow): it takes the
+  ready-made save from `GET /api/gp/starter-file` and opens it as a chosen file would (placeOpen), so the next steps
+  are the usual slot and Send to Xbox.
+- The ready-made save's card on the Packs page says how to put it on an Xbox, and when saves are open already (a busy
+  engine) it says so and points there, instead of "Garage Pro is busy".
+

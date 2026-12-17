@@ -56,11 +56,26 @@ class Starters(unittest.TestCase):
         (d / 'starter-saves' / src.name).write_bytes(src.read_bytes())
         self.assertTrue(S.read('end-of-the-road', d).startswith(b'JSAV'))
 
+    def test_the_xbox_steps_take_it(self):
+        # Open a save from this computer (POST /api/platform/inspect) takes it as a save to put in a slot
+        import platforms
+        r = platforms.inspect('memory.dat', S.read('end-of-the-road'))
+        self.assertTrue(r['supported'])
+        self.assertTrue(any(x['supported'] for x in r['saves']))
+
+    def test_xbox_button(self):
+        js = (ROOT / 'ui' / 'xbox-download.js').read_text()
+        self.assertIn('id="xbox-place-starter"', js)
+        self.assertIn("fetch('/api/gp/starter-file?id=end-of-the-road'", js)
+        self.assertIn("placeOpen(await r.blob(),'memory.dat')", js)
+        self.assertIn("e.target.closest('#xbox-place-starter')", js)
+
     def test_wired_and_bundled(self):
         from appsource import app_source
         src = app_source()
         self.assertIn("if urlsplit(self.path).path == '/api/gp/starter':", src)
         self.assertIn("if path == '/api/gp/starters':", src)
+        self.assertIn("if path == '/api/gp/starter-file':", src)
         for script, piece in (('build_macos.sh', 'assets/starter-saves:starter-saves'), ('build_linux.sh', 'assets/starter-saves:starter-saves'),
                               ('build_windows.bat', 'assets\\starter-saves;starter-saves')):
             text = (ROOT / 'scripts' / script).read_text()
