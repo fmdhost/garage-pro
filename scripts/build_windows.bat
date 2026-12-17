@@ -19,4 +19,5 @@ python -m PyInstaller "%ROOT%\engine\main.py" --name GaragePro --noconsole --one
   --hidden-import xbox_cloud.controller --hidden-import xbox_cloud.native_bridge --hidden-import xbox_cloud.storage --hidden-import xbox_cloud.transport ^
   --collect-all cryptography --collect-all psutil
 if errorlevel 1 exit /b 1
-powershell -NoProfile -Command "Compress-Archive -Force -Path '%ROOT%\build_out\dist\GaragePro' -DestinationPath '%ROOT%\build_out\dist\GaragePro-windows-x64.zip'"
+rem the zip with / in its paths, as the format asks (PowerShell 5's Compress-Archive writes \, which some tools misread)
+python -c "import os,sys,zipfile;d=sys.argv[1];z=zipfile.ZipFile(sys.argv[2],'w',zipfile.ZIP_DEFLATED);[z.write(os.path.join(r,f),os.path.relpath(os.path.join(r,f),os.path.dirname(d)).replace(os.sep,'/')) for r,_,fs in os.walk(d) for f in fs];z.close()" "%ROOT%\build_out\dist\GaragePro" "%ROOT%\build_out\dist\GaragePro-windows-x64.zip"

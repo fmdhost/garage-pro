@@ -108,6 +108,7 @@ jobs:
           for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:7391/api/state > build_out/state.json; then
               curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json || true
+              curl -sf http://127.0.0.1:7391/ | grep -qi '<html' || { echo 'the page is missing'; exit 1; }
               break
             fi
             sleep 2
@@ -165,6 +166,7 @@ jobs:
           if [ "${{ matrix.name }}" = Windows ]; then
             python -m pip install -q -r requirements.txt pyinstaller
             cmd //c scripts\\build_windows.bat
+            python -c "import zipfile; n = zipfile.ZipFile('build_out/dist/GaragePro-windows-x64.zip').namelist(); assert 'GaragePro/_internal/ui/index.html' in n, [x for x in n if 'index.html' in x]; print(len(n), 'files, paths with /')"
           else
             PYTHON=python bash scripts/build_linux.sh
           fi
@@ -175,7 +177,11 @@ jobs:
           SAVEGARAGE_NO_BROWSER=1 SAVEGARAGE_PORT=7391 "${{ matrix.exe }}" --no-browser > build_out/first-start.log 2>&1 &
           ok=
           for i in $(seq 1 60); do
-            if curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json; then ok=1; break; fi
+            if curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json; then
+              # the page itself, not only the engine: a build without its ui folder answers {"error": "not_found"}
+              curl -sf http://127.0.0.1:7391/ | grep -qi '<html' && ok=1
+              break
+            fi
             sleep 2
           done
           cat build_out/first-start.log || true

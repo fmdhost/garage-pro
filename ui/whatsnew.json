@@ -1,6 +1,21 @@
 [
  {
   "when": "2026-12-17",
+  "en": "Opening a new version over an old one",
+  "ar": "فتح إصدار جديد فوق القديم",
+  "items": [
+   {
+    "en": "Fixed: opening a new version while an old one was still running in the background showed {\"error\": \"not_found\"}. The new version now closes the old copy and starts in its place.",
+    "ar": "إصلاح: فتح إصدار جديد والقديم شغّال بالخلفية كان يطلع {\"error\": \"not_found\"}. الحين الإصدار الجديد يقفل القديم ويشتغل بداله."
+   },
+   {
+    "en": "The Windows zip uses standard paths, so every unzip tool reads it.",
+    "ar": "ملف zip لويندوز صار بمسارات قياسية، فيقرأه أي برنامج فك ضغط."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-17",
   "en": "Check for updates",
   "ar": "تحقق من التحديث",
   "items": [

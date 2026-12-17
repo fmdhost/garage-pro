@@ -4,7 +4,7 @@
 // Opening the page marks the newest entry as seen, which takes the "New" badge off the main page's footer link.
 'use strict';
 (() => {
-  const SEEN = '2026-12-17.2';                    // garagepro.js WHATSNEW_VERSION: bump both with a new entry
+  const SEEN = '2026-12-17.3';                    // garagepro.js WHATSNEW_VERSION: bump both with a new entry
   // the entries live in whatsnew.json (newest first), which the download page's release notes read too
   let NEWS = [];
 

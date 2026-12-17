@@ -5133,6 +5133,45 @@ def already_running():
         return False
 
 
+def stale_copy_closed(wait=15.0):
+    """Garage Pro: when the copy answering on PORT is a Garage Pro of another version, or one whose page is gone (its
+    folder was replaced or deleted while it kept running in the background), ask it to quit and wait for the port to
+    free. True when it has gone, so this one starts in its place; False leaves things as before (already_running: open
+    its page). A Save Garage on the port (no /api/gp/update), or this same version in good shape, is left alone."""
+    import urllib.error
+    import urllib.request
+    op = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    head = {'X-SaveGarage-Token': TOKEN} if TOKEN else {}
+    base = 'http://127.0.0.1:%d' % PORT
+    try:
+        with op.open(urllib.request.Request(base + '/api/gp/update', headers=head), timeout=3) as r:
+            running = json.loads(r.read().decode('utf-8')).get('current')
+    except Exception:
+        return False
+    try:
+        with op.open(urllib.request.Request(base + '/', headers=head), timeout=3) as r:
+            page_ok = r.status == 200
+    except urllib.error.HTTPError as e:
+        page_ok = e.code != 404
+    except Exception:
+        page_ok = True
+    if running == gpversion.VERSION and page_ok:
+        return False
+    print('Garage Pro: closing the copy already running (%s%s)' % (running, '' if page_ok else ', its files are gone'), flush=True)
+    try:
+        op.open(urllib.request.Request(base + '/api/quit', data=b'{}', method='POST',
+                                       headers=dict(head, **{'Content-Type': 'application/json'})), timeout=3).close()
+    except Exception:
+        pass
+    end = time.time() + wait
+    while time.time() < end:
+        if not already_running():
+            time.sleep(0.5)                     # the socket closes just after the last answer
+            return True
+        time.sleep(0.3)
+    return False
+
+
 def lifeline_watch():
     """Exit when the desktop app that started this service has gone. With SAVEGARAGE_LIFELINE=stdin the app gives the
     service the read end of a pipe as its standard input and keeps the other end, which closes however the app ends, a
@@ -5240,7 +5279,8 @@ def gp_update_post(body):
 def main():
     url = 'http://%s:%d' % (BIND if BIND not in ('', '0.0.0.0') else '127.0.0.1', PORT)
     open_ui = (DESKTOP or '--open' in sys.argv) and not os.environ.get('SAVEGARAGE_NO_BROWSER')
-    if already_running():                       # already running: just open the page again
+    if already_running() and not stale_copy_closed():   # already running: just open the page again (Garage Pro: unless
+                                                        # it is another version or its files are gone)
         if open_ui:
             open_browser(url)
         return

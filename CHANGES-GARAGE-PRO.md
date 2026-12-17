@@ -190,3 +190,13 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - The app checks every hour (was 3 hours), and the page checks when it opens or comes back into focus with the last
   check over 30 minutes old, so a release made while Garage Pro was open shows up.
 
+## 2026-12-17 (a copy left running)
+
+- Fix: on Windows (and Linux), closing the page leaves Garage Pro running for up to 10 minutes; opening a new version
+  then found the old copy on the port and opened its page, which answered {"error": "not_found"} once its folder had
+  been replaced. A new start now asks a running Garage Pro of another version, or one whose page is gone, to quit
+  and starts in its place (`stale_copy_closed` in engine/app.py); a Save Garage, or the same version in good shape,
+  is opened as before.
+- The Windows zip is written with Python's zipfile (paths with /), not PowerShell 5's Compress-Archive (paths with \).
+- CI checks that each desktop build serves its page, not only the engine, and that the Windows zip holds the page.
+
