@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-17.1';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-17.2';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -106,21 +106,24 @@
   // ------------------------------------------------------------------ Garage Pro's version and its own updates
   // GET /api/gp/update (engine/gpupdate.py): the version in the Tools bar, and while a newer one is on its way or ready,
   // a button: Restart to update (POST {"action": "restart"}). An older engine without the route shows nothing.
-  let upd = null;
+  let upd = null, asked = 0, checking = false;      // asked: when Check for updates was pressed, for its answer
   const UPD = {
     en: {ready: v => `Restart to update to ${v}`, dl: (v, p) => `Downloading ${v}… ${p}`, avail: v => `Update ${v} is out`,
       move: 'Move Garage Pro to Applications to update it automatically', ro: 'Garage Pro can\'t write to its folder: download the update',
-      restarting: 'Restarting…', current: 'Up to date', check: 'Check for updates', failed: 'Update check failed'},
+      restarting: 'Restarting…', current: 'Up to date', check: 'Check for updates', checking: 'Checking…', failed: 'Update check failed',
+      offline: 'No connection: try again later'},
     ar: {ready: v => `أعد التشغيل للتحديث إلى ${v}`, dl: (v, p) => `جاري تنزيل ${v}… ${p}`, avail: v => `نزل تحديث ${v}`,
       move: 'انقل Garage Pro لمجلد Applications عشان يتحدث تلقائيًا', ro: 'Garage Pro ما يقدر يكتب في مجلده: نزّل التحديث يدويًا',
-      restarting: 'جاري إعادة التشغيل…', current: 'محدّث', check: 'دوّر على تحديث', failed: 'تعذّر التحقق من التحديث'},
+      restarting: 'جاري إعادة التشغيل…', current: 'محدّث', check: 'تحقق من التحديث', checking: 'جاري التحقق…', failed: 'تعذّر التحقق من التحديث',
+      offline: 'ما فيه اتصال: جرّب بعدين'},
   };
   async function updates(post) {
+    if (post && post.action === 'check') { checking = true; drawUpdate(); }
     try {
       const r = await fetch('/api/gp/update', post ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(post)} : {credentials: 'same-origin'});
       if (!r.ok && r.status !== 409) return;
       upd = await r.json();
-    } catch { return; }
+    } catch { return; } finally { if (post && post.action === 'check') checking = false; }
     drawUpdate();
   }
   function drawUpdate() {
@@ -140,6 +143,14 @@
     else if (upd.status === 'available') act = `<a class="gp-upd-link" href="${esc(upd.page)}" target="_blank" rel="noopener noreferrer" title="${esc(upd.why === 'translocated' ? W.move : upd.why === 'read_only' ? W.ro : '')}">${esc(W.avail(upd.latest))}</a>` +
       (upd.why ? '' : ` <button type="button" class="gp-upd-btn" data-gp-upd="download">↓</button>`);
     else if (upd.why === 'translocated') act = `<span class="gp-upd-note">${esc(W.move)}</span>`;
+    // Check for updates: always there, except while one is downloading, ready or installing; its answer stays a minute
+    if (!upd.restarting && upd.status !== 'ready' && upd.status !== 'downloading') {
+      const fresh = Date.now() - asked < 60000;
+      const said = checking ? W.checking : fresh && upd.status === 'current' ? '✓ ' + W.current
+        : fresh && upd.status === 'offline' ? W.offline : fresh && upd.status === 'failed' ? W.failed : '';
+      act += (said ? ` <span class="gp-upd-note">${esc(said)}</span>` : '') +
+        ` <button type="button" class="gp-upd-check" data-gp-upd="check" title="${esc(W.check)}" aria-label="${esc(W.check)}"${checking ? ' disabled' : ''}>↻ <span>${esc(W.check)}</span></button>`;
+    }
     const html = ver + act;
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
   }
@@ -148,9 +159,14 @@
       const b = e.target.closest && e.target.closest('[data-gp-upd]');
       if (!b) return;
       b.disabled = true;
+      if (b.dataset.gpUpd === 'check') asked = Date.now();
       updates({action: b.dataset.gpUpd});
     });
-    updates();
+    // a check when the last one is over half an hour old: on opening the page and on coming back to it
+    const stale = () => upd && upd.current && !checking && upd.status !== 'downloading' && upd.status !== 'ready' &&
+      (!upd.checked || Date.now() / 1000 - upd.checked > 1800);
+    updates().then(() => { if (stale()) updates({action: 'check'}); });
+    window.addEventListener('focus', () => { if (stale()) updates({action: 'check'}); });
     setInterval(() => updates(), 30000);
     setInterval(() => { if (upd && upd.status === 'downloading') updates(); }, 2000);   // the progress, while downloading
   }

@@ -1,6 +1,21 @@
 [
  {
   "when": "2026-12-17",
+  "en": "Check for updates",
+  "ar": "تحقق من التحديث",
+  "items": [
+   {
+    "en": "A Check for updates button next to the version in the Tools bar.",
+    "ar": "زر «تحقق من التحديث» جنب رقم الإصدار في شريط الأدوات."
+   },
+   {
+    "en": "Garage Pro looks for a new version every hour, and when you open it after half an hour or more.",
+    "ar": "Garage Pro يدوّر على إصدار جديد كل ساعة، ولما تفتحه بعد نص ساعة أو أكثر."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-17",
   "en": "Ready-made saves",
   "ar": "حفظات جاهزة",
   "items": [

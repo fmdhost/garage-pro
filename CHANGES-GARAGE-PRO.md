@@ -183,3 +183,10 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Fix: the support banner and its dialog ("Save Garage is made and run by HGM ...") keep the name Save Garage: they
   ask for donations to NotHGM.
 
+## 2026-12-17 (check for updates)
+
+- A Check for updates button next to the version in the Tools bar (POST /api/gp/update {"action": "check"}), with
+  its answer (up to date, no connection, failed) for a minute.
+- The app checks every hour (was 3 hours), and the page checks when it opens or comes back into focus with the last
+  check over 30 minutes old, so a release made while Garage Pro was open shows up.
+

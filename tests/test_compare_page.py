@@ -2,6 +2,7 @@
 """The Compare saves page (ui/compare.html) in a real browser, against a stand-in engine that serves ui/ and answers
 /api/state and /api/compare with engine/savecompare.py's result for two synthetic saves. Skipped without Playwright."""
 import json
+import time
 import threading
 import unittest
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -49,6 +50,18 @@ class Stub(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    UPDATE = {'current': '1.0.27', 'status': 'idle', 'checked': None, 'latest': None, 'page': 'https://example.invalid/'}
+    CHECKS = []
+
+    def do_POST(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        body = json.loads(self.rfile.read(n) or b'{}')
+        if urlsplit(self.path).path == '/api/gp/update' and body.get('action') == 'check':
+            Stub.CHECKS.append(1)
+            Stub.UPDATE = dict(Stub.UPDATE, status='available', latest='1.0.28', checked=time.time(), why='source')
+            return self.send(200, Stub.UPDATE)
+        return self.send(404, {'error': 'nope'})
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == '/api/state':
@@ -59,6 +72,8 @@ class Stub(BaseHTTPRequestHandler):
             a, b = self.SAVES[q['a'][0]], self.SAVES[q['b'][0]]
             out = savecompare.compare(a[1], b[1])
             return self.send(200, dict(out, a={'file': q['a'][0], 'title': a[0]}, b={'file': q['b'][0], 'title': b[0]}))
+        if url.path == '/api/gp/update':
+            return self.send(200, Stub.UPDATE)
         if url.path == '/api/search':
             q = parse_qs(url.query)
             t, b = self.SAVES[q['file'][0]]
@@ -253,6 +268,19 @@ class OtherPages(unittest.TestCase):
         page.wait_for_selector('#gp-tools')
         self.assertIn('الباكات والأطقم', page.inner_text('#gp-tools'))
         page.close()
+
+    def test_check_for_updates(self):
+        # an old check (or none): the page checks on opening, and the button is there to check again
+        Stub.UPDATE = dict(Stub.UPDATE, status='idle', checked=None, latest=None)
+        Stub.CHECKS.clear()
+        page = self.open('pf.html')
+        page.wait_for_selector('#gp-update .gp-upd-link')
+        self.assertEqual(len(Stub.CHECKS), 1)
+        self.assertIn('1.0.28', page.inner_text('#gp-update'))
+        self.assertIn('v1.0.27', page.inner_text('#gp-update'))
+        page.click('#gp-update .gp-upd-check')
+        page.wait_for_function('document.querySelector("#gp-update .gp-upd-check") && !document.querySelector("#gp-update .gp-upd-check").disabled')
+        self.assertEqual(len(Stub.CHECKS), 2)
 
     def test_shortcuts(self):
         page = self.open('pf.html')
