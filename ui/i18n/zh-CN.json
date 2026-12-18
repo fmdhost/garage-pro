@@ -10533,5 +10533,6 @@
 "High contrast is on under Colours, so its own colours are in use.": "颜色中已开启高对比度，因此使用其自身的颜色。",
 "Some colours were adjusted so text stays readable.": "已调整部分颜色，以保持文字清晰可读。",
 "Up to {0}. Amounts above {1} go into {2} rows under BuckMe’s top box, the way Garage Pro’s {3} save holds its {4}: a player loaded that save on an Xbox and used the money in the game. BuckMe’s own figure for what you can spend stays at {5}, as in that save. Experimental: keep a copy of your save.": "最多 {0}。超过 {1} 的金额会以每行 {2} 放在 BuckMe 最高一级的箱子下,与 Garage Pro 的 {3} 存档保存其 {4} 的方式相同:有玩家在 Xbox 上载入该存档并在游戏中使用了这笔钱。BuckMe 显示的可用金额仍为 {5},与该存档相同。实验性功能:请保留存档副本。",
-"Your save holds {0} items, and Garage Pro writes at most {1}, so there’s no room for money above {2}. Each {3} above it takes one item: remove some clothes or other items you added, and the option to go up to {4} shows here.": "你的存档有 {0} 个物品,而 Garage Pro 最多写入 {1} 个,所以没有空间放超过 {2} 的钱。超出部分每 {3} 占用一个物品:移除一些你添加的衣服或其他物品,这里就会出现最多 {4} 的选项。"
+"Your save holds {0} items, and Garage Pro writes at most {1}, so there’s no room for money above {2}. Each {3} above it takes one item: remove some clothes or other items you added, and the option to go up to {4} shows here.": "你的存档有 {0} 个物品,而 Garage Pro 最多写入 {1} 个,所以没有空间放超过 {2} 的钱。超出部分每 {3} 占用一个物品:移除一些你添加的衣服或其他物品,这里就会出现最多 {4} 的选项。",
+"Up to {0}: above {1}, the money goes in the way the {2} save holds its {3}, which a player used in the game on an Xbox. Experimental: keep a copy of your save.": "最多 {0}:超过 {1} 的钱按 {2} 存档保存其 {3} 的方式写入,有玩家在 Xbox 上的游戏里用过这笔钱。实验性功能:请保留存档副本。"
 }

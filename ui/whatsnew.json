@@ -5,6 +5,10 @@
   "ar": "البنك فوق 2,000,000$ لين 999,000,000$",
   "items": [
    {
+    "en": "Simpler bank: no switch to turn on. When your save can take it, the bank’s amount box goes straight up to $999,000,000.",
+    "ar": "البنك صار أسهل: ما فيه مفتاح تشغّله. إذا حفظك يتحمّل، خانة مبلغ البنك تقبل لين 999,000,000$ على طول."
+   },
+   {
     "en": "With “Allow more than $2,000,000” on, a bank at BuckMe’s top tier now goes up to $999,000,000, stored the way the 100% save holds its money (a player loaded it on an Xbox and used the money in the game). Experimental: keep a copy of your save.",
     "ar": "لما تشغّل \"Allow more than $2,000,000\" وحسابك في أعلى مستوى BuckMe، البنك يوصل لين 999,000,000$، بنفس طريقة حفظ الـ100% (لاعب حمّله على إكس بوكس واستخدم الفلوس في اللعبة). تجريبي: خذ نسخة من حفظك."
    },

@@ -5559,6 +5559,10 @@
       const key = `${x.inv}:${x.idx}`, exp = (x.kind === 'bank' || x.kind === 'pending') && x.maxStacks > x.max, main = x.kind === 'bank';
       // a pending queue already past the default cap (queued with the option before) keeps the option on, so an edit isn't cut back
       if (exp && x.kind === 'pending' && x.value > x.max) (d.stacksOn ??= {})[key] = true;
+      // Garage Pro: a bank that takes the "100%" save's big rows (money.py BIG STACKS) has no switch: its amount box goes
+      // straight up to maxStacks ($999,000,000), and the change carries stacks: true (Fahad: "keep it simple", 18 Dec 2026)
+      const big = exp && x.kind === 'bank' && x.big;
+      if (big) (d.stacksOn ??= {})[key] = true;
       const on = exp && stacksOn(s.file, key), lim = on ? x.maxStacks : x.max, hid = `mg3-n-${x.kind}-${x.inv}`;
       const quick = main && x.value < lim ? [100000, 1000000].filter(v => v < lim).map(v => `<button class="btn small mg3-quick" data-act="mg3-add" data-by="${v}" aria-describedby="${hid}">+$${nf.format(v)}</button>`).join('') : '';
       const tag = x.kind === 'bank' && TIER[x.tier] ? `<span class="tier">${TIER[x.tier]}</span>` : x.experimental ? riskTag(x.tested ? 'tested' : 'experimental') : '';
@@ -5574,7 +5578,7 @@
             attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
           ${safe}
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
-          ${exp ? stacksOpt(x, key, on) : ''}${!exp && x.full ? `<p class="mg3-full">${sign('caution')}<span>Your save holds ${nf.format(x.full.items)} items, and Garage Pro writes at most ${nf.format(x.full.budget)}, so there’s no room for money above $${nf.format(x.max)}. Each $1,500,000 above it takes one item: remove some clothes or other items you added, and the option to go up to $999,000,000 shows here.</span></p>` : ''}</section>`;
+          ${big ? `<p class="mg3-full">${sign('caution')}<span>Up to $${nf.format(x.maxStacks)}: above $${nf.format(x.max)}, the money goes in the way the 100% save holds its $999,000,000, which a player used in the game on an Xbox. Experimental: keep a copy of your save.</span></p>` : exp ? stacksOpt(x, key, on) : ''}${!exp && x.full ? `<p class="mg3-full">${sign('caution')}<span>Your save holds ${nf.format(x.full.items)} items, and Garage Pro writes at most ${nf.format(x.full.budget)}, so there’s no room for money above $${nf.format(x.max)}. Each $1,500,000 above it takes one item: remove some clothes or other items you added, and the option to go up to $999,000,000 shows here.</span></p>` : ''}</section>`;
     };
     const order = ['bank', 'savings', 'pending', 'stash', 'cash'], rest = items.filter(x => x !== bank).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.inv - b.inv);
     const pend = items.find(x => x.kind === 'pending');
