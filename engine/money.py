@@ -625,6 +625,10 @@ def scan(b):
                 item['stacks'] = sum(len(x['rows'][1:]) for x in boxes if x['box'] == STACK_BOX)
                 item['stackCap'] = STACK_CAP              # the most extra stacks maxStacks counts
                 item['big'] = _black_limit(boxes, v['items_n']) is not None   # Garage Pro: maxStacks goes into 1,500,000 rows
+                if item['big'] and item.get('maxStacks', 0) <= item.get('max', 0):
+                    # Garage Pro: the fourth box is there but no row fits in the Items budget: the page says so (it hides
+                    # the option otherwise, and a player with a full 100% save couldn't tell why, 18 Dec 2026)
+                    item['full'] = {'items': v['items_n'], 'budget': ITEM_LIMIT - ITEM_RESERVE}
                 have = [i for i, (box, _, _) in enumerate(CHECKING_BOXES) if any(x['box'] == box for x in boxes)]
                 item['tier'] = TIERS[max(have)] if have else None     # BuckMe's tier: the highest own box
                 item['extraRows'] = sum(len(x['rows'][1:]) for x in boxes  # rows after the first under the other own boxes:

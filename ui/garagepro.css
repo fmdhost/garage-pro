@@ -260,3 +260,8 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
   --sg-night-900: #0d0a1f; --sg-night-850: #171233; --sg-night-800: #211a43;
   --sg-vice-magenta: #ff2d8a; --sg-coral: #ff5a6a; --sg-tangerine: #ff8a3d;
 }
+
+/* the bank card's note when a save has no room for money above BuckMe's own limit (money.py item['full']) */
+.mg3-full { display: flex; gap: .5rem; align-items: flex-start; margin: .6rem 0 0; color: var(--sg-text-muted, inherit);
+  font-size: var(--sg-text-small); line-height: 1.5; }
+.mg3-full svg { width: 1.05rem; height: 1.05rem; flex: none; margin-top: .15rem; color: var(--sg-warning, #f5b544); }

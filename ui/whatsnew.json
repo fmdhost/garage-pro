@@ -11,6 +11,10 @@
    {
     "en": "Player model swap: Niko Bellic in the list.",
     "ar": "تبديل مجسّم اللاعب: Niko Bellic صار في القائمة."
+   },
+   {
+    "en": "When a save has no room for money above $2,000,000, the bank card now says so and what to remove, instead of hiding the option.",
+    "ar": "إذا حفظك ما فيه مكان لفلوس فوق 2,000,000$، كرت البنك صار يقولك كذا ووش تشيل، بدل ما يخفي الخيار."
    }
   ]
  },

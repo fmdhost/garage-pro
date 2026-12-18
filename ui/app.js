@@ -5574,7 +5574,7 @@
             attrs: `data-inv="${x.inv}" data-idx="${x.idx}" data-label="${esc(name(x))}"`, extra: quick + `<button class="btn small" data-act="fill" data-to="${lim}" aria-describedby="${hid}">Max</button>`})}</div>
           ${safe}
           <p class="mg3-wait">${ic('check')}<span>Changed. Press Save edits to keep it.</span></p>
-          ${exp ? stacksOpt(x, key, on) : ''}</section>`;
+          ${exp ? stacksOpt(x, key, on) : ''}${!exp && x.full ? `<p class="mg3-full">${sign('caution')}<span>Your save holds ${nf.format(x.full.items)} items, and Garage Pro writes at most ${nf.format(x.full.budget)}, so there’s no room for money above $${nf.format(x.max)}. Each $1,500,000 above it takes one item: remove some clothes or other items you added, and the option to go up to $999,000,000 shows here.</span></p>` : ''}</section>`;
     };
     const order = ['bank', 'savings', 'pending', 'stash', 'cash'], rest = items.filter(x => x !== bank).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || a.inv - b.inv);
     const pend = items.find(x => x.kind === 'pending');
