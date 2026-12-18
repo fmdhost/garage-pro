@@ -99,15 +99,21 @@ class ExtraRows(unittest.TestCase):
         self.assertEqual(len(rows[3]), 667)
         self.assertEqual(bank(out)['value'], 2000000)
 
-    def test_no_stacks_under_the_fourth_box(self):
+    def test_big_stacks_under_the_fourth_box(self):
+        # Garage Pro (money.py BIG STACKS): with stacks, the rest goes into rows of at most 1,500,000 under the fourth
+        # box, the "100%" save's way, up to BLACK_CEILING; the 85,000 box gets no new stacks
         out = set_bank(self.b, 1000000000, stacks=True)
         rows = box_rows(out)
-        self.assertEqual(sum(rows[3]), 1500000)
         x = bank(out)
+        self.assertEqual(x['value'], M.BLACK_CEILING)
+        self.assertEqual(sum(rows[3]), M.BLACK_CEILING - 500000)
+        self.assertLessEqual(len([q for q in rows[3] if q]), M.BLACK_EXTRA + 1)
+        self.assertTrue(all(q <= M.BLACK_MAX for q in rows[3]))
         self.assertLessEqual(x['stacks'], M.STACK_CAP)
-        self.assertLessEqual(x['value'], 2000000 + M.STACK_CAP * M.STACK_MAX)
         self.assertTrue(all(q <= M.STACK_MAX for q in rows[1]))
-
+        back = set_bank(out, 2000000)                    # without stacks: back to the own boxes, the big rows emptied
+        self.assertEqual(sum(box_rows(back)[3]), 1500000)
+        self.assertEqual(bank(back)['value'], 2000000)
 
 if __name__ == '__main__':
     unittest.main()

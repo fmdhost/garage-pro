@@ -225,3 +225,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Display, Colour theme: the first choice (no data-palette) is named Garage Pro, with Garage Pro's colours in its preview
   and its own description in English and Arabic; garagepro.css leaves any other theme the player picks alone.
 - Player model swap (Character glitches, NPC swap Advanced): Niko Bellic (cs_hitman) in the list, untested like the others.
+- Bank: with stacks, a bank that has BuckMe's top box (0xdb44180c) takes the rest in rows of up to 1,500,000 under it,
+  up to $999,000,000, the way the 100% save holds its money (money.py BIG STACKS); the 85,000 stacks stay for other banks.

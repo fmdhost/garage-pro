@@ -95,6 +95,13 @@ STACK_BOX, STACK_SLOT, STACK_MAX = 0x33894998, 0x81cc2559, 85000
 # save already has (versions up to 1.32.0 made them) don't count, so any edit of such a bank brings it under the cap,
 # and the rows it no longer needs are emptied.
 STACK_CAP = 100
+# Garage Pro: BIG STACKS. The "100%" save (assets/starter-saves/end-of-the-road.jsav.gz, LibertyCity) holds $999,000,000
+# as rows of up to 1,500,000 under checking's fourth box (BLACK_BOX), 666 rows in all, and a player loaded it on an Xbox
+# and used the money in the game (Fahad, 18 Dec 2026). The game re-saved it with them (its ledger reads 999,000,000; its
+# stat 262 says 2,000,000, the first rows). So with 'stacks': True a bank that has the fourth box takes the rest there,
+# that save's way, up to BLACK_EXTRA more rows and BLACK_CEILING in all; the 85,000 stacks stay for a bank without it.
+BLACK_BOX, BLACK_SLOT, BLACK_MAX = 0xdb44180c, 0x33aff5cf, 1500000
+BLACK_EXTRA, BLACK_CEILING = 665, 999000000
 ITEM_LIMIT, ITEM_RESERVE = 4095, 300
 # What the item budget rests on (pull request #89, xrb936): the game itself wrote 4,850 for Lucia (a PS5 manual save and
 # Autosave after in-game weapon purchases, in a playthrough edited before; the game read and wrote them again), and a
@@ -552,6 +559,19 @@ def _new_stacks(boxes, items_n):
     return max(0, ITEM_LIMIT - ITEM_RESERVE - items_n - need)
 
 
+def _black_limit(boxes, items_n):
+    """Garage Pro (BIG STACKS): what checking can hold with rows of BLACK_MAX under its fourth box, or None without
+    that box: its own boxes, the 85,000 stacks it has, and the fourth box's extra rows, those it has and those that fit
+    in the Items budget, at most BLACK_EXTRA and BLACK_CEILING in all."""
+    black = next((x for x in boxes if x['box'] == BLACK_BOX), None)
+    if black is None or black['money_row'] is None:
+        return None
+    have = len(black['rows'][1:])
+    room = max(0, ITEM_LIMIT - ITEM_RESERVE - items_n)
+    rows = min(BLACK_EXTRA, have + room)
+    return min(BLACK_CEILING, _own_limit(boxes) + STACK_MAX * min(_stack_count(boxes), STACK_CAP) + BLACK_MAX * rows)
+
+
 def _limit(kind, boxes, items_n=0):
     """The most an account can hold. Checking with stacks (scan's 'maxStacks'): the capacity of the own boxes the save has
     (it gets no new boxes) and of the stacks it has, plus 85,000 for every stack that still fits under its 85,000 box,
@@ -564,7 +584,7 @@ def _limit(kind, boxes, items_n=0):
         if n:
             n = min(n, max(0, STACK_CAP - have))
             lim = max(min(lim + STACK_MAX * n, BANK_CEILING), lim)
-        return lim
+        return max(lim, _black_limit(boxes, items_n) or 0)
     return sum(cap for _, _, cap in ACCOUNTS[kind][1]) + sum(x['qty'] for x in boxes if x['cap'] is None)
 
 
@@ -604,6 +624,7 @@ def scan(b):
                 item['boxMax'] = _box_limit(boxes)        # above this, the balance goes into new 85,000 stacks
                 item['stacks'] = sum(len(x['rows'][1:]) for x in boxes if x['box'] == STACK_BOX)
                 item['stackCap'] = STACK_CAP              # the most extra stacks maxStacks counts
+                item['big'] = _black_limit(boxes, v['items_n']) is not None   # Garage Pro: maxStacks goes into 1,500,000 rows
                 have = [i for i, (box, _, _) in enumerate(CHECKING_BOXES) if any(x['box'] == box for x in boxes)]
                 item['tier'] = TIERS[max(have)] if have else None     # BuckMe's tier: the highest own box
                 item['extraRows'] = sum(len(x['rows'][1:]) for x in boxes  # rows after the first under the other own boxes:
@@ -794,7 +815,7 @@ class RowBatch:
         return txt
 
 
-def _set_account(txt, nth, kind, target):
+def _set_account(txt, nth, kind, target, stacks=False):
     """Set an account total to target: fill existing boxes first, then add boxes from smallest to largest.
     Checking is filled only in its own boxes, in the game's order, and gets no new boxes. Boxes under it that are not its
     own (left by earlier versions) are emptied, since the game does not spend from them."""
@@ -818,8 +839,10 @@ def _set_account(txt, nth, kind, target):
             need += 1 if cur else 2
     if item_over(v['items_n'], need, who=_who(nth)):
         raise _item_limit(nth, v['items_n'], need)
+    big = kind == 'bank' and stacks and _black_limit(boxes, v['items_n']) is not None
     if own is not None:         # only a box's first row is spent: extra rows under an own box (not the 85,000 box's stacks) are emptied
         zero.update({r: (v['qty'][r], 0) for x in boxes if x['box'] in own and x['box'] != STACK_BOX
+                     and not (big and x['box'] == BLACK_BOX)        # Garage Pro: BIG STACKS fills them below
                      for r in x['rows'][1:] if v['qty'][r]})
     if zero:
         txt = _set_many(txt, _qty_span(txt, nth), zero)
@@ -844,6 +867,8 @@ def _set_account(txt, nth, kind, target):
             txt, _, box_guid = _add_row(txt, nth, _inventory(txt, nth), root_idx, box, BOX_SLOT, 1)
         txt, box_idx = _parent_index(txt, nth, box_guid)
         txt, _, _ = _add_row(txt, nth, _inventory(txt, nth), box_idx, MONEY_CAT, slot, amount)
+    if big:
+        txt, left = _fill_black(txt, nth, left)
     if kind == 'bank':
         txt, left = _fill_stacks(txt, nth, left)
     if left:
@@ -1057,6 +1082,30 @@ def _remove_foreign(txt, nth):
     return _remove_rows(txt, nth, rows), boxes
 
 
+def _fill_black(txt, nth, left):
+    """Garage Pro (BIG STACKS): put what is left into rows of up to BLACK_MAX under checking's fourth box, after its
+    first: the rows it has, in order (emptied when nothing is left), then new ones, at most BLACK_EXTRA in all and none
+    past the Items budget. Returns (text, what still did not fit)."""
+    v = _inventory(txt, nth)
+    black = next((x for x in _account(v, 'bank') or [] if x['box'] == BLACK_BOX), None)
+    if black is None:
+        return txt, left
+    changes = {}
+    for r in black['rows'][1:]:
+        amount = min(BLACK_MAX, left); left -= amount
+        if v['qty'][r] != amount:
+            changes[r] = (v['qty'][r], amount)
+    if changes:
+        txt = _set_many(txt, _qty_span(txt, nth), changes)
+    n = min(-(-left // BLACK_MAX), BLACK_EXTRA - len(black['rows'][1:]),
+            ITEM_LIMIT - ITEM_RESERVE - _inventory(txt, nth)['items_n'])
+    if n <= 0:
+        return txt, left
+    amounts = [min(BLACK_MAX, left - BLACK_MAX * i) for i in range(n)]
+    txt, box_idx = _parent_index(txt, nth, v['guid'][black['box_row']])
+    return _add_rows(txt, nth, _inventory(txt, nth), box_idx, MONEY_CAT, BLACK_SLOT, amounts), left - sum(amounts)
+
+
 def _fill_stacks(txt, nth, left):
     """Put what is left into checking's extra 85,000 stacks: the rows under the 85,000 box after its first, in order
     (emptied when nothing is left), then new rows under the box. Returns (text, what still did not fit)."""
@@ -1136,7 +1185,7 @@ def patch(b, changes):
                                 'label': 'BuckMe limit fixed', 'boxes': len(gone)})
             continue
         if it['kind'] in ACCOUNTS:
-            secs[i_inv] = _set_account(secs[i_inv], it['inv'], it['kind'], nv)
+            secs[i_inv] = _set_account(secs[i_inv], it['inv'], it['kind'], nv, stacks)
             if repair:
                 secs[i_inv], gone = _remove_foreign(secs[i_inv], it['inv'])
                 if gone:
@@ -1155,7 +1204,23 @@ def patch(b, changes):
             spend = it.get('spendable', old)    # the game writes stat 262 from checking's own boxes (plus pending): after an earlier edit it is this, not old
             p_cur = pend_now.get(it['inv'], 0)
             bank_basis = None
-            for si in own_rows(bases['checking'], it['inv']):
+            # Garage Pro (BIG STACKS): the game writes stat 262 as the first rows only (2,000,000 in the "100%" save, with
+            # 999,000,000 in all), so a bank with big rows, before or after, keeps the stats at the own boxes' part
+            mx = it.get('max', old)
+            first = min(old, mx)
+            big_mode = bool(it.get('big')) and ((stacks and nv > mx) or (bool(it.get('extraRows')) and old > mx))
+            if big_mode:
+                newf = min(nv, it.get('max', nv))
+                for si in own_rows(bases['checking'], it['inv']):
+                    for basis in (first + p_cur, first):
+                        if vals[si] == basis:
+                            stat(si, vals[si] - first + newf); log.append({'what': 'stat_bank'}); bank_basis = first
+                            break
+                if bank_basis is not None:
+                    for si in own_rows(bases['combined'], it['inv']):
+                        if vals[si] >= first:
+                            stat(si, vals[si] - first + newf); log.append({'what': 'stat_bank'})
+            for si in own_rows(bases['checking'], it['inv']) if not big_mode else ():
                 if vals[si] == spend + p_cur:
                     basis = spend
                 elif vals[si] == old + p_cur:
@@ -1168,7 +1233,7 @@ def patch(b, changes):
                     continue
                 bank_basis = basis
                 stat(si, vals[si] - basis + nv); log.append({'what': 'stat_bank'})
-            for si in own_rows(bases['combined'], it['inv']):
+            for si in own_rows(bases['combined'], it['inv']) if not big_mode else ():
                 if vals[si] >= spend:
                     if bank_basis is not None:
                         basis = bank_basis

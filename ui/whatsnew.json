@@ -1,5 +1,20 @@
 [
  {
+  "when": "2026-12-18",
+  "en": "Bank past $2,000,000, up to $999,000,000",
+  "ar": "البنك فوق 2,000,000$ لين 999,000,000$",
+  "items": [
+   {
+    "en": "With “Allow more than $2,000,000” on, a bank at BuckMe’s top tier now goes up to $999,000,000, stored the way the 100% save holds its money (a player loaded it on an Xbox and used the money in the game). Experimental: keep a copy of your save.",
+    "ar": "لما تشغّل \"Allow more than $2,000,000\" وحسابك في أعلى مستوى BuckMe، البنك يوصل لين 999,000,000$، بنفس طريقة حفظ الـ100% (لاعب حمّله على إكس بوكس واستخدم الفلوس في اللعبة). تجريبي: خذ نسخة من حفظك."
+   },
+   {
+    "en": "Player model swap: Niko Bellic in the list.",
+    "ar": "تبديل مجسّم اللاعب: Niko Bellic صار في القائمة."
+   }
+  ]
+ },
+ {
   "when": "2026-12-17",
   "en": "Save Garage 1.64.0 merged, and merged by itself from now on",
   "ar": "دمج Save Garage 1.64.0، والدمج صار تلقائي",
