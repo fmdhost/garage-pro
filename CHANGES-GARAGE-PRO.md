@@ -231,3 +231,4 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   every check said "No connection"; CI's macOS job now checks the built app reaches the update file.
 - Bank: a save with the fourth box but no room in the Items budget gets a note (money.py item['full']) instead of no option.
 - Bank: no switch for big rows: a bank that takes them has its amount box go up to maxStacks, its changes always with stacks.
+- Bank big rows: Items budget ITEM_MAX (5,492, game-written) instead of 3,795; a finished save at 4,372 items had no room.

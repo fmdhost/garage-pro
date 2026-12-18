@@ -102,6 +102,9 @@ STACK_CAP = 100
 # that save's way, up to BLACK_EXTRA more rows and BLACK_CEILING in all; the 85,000 stacks stay for a bank without it.
 BLACK_BOX, BLACK_SLOT, BLACK_MAX = 0xdb44180c, 0x33aff5cf, 1500000
 BLACK_EXTRA, BLACK_CEILING = 665, 999000000
+# Their Items budget: ITEM_MAX (set below; the most the game itself wrote for one character, 5,492), not the 85,000
+# stacks' ITEM_LIMIT - ITEM_RESERVE (3,795): a finished save already held 4,372, and the option never showed (Fahad,
+# 18 Dec 2026). Up to ITEM_MAX is within what a game-written save holds, so nothing new to the game.
 ITEM_LIMIT, ITEM_RESERVE = 4095, 300
 # What the item budget rests on (pull request #89, xrb936): the game itself wrote 4,850 for Lucia (a PS5 manual save and
 # Autosave after in-game weapon purchases, in a playthrough edited before; the game read and wrote them again), and a
@@ -567,7 +570,7 @@ def _black_limit(boxes, items_n):
     if black is None or black['money_row'] is None:
         return None
     have = len(black['rows'][1:])
-    room = max(0, ITEM_LIMIT - ITEM_RESERVE - items_n)
+    room = max(0, ITEM_MAX - items_n)
     rows = min(BLACK_EXTRA, have + room)
     return min(BLACK_CEILING, _own_limit(boxes) + STACK_MAX * min(_stack_count(boxes), STACK_CAP) + BLACK_MAX * rows)
 
@@ -628,7 +631,7 @@ def scan(b):
                 if item['big'] and item.get('maxStacks', 0) <= item.get('max', 0):
                     # Garage Pro: the fourth box is there but no row fits in the Items budget: the page says so (it hides
                     # the option otherwise, and a player with a full 100% save couldn't tell why, 18 Dec 2026)
-                    item['full'] = {'items': v['items_n'], 'budget': ITEM_LIMIT - ITEM_RESERVE}
+                    item['full'] = {'items': v['items_n'], 'budget': ITEM_MAX}
                 have = [i for i, (box, _, _) in enumerate(CHECKING_BOXES) if any(x['box'] == box for x in boxes)]
                 item['tier'] = TIERS[max(have)] if have else None     # BuckMe's tier: the highest own box
                 item['extraRows'] = sum(len(x['rows'][1:]) for x in boxes  # rows after the first under the other own boxes:
@@ -1101,8 +1104,7 @@ def _fill_black(txt, nth, left):
             changes[r] = (v['qty'][r], amount)
     if changes:
         txt = _set_many(txt, _qty_span(txt, nth), changes)
-    n = min(-(-left // BLACK_MAX), BLACK_EXTRA - len(black['rows'][1:]),
-            ITEM_LIMIT - ITEM_RESERVE - _inventory(txt, nth)['items_n'])
+    n = min(-(-left // BLACK_MAX), BLACK_EXTRA - len(black['rows'][1:]), ITEM_MAX - _inventory(txt, nth)['items_n'])
     if n <= 0:
         return txt, left
     amounts = [min(BLACK_MAX, left - BLACK_MAX * i) for i in range(n)]

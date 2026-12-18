@@ -5,6 +5,10 @@
   "ar": "البنك فوق 2,000,000$ لين 999,000,000$",
   "items": [
    {
+    "en": "Bank up to $999,000,000 now works on full saves too: its rows may fill an inventory up to 5,492 items, the most the game itself has written.",
+    "ar": "البنك لين 999,000,000$ صار يشتغل حتى على الحفظ المليان: دفعاته تقدر توصل الحفظ لين 5,492 عنصر، وهو أكثر عدد كتبته اللعبة نفسها."
+   },
+   {
     "en": "Simpler bank: no switch to turn on. When your save can take it, the bank’s amount box goes straight up to $999,000,000.",
     "ar": "البنك صار أسهل: ما فيه مفتاح تشغّله. إذا حفظك يتحمّل، خانة مبلغ البنك تقبل لين 999,000,000$ على طول."
    },
