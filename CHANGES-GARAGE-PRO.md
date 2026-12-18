@@ -224,3 +224,4 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - The save header wraps on a phone in every language (Vietnamese at 200% text was 450px wide on a 390px screen).
 - Display, Colour theme: the first choice (no data-palette) is named Garage Pro, with Garage Pro's colours in its preview
   and its own description in English and Arabic; garagepro.css leaves any other theme the player picks alone.
+- Player model swap (Character glitches, NPC swap Advanced): Niko Bellic (cs_hitman) in the list, untested like the others.

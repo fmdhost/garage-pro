@@ -83,6 +83,8 @@ MAX_KITS = 4000                                    # one edit's adds or drops pe
 MODELS = (('player_lucia', 'Lucia'), ('player_jason', 'Jason'), ('player_story000_00', 'player_story000_00 (guess)'),
           ('player_story000_01', 'player_story000_01 (guess)'), ('cs_andy', 'Andy'), ('cs_valentina', 'Valentina'),
           ('cs_vicki', 'Vicki'), ('cs_bret_vogel', 'Bret Vogel'))
+# Garage Pro: Niko Bellic's own model (cs_hitman, charlooksnpc's 'hitman'), asked for by name, as the others: untested
+MODELS += (('cs_hitman', 'Niko Bellic'),)
 
 
 # The models a working community save shows without a model swap: the Character looks look that writes that save's
