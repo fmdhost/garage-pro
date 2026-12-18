@@ -227,3 +227,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Player model swap (Character glitches, NPC swap Advanced): Niko Bellic (cs_hitman) in the list, untested like the others.
 - Bank: with stacks, a bank that has BuckMe's top box (0xdb44180c) takes the rest in rows of up to 1,500,000 under it,
   up to $999,000,000, the way the 100% save holds its money (money.py BIG STACKS); the 85,000 stacks stay for other banks.
+- Mac updates: gpupdate fetches through curl (Save Garage's updater.Fetcher), since the app's Python has no CA certificates and
+  every check said "No connection"; CI's macOS job now checks the built app reaches the update file.

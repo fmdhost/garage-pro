@@ -112,7 +112,37 @@ def parse_manifest(data, sig, key=None):
 
 
 def fetch(url, limit, out=None, progress=None, timeout=30):
-    """GET url: its bytes, or written to the file out (returns its SHA-256). Refuses more than limit bytes."""
+    """GET url: its bytes, or written to the file out (returns its SHA-256). Refuses more than limit bytes.
+
+    Through curl first, as Save Garage's own updater does (updater.Fetcher): the Mac app's Python has no CA
+    certificates of its own, so urllib failed every HTTPS request there (CERTIFICATE_VERIFY_FAILED), and the page said
+    "No connection" on a Mac that was online (18 Dec 2026). curl uses the system's certificates. Without curl (or its
+    helper module), urllib as before."""
+    try:
+        import updater as _sg
+        fetcher = _sg.Fetcher(user_agent=USER_AGENT)
+    except Exception:
+        fetcher = None
+    if fetcher is not None:
+        h, buf = hashlib.sha256(), []
+
+        def sink(chunk):
+            h.update(chunk)
+            if out:
+                out.write(chunk)
+            else:
+                buf.append(chunk)
+        try:
+            fetcher.get(url, limit, timeout, sink=sink, progress=progress)
+        except _sg.UpdateError as e:
+            if getattr(e, 'code', '') == 'too_large':
+                raise UpdateError('too_big')
+            raise OSError('curl: %s' % getattr(e, 'code', 'failed'))            # offline, like urllib's errors
+        return h.hexdigest() if out else b''.join(buf)
+    return _fetch_urllib(url, limit, out, progress, timeout)
+
+
+def _fetch_urllib(url, limit, out=None, progress=None, timeout=30):
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Cache-Control': 'no-cache'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         if r.status != 200:

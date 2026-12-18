@@ -109,6 +109,9 @@ jobs:
             if curl -sf http://127.0.0.1:7391/api/state > build_out/state.json; then
               curl -sf http://127.0.0.1:7391/api/gp/update > build_out/gp.json || true
               curl -sf http://127.0.0.1:7391/ | grep -qi '<html' || { echo 'the page is missing'; exit 1; }
+              # the built app reaches the update file (its Python has no CA certificates: gpupdate fetches through curl)
+              curl -sf -X POST -H 'Content-Type: application/json' -d '{"action":"check"}' \
+                http://127.0.0.1:7391/api/gp/update > build_out/gp-check.json || true
               break
             fi
             sleep 2
@@ -117,6 +120,7 @@ jobs:
           cat build_out/first-start.log
           python -c "import json; s = json.load(open('build_out/state.json')); print('state ok:', sorted(s)[:5])"
           python -c "import json; v = json.load(open('build_out/gp.json'))['current']; print('version', v); assert v == open('VERSION').read().strip() + '.${{ github.run_number }}', v"
+          python -c "import json; c = json.load(open('build_out/gp-check.json')); print('update check:', c.get('status'), c.get('error'), c.get('latest')); assert c.get('status') not in ('offline', 'failed'), c"
       - name: Start it with its own window
         run: |
           APP=build_out/dist/GaragePro.app/Contents/MacOS/GaragePro
