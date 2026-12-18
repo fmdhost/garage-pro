@@ -10528,5 +10528,6 @@
 "Choose your own background, card and accent colours.": "背景、カード、アクセントの色を自分で選べます。",
 "Colour themes change the Dark theme, so they show while Dark is in use.": "カラーテーマはダークテーマを変更するため、ダークを使用している間に表示されます。",
 "High contrast is on under Colours, so its own colours are in use.": "カラーでハイコントラストがオンになっているため、その色が使われています。",
-"Some colours were adjusted so text stays readable.": "文字が読みやすいように一部の色を調整しました。"
+"Some colours were adjusted so text stays readable.": "文字が読みやすいように一部の色を調整しました。",
+"Up to {0}. Amounts above {1} go into {2} rows under BuckMe’s top box, the way Garage Pro’s {3} save holds its {4}: a player loaded that save on an Xbox and used the money in the game. BuckMe’s own figure for what you can spend stays at {5}, as in that save. Experimental: keep a copy of your save.": "最大 {0}。{1} を超える分は、Garage Pro の {3} セーブが {4} を保持しているのと同じ方法で、BuckMe の最上位ボックスの下に {2} ずつの行として入ります。あるプレイヤーがこのセーブを Xbox で読み込み、ゲーム内でお金を使えました。BuckMe が示す使える金額は、そのセーブと同じく {5} のままです。実験的機能:セーブのコピーを残してください。"
 }

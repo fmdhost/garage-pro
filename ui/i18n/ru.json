@@ -10528,5 +10528,6 @@
 "Choose your own background, card and accent colours.": "Выберите свои цвета фона, карточек и акцента.",
 "Colour themes change the Dark theme, so they show while Dark is in use.": "Цветовые темы меняют тему «Тёмный», поэтому видны, пока используется «Тёмный».",
 "High contrast is on under Colours, so its own colours are in use.": "В разделе «Цвета» включён высокий контраст, поэтому используются его цвета.",
-"Some colours were adjusted so text stays readable.": "Некоторые цвета изменены, чтобы текст оставался читаемым."
+"Some colours were adjusted so text stays readable.": "Некоторые цвета изменены, чтобы текст оставался читаемым.",
+"Up to {0}. Amounts above {1} go into {2} rows under BuckMe’s top box, the way Garage Pro’s {3} save holds its {4}: a player loaded that save on an Xbox and used the money in the game. BuckMe’s own figure for what you can spend stays at {5}, as in that save. Experimental: keep a copy of your save.": "До {0}. Суммы выше {1} записываются строками по {2} под верхним ящиком BuckMe — так, как сохранение {3} Garage Pro хранит свои {4}: игрок загрузил это сохранение на Xbox и пользовался деньгами в игре. Сумма, которую BuckMe показывает как доступную, остаётся {5}, как в том сохранении. Экспериментально: сохраните копию сохранения."
 }

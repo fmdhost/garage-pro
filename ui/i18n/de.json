@@ -10528,5 +10528,6 @@
 "Choose your own background, card and accent colours.": "Wähle deine eigenen Farben für Hintergrund, Karten und Akzent.",
 "Colour themes change the Dark theme, so they show while Dark is in use.": "Farbschemas ändern das Design Dunkel und sind daher nur zu sehen, solange Dunkel aktiv ist.",
 "High contrast is on under Colours, so its own colours are in use.": "Hoher Kontrast ist unter Farben eingeschaltet, daher werden dessen eigene Farben verwendet.",
-"Some colours were adjusted so text stays readable.": "Einige Farben wurden angepasst, damit Text lesbar bleibt."
+"Some colours were adjusted so text stays readable.": "Einige Farben wurden angepasst, damit Text lesbar bleibt.",
+"Up to {0}. Amounts above {1} go into {2} rows under BuckMe’s top box, the way Garage Pro’s {3} save holds its {4}: a player loaded that save on an Xbox and used the money in the game. BuckMe’s own figure for what you can spend stays at {5}, as in that save. Experimental: keep a copy of your save.": "Bis zu {0}. Beträge über {1} kommen in Zeilen zu {2} unter BuckMes oberster Box, so wie der {3}-Spielstand von Garage Pro seine {4} hält: Ein Spieler hat diesen Spielstand auf einer Xbox geladen und das Geld im Spiel benutzt. BuckMes eigener Betrag, den du ausgeben kannst, bleibt wie in diesem Spielstand bei {5}. Experimentell: Behalte eine Kopie deines Spielstands."
 }
