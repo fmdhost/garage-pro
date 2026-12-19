@@ -235,3 +235,7 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - PS5: console.thisComputer (app.py route_ip) and a red warning above the steps when console.sameSubnet is False.
 - PS5 check (ui/ps5.html, GET /api/gp/ps5check, engine/gpps5check.py): PS5 found, same network, VPN/proxy, Windows Firewall
   (Fix it: POST /api/firewall/allow), IPv6, and the reminder about the PS5's own save; linked from Tools and the red network warning.
+- New look, phase 1 (garagepro.js applyLook/hero, garagepro.css under html.gp-look-new, ui/gp-look-early.js before the first
+  paint): the Connect step opens on a Vice City hero with Lucia, Jason and a strip of standout cars (ui/art), and the console
+  choice as large cards. Look: New / Classic in Tools ('gp-look' in localStorage, New by default); Classic is Save Garage's
+  own look with every Garage Pro feature unchanged.

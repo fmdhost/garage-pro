@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-19.2';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-19.3';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -102,6 +102,7 @@
       TOOLS.map(([href, ic, en, a]) => `<a class="gp-tool${href === 'whatsnew.html' ? ' gp-new' : ''}" href="${href}"${href === 'whatsnew.html' ? ' id="gp-whatsnew-bar"' : ''}>${icon(ic)}<span>${ar() ? a : en}</span></a>`).join('') +
       `<span class="gp-tools-keys" title="${ar() ? 'اختصارات' : 'Shortcuts'}"><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>6</kbd> ${ar() ? 'الخطوات' : 'steps'} · <kbd>Alt</kbd>+<kbd>K</kbd> ${ar() ? 'الأدوات' : 'tools'}</span>`;
     route.after(nav);
+    lookButton(nav);
   }
 
   // ------------------------------------------------------------------ Garage Pro's version and its own updates
@@ -311,8 +312,66 @@
   }
   function watchNetwork() { netWarn(); setInterval(netWarn, 15000); }
 
+  // ------------------------------------------------------------------ the new look (Garage Pro), and Classic
+  // html.gp-look-new turns on Garage Pro's new look (garagepro.css, rules under .gp-look-new); Classic is Save Garage's own look.
+  // Only the look changes: every feature is the same either way. Kept in this browser ('gp-look'); new by default.
+  const LOOK_KEY = 'gp-look';
+  const lookNow = () => { try { return localStorage.getItem(LOOK_KEY) === 'classic' ? 'classic' : 'new'; } catch { return 'new'; } };
+  function applyLook() {
+    document.documentElement.classList.toggle('gp-look-new', lookNow() === 'new');
+    const b = document.getElementById('gp-look');
+    if (b) b.textContent = ar() ? (lookNow() === 'new' ? 'الشكل: جديد' : 'الشكل: كلاسيكي') : (lookNow() === 'new' ? 'Look: New' : 'Look: Classic');
+    hero();
+  }
+  function lookButton(nav) {
+    const b = Object.assign(document.createElement('button'), {type: 'button', id: 'gp-look', className: 'gp-tool gp-look'});
+    b.title = ar() ? 'بدّل بين شكل Garage Pro الجديد وشكل Save Garage الكلاسيكي' : 'Switch between Garage Pro\'s new look and Save Garage\'s classic look';
+    b.addEventListener('click', () => {
+      try { localStorage.setItem(LOOK_KEY, lookNow() === 'new' ? 'classic' : 'new'); } catch { /* private window */ }
+      applyLook();
+    });
+    nav.append(b);
+    applyLook();
+  }
+
+  // the first step's hero: a Vice City scene, Lucia and Jason, and a strip of standout cars (ui/art, CREDITS.md)
+  const HERO_CARS = [['Gold Rush Tempesta', '1044926f-6a3806d9'], ['Purple Drank Emerus', '4ee74355-c40c688d'],
+    ['Dolce Vita RSX', 'bb78956a-dcfa746e'], ['Pink Gin Tulip', '1004eda4-6d630011'], ['Twinstripe Vigero', '1635c007-1c1470af'],
+    ['Midnight Sun Avarus', '81e38f7f-b0a71748'], ['Dragon Gate Furia', '3944d5a0-236436bf'], ['Preziosa Cheetah', '0d4e5f4d-e7ef6335'],
+    ['Tsunami Zorrusso', 'd757d97d-56b9d012'], ['Cherry Bomb Chino', '14d69010-c08cd01e']];
+  function currentView() { return document.querySelector('#route .step.current')?.dataset.view || ''; }
+  function hero() {
+    const show = document.documentElement.classList.contains('gp-look-new') && currentView() === 'connect';
+    let h = document.getElementById('gp-hero');
+    if (!show) { if (h) h.hidden = true; return; }
+    const A = ar();
+    const key = A ? 'ar' : 'en';
+    if (!h || h.dataset.lang !== key) {
+      h?.remove();
+      const cars = HERO_CARS.map(([n, f]) => `<figure class="gp-hero-car"><img src="art/standouts/${f}.webp" alt="" loading="lazy" width="230" height="130"><figcaption dir="ltr">${n}</figcaption></figure>`).join('');
+      h = Object.assign(document.createElement('section'), {id: 'gp-hero', className: 'gp-hero'});
+      h.dataset.lang = key;
+      h.setAttribute('data-no-i18n', '');
+      h.setAttribute('aria-label', A ? 'مرحبًا في Garage Pro' : 'Welcome to Garage Pro');
+      h.innerHTML = `<div class="gp-hero-bg" aria-hidden="true"></div><div class="gp-hero-shade" aria-hidden="true"></div>
+        <div class="gp-hero-copy"><span class="gp-hero-kick">${A ? 'محرر حفظات قصة GTA VI' : 'Story save editor for GTA VI'}</span>
+          <h2 class="gp-hero-title" dir="ltr">VICE CITY<br><span>YOUR WAY</span></h2>
+          <p class="gp-hero-lead">${A ? 'فلوس، سيارات، أسلحة، ملابس وشخصيات. نزّل حفظك، عدّله، ورجّعه للعبة بدقايق.' : 'Money, cars, guns, outfits and characters. Download your save, edit it, and send it back in minutes.'}</p></div>
+        <div class="gp-hero-cast" aria-hidden="true"><figure class="gp-hero-card lu"><img src="art/lucia-portrait-1200.webp" alt=""><figcaption>${A ? 'لوسيا' : 'Lucia'}</figcaption></figure>
+          <figure class="gp-hero-card ja"><img src="art/jason-portrait-1200.webp" alt=""><figcaption>${A ? 'جيسون' : 'Jason'}</figcaption></figure></div>
+        <div class="gp-hero-strip" aria-label="${A ? 'سيارات مميزة تقدر تضيفها لكراجك' : 'Standout cars you can add to your garage'}"><div class="gp-hero-row">${cars}${cars.replace(/<figure /g, '<figure aria-hidden="true" ')}</div></div>`;
+      (document.getElementById('route') || document.getElementById('main'))?.before(h);
+    }
+    h.hidden = false;
+  }
+  function watchHero() {
+    const route = document.getElementById('route');
+    if (route && window.MutationObserver) new MutationObserver(() => hero()).observe(route, {subtree: true, attributes: true, attributeFilter: ['class'], childList: true});
+    hero();
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates(); watchThemes(); watchNetwork();
+    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates(); watchThemes(); watchNetwork(); watchHero();
     // the language menu: i18n.js saves the choice first, then Garage Pro's own words follow it
     document.getElementById('lang')?.addEventListener('change', ev => setTimeout(() => {
       chosen = ev.target.value || null;

@@ -1,6 +1,21 @@
 [
  {
   "when": "2026-12-19",
+  "en": "A new look, and a switch back to Classic",
+  "ar": "شكل جديد، وزر يرجّعك للشكل الكلاسيكي",
+  "items": [
+   {
+    "en": "New look, step 1: the first screen opens on Vice City, with Lucia and Jason and a moving strip of standout cars.",
+    "ar": "الشكل الجديد، المرحلة الأولى: الشاشة الأولى تفتح على فايس سيتي، مع لوسيا وجيسون وشريط متحرك لأقوى السيارات."
+   },
+   {
+    "en": "Look: New / Classic (in Tools) switches between the new look and Save Garage's classic look. Every feature works the same in both, and your choice is kept.",
+    "ar": "زر «الشكل: جديد / كلاسيكي» (في الأدوات) يبدّل بين الشكل الجديد وشكل Save Garage الكلاسيكي. كل المميزات نفسها بالاثنين، واختيارك ينحفظ."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-19",
   "en": "PS5 check: every connection problem, with its fix",
   "ar": "فحص الـPS5: كل مشاكل الاتصال مع حلولها",
   "items": [

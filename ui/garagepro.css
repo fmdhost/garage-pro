@@ -271,3 +271,73 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
   border: 1px solid rgb(255 90 106 / .55); background: rgb(255 90 106 / .12); }
 .gp-netwarn p { margin: .25rem 0; }
 .gp-netwarn .gp-nw-head { font-weight: 700; color: #ff8a95; }
+
+/* ======================================================================== the new look (html.gp-look-new)
+   Garage Pro's new look, phase 1: the first step's hero (garagepro.js hero(): a Vice City scene, Lucia and Jason, a
+   strip of standout cars) and the console choice as large cards. Classic (no html.gp-look-new) is Save Garage's own
+   look; only the look differs, never what a button does. Pictures: ui/art (CREDITS.md). Motion stops for Reduce Motion. */
+.gp-hero { display: none; }
+.gp-look-new .gp-hero:not([hidden]) {
+  position: relative; display: block; overflow: hidden; isolation: isolate;
+  box-sizing: border-box; width: 100%; max-width: 1240px; margin: 4px auto 20px; min-height: 440px; justify-self: stretch; align-self: stretch;
+  border-radius: 26px; border: 1px solid var(--gp-line-hi); background: #07040f; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .9);
+}
+.gp-hero-bg { position: absolute; inset: 0; z-index: -2; background: url('art/extra-vice-city-sign-1600.webp') center 35% / cover;
+  animation: gp-kb 16s var(--gp-ease) both; }
+.gp-hero-shade { position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgb(7 4 15 / .25) 0%, rgb(7 4 15 / .6) 42%, rgb(7 4 15 / .94) 70%),
+              linear-gradient(0deg, #07040f 0%, rgb(7 4 15 / 0) 42%); }
+[dir="ltr"] .gp-hero-shade, html:not([dir="rtl"]) .gp-hero-shade {
+  background: linear-gradient(270deg, rgb(7 4 15 / .25) 0%, rgb(7 4 15 / .6) 42%, rgb(7 4 15 / .94) 70%),
+              linear-gradient(0deg, #07040f 0%, rgb(7 4 15 / 0) 42%); }
+.gp-hero-copy { position: relative; display: flex; flex-direction: column; gap: 12px; max-width: 560px;
+  padding: 46px 52px 150px; margin-inline-start: 0; }
+@media (min-width: 901px) { .gp-hero-copy { max-width: calc(100% - 470px); } }
+.gp-hero-kick { font-weight: 800; font-size: .95rem; letter-spacing: .04em; color: #ff9fc7; animation: gp-up .7s .1s both; }
+.gp-hero-title { margin: 0; font-size: clamp(3rem, 6.5vw, 5.6rem); line-height: .9; font-weight: 800; letter-spacing: .02em;
+  font-stretch: condensed; text-align: start; animation: gp-up .8s .2s both; }
+.gp-hero-title span { color: var(--gp-fuchsia); }
+.gp-hero-lead { margin: 0; font-size: 1.15rem; line-height: 1.6; font-weight: 600; color: #e8def9; max-width: 34em; animation: gp-up .8s .35s both; }
+.gp-hero-cast { position: absolute; inset-block-start: 34px; inset-inline-end: 46px; width: 360px; height: 300px; }
+.gp-hero-card { position: absolute; margin: 0; overflow: hidden; border-radius: 22px; border: 2px solid rgb(255 255 255 / .18);
+  box-shadow: 0 26px 60px rgb(0 0 0 / .6); }
+.gp-hero-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gp-hero-card figcaption { position: absolute; inset: auto 0 0; padding: 10px 14px; font-weight: 800; font-size: 1.05rem;
+  background: linear-gradient(0deg, rgb(7 4 15 / .9), transparent); }
+.gp-hero-card.lu { width: 180px; height: 245px; inset-inline-start: 0; top: 0; animation: gp-up .9s .4s both, gp-float 6s 1.4s ease-in-out infinite; }
+.gp-hero-card.ja { width: 160px; height: 210px; inset-inline-end: 0; top: 50px; animation: gp-up .9s .55s both, gp-float 6s 2.2s ease-in-out infinite; }
+.gp-hero-strip { position: absolute; inset: auto 0 18px; overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.gp-hero-row { display: flex; gap: 12px; width: max-content; animation: gp-marq 46s linear infinite; }
+[dir="rtl"] .gp-hero-row { animation-name: gp-marq-rtl; }
+.gp-hero-strip:hover .gp-hero-row { animation-play-state: paused; }
+.gp-hero-car { position: relative; margin: 0; flex: none; width: 200px; height: 112px; overflow: hidden; border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / .12); }
+.gp-hero-car img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gp-hero-car figcaption { position: absolute; inset: auto 0 0; padding: 6px 10px; font-size: .8rem; font-weight: 700; text-align: left;
+  background: linear-gradient(0deg, rgb(7 4 15 / .85), transparent); }
+@keyframes gp-kb { from { transform: scale(1.12) translateX(2%); } to { transform: none; } }
+@keyframes gp-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes gp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes gp-marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes gp-marq-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+@media (max-width: 900px) {
+  .gp-look-new .gp-hero:not([hidden]) { min-height: 0; }
+  .gp-hero-cast { display: none; }
+  .gp-hero-copy { padding: 28px 22px 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-hero-bg, .gp-hero-kick, .gp-hero-title, .gp-hero-lead, .gp-hero-card, .gp-hero-row { animation: none !important; }
+}
+
+/* the console choice (platform-choice.js) as large glass cards, the picked one lit */
+.gp-look-new .sgpm-platforms { gap: 14px; }
+.gp-look-new .sgpm-choice { border-radius: 20px; padding: 22px; background: var(--gp-glass); border: 1px solid var(--gp-line-hi);
+  backdrop-filter: blur(14px); transition: transform .2s var(--gp-ease), box-shadow .2s var(--gp-ease), border-color .2s; }
+@media (hover: hover) and (pointer: fine) {
+  .gp-look-new .sgpm-choice:hover { transform: translateY(-3px); border-color: var(--gp-fuchsia); box-shadow: 0 0 0 1px var(--gp-fuchsia), var(--gp-glow); }
+}
+.gp-look-new .sgpm-choice .sgpm-name { font-size: 1.35rem; font-weight: 800; }
+
+/* the Look button in the Tools bar */
+.gp-look { cursor: pointer; font: inherit; color: inherit; border: 1px solid var(--gp-line-hi); background: transparent; }
