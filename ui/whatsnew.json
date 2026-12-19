@@ -1,12 +1,16 @@
 [
  {
   "when": "2026-12-19",
-  "en": "A new look, and a switch back to Classic",
-  "ar": "شكل جديد، وزر يرجّعك للشكل الكلاسيكي",
+  "en": "A new look, with a side bar, and a switch back to Classic",
+  "ar": "شكل جديد بقائمة جانبية، وزر يرجّعك للشكل الكلاسيكي",
   "items": [
    {
     "en": "New look, step 1: the first screen opens on Vice City, with Lucia and Jason and a moving strip of standout cars.",
     "ar": "الشكل الجديد، المرحلة الأولى: الشاشة الأولى تفتح على فايس سيتي، مع لوسيا وجيسون وشريط متحرك لأقوى السيارات."
+   },
+   {
+    "en": "New look, step 2: on a wide screen the steps and Tools stand in a bar at the side, always in view. A small screen keeps them along the top.",
+    "ar": "الشكل الجديد، المرحلة الثانية: على الشاشة العريضة، الخطوات والأدوات صارت بقائمة جانبية تشوفها دايم. الشاشة الصغيرة تبقيها فوق."
    },
    {
     "en": "Look: New / Classic (in Tools) switches between the new look and Save Garage's classic look. Every feature works the same in both, and your choice is kept.",

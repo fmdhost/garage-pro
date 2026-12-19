@@ -239,3 +239,6 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   paint): the Connect step opens on a Vice City hero with Lucia, Jason and a strip of standout cars (ui/art), and the console
   choice as large cards. Look: New / Classic in Tools ('gp-look' in localStorage, New by default); Classic is Save Garage's
   own look with every Garage Pro feature unchanged.
+- New look, phase 2 (garagepro.css, under html.gp-look-new, 1100px wide and 620px high or more): the steps (#route) and
+  Tools (#gp-tools) stand fixed in a side bar; CSS only, nothing in the page moves. The masthead sits above the bar's
+  background (z 26), the unsaved-changes bar starts after it. Narrow screens and big zoom keep the bar along the top.

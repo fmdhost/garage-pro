@@ -341,3 +341,54 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 
 /* the Look button in the Tools bar */
 .gp-look { cursor: pointer; font-family: inherit; border-color: var(--gp-line-hi); background: transparent; }
+
+/* ---------------------------------------------------------------- the new look, phase 2: a side bar on wide screens
+   The steps (Save Garage's #route) and Garage Pro's Tools stand in one bar at the side, always in view; the page moves
+   over by its width. CSS only (nothing moves in the page), so Save Garage's own code keeps the same steps and Tools.
+   Narrow screens and a larger text size (data-text-size) keep the bar along the top. Layer: above sticky parts, under the unsaved-changes bar. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  html.gp-look-new:not([data-text-size]) { --gp-side: 264px; }
+  html.gp-look-new:not([data-text-size]) body { padding-inline-start: var(--gp-side); }
+  html.gp-look-new:not([data-text-size]) body::before {
+    content: ""; position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 25; width: var(--gp-side);
+    background: linear-gradient(180deg, rgb(19 13 44 / .97), rgb(8 5 18 / .98)); border-inline-end: 1px solid var(--gp-line-hi);
+    box-shadow: 0 0 60px rgb(0 0 0 / .5);
+  }
+  /* the steps and Tools are fixed inside the masthead: it stands above the bar's background, and its art is clipped by
+     .mast-art itself rather than the masthead, so nothing reads as cut off at the bar's edge */
+  html.gp-look-new:not([data-text-size]) .mast { z-index: 26; overflow: visible; }
+  html.gp-look-new:not([data-text-size]) .mast-art { inset: 0; overflow: hidden; }
+  html.gp-look-new:not([data-text-size]) .mast-img { inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); }
+  html.gp-look-new:not([data-text-size]) .pending { inset-inline-start: var(--gp-side); left: auto; right: auto; inset-inline-end: 0; }
+  html.gp-look-new:not([data-text-size]) .route { position: fixed; z-index: 26; top: 22px; inset-inline-start: 14px; width: calc(var(--gp-side) - 28px); padding: 0; }
+  html.gp-look-new:not([data-text-size]) .route::before, html.gp-look-new:not([data-text-size]) .route::after, html.gp-look-new:not([data-text-size]) .route .sun { display: none; }
+  html.gp-look-new:not([data-text-size]) .steps { grid-template-columns: 1fr; gap: 4px; }
+  html.gp-look-new:not([data-text-size]) .steps li { justify-content: stretch; }
+  html.gp-look-new:not([data-text-size]) .route .step {
+    width: 100%; justify-content: flex-start; align-items: center; gap: .75rem; min-height: 48px; padding: 10px 14px;
+    border-radius: 14px; font-size: 1.15rem; text-shadow: none; border-inline-start: 3px solid transparent;
+    transition: background .2s var(--gp-ease), color .2s, border-color .2s;
+  }
+  html.gp-look-new:not([data-text-size]) .route .step .n {
+    display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: 999px; opacity: 1;
+    background: rgb(255 255 255 / .07); border: 1px solid var(--gp-line-hi); font-size: .8rem;
+  }
+  html.gp-look-new:not([data-text-size]) .route .step.done .n { background: rgb(34 211 197 / .16); border-color: rgb(34 211 197 / .5); }
+  html.gp-look-new:not([data-text-size]) .route .step.current { background: linear-gradient(90deg, rgb(255 45 138 / .24), rgb(255 45 138 / .04)); border-inline-start-color: var(--gp-fuchsia); }
+  html[dir="rtl"].gp-look-new:not([data-text-size]) .route .step.current { background: linear-gradient(270deg, rgb(255 45 138 / .24), rgb(255 45 138 / .04)); }
+  html.gp-look-new:not([data-text-size]) .route .step.current .n { background: #c2185b; border-color: var(--gp-fuchsia); color: #fff; box-shadow: 0 0 16px rgb(255 45 138 / .6); }
+  @media (hover: hover) and (pointer: fine) { html.gp-look-new:not([data-text-size]) .route .step:hover:not(:disabled):not(.current) { background: rgb(255 255 255 / .05); } }
+  html.gp-look-new:not([data-text-size]) #gp-tools {
+    position: fixed; z-index: 26; top: 352px; bottom: calc(var(--bar-h, 0px) + 14px); inset-inline-start: 14px; width: calc(var(--gp-side) - 28px);
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; margin: 0; padding: 10px 8px; border-radius: 18px;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  html.gp-look-new:not([data-text-size]) #gp-tools .gp-tools-title { padding: 4px 10px 8px; }
+  html.gp-look-new:not([data-text-size]) #gp-tools .gp-tool { justify-content: flex-start; flex: none; border-radius: 12px; }
+  html.gp-look-new:not([data-text-size]) #gp-tools > :not(.gp-tool):not(.gp-tools-title) { flex: none; margin-inline: 6px; }
+  html.gp-look-new:not([data-text-size]) #gp-tools .gp-tools-keys { order: 99; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; margin-top: auto; padding-top: 10px; font-size: .72rem; opacity: .75; white-space: normal; }
+  html.gp-look-new:not([data-text-size]) #gp-tools .gp-update { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 4px; border-top: 1px solid var(--gp-line); margin-top: 6px; }
+  html.gp-look-new:not([data-text-size]) #gp-tools .gp-update > * { white-space: nowrap; }
+  html.gp-look-new:not([data-text-size]) #gp-tools .gp-update button { border-radius: 999px; padding: 4px 10px; }
+  html.gp-look-new:not([data-text-size]) .gp-hero:not([hidden]) { margin-top: 0; }
+}
