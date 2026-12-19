@@ -242,3 +242,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - New look, phase 2 (garagepro.css, under html.gp-look-new, 1100px wide and 620px high or more): the steps (#route) and
   Tools (#gp-tools) stand fixed in a side bar; CSS only, nothing in the page moves. The masthead sits above the bar's
   background (z 26), the unsaved-changes bar starts after it. Narrow screens and big zoom keep the bar along the top.
+- New look, phase 3 (garagepro.css, html.gp-look-new .hub-grid .task): each place to change on the Edit step has a picture
+  band from ui/art above its words (Money, Clothes, Body, Weapons, Cars, 100%, Lucia and Jason, Fix); words stay on the card.

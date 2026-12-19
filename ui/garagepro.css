@@ -392,3 +392,33 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
   html.gp-look-new:not([data-text-size]) #gp-tools .gp-update button { border-radius: 999px; padding: 4px 10px; }
   html.gp-look-new:not([data-text-size]) .gp-hero:not([hidden]) { margin-top: 0; }
 }
+
+/* ---------------------------------------------------------------- the new look, phase 3: the Edit step's pictures
+   Each place to change (Save Garage's .task cards on the Edit step) gets a picture band above its words: the words stay
+   on the card's own colour, so contrast is as before. Pictures: ui/art (CREDITS.md). */
+.gp-look-new .hub-grid .task { --gp-pic: none; padding-top: calc(var(--sg-space-5, 1.25rem) + 104px); overflow: hidden; }
+.gp-look-new .hub-grid .task::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 104px; pointer-events: none;
+  background: linear-gradient(0deg, var(--sg-surface-1) 0%, rgb(0 0 0 / 0) 55%), var(--gp-pic);
+  border-bottom: 1px solid var(--gp-line);
+  transition: opacity .3s var(--gp-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gp-look-new .hub-grid .task:hover::before { background: linear-gradient(0deg, var(--sg-surface-2) 0%, rgb(0 0 0 / 0) 55%), var(--gp-pic); }
+  .gp-look-new .hub-grid .task:hover { border-color: var(--gp-fuchsia); box-shadow: 0 0 0 1px rgb(255 45 138 / .5), 0 18px 40px -18px rgb(255 45 138 / .45); }
+}
+.gp-look-new .hub-grid .task[data-tab="money"] { --gp-pic: url('art/texture-night-city-1600.webp') center 60% / cover no-repeat; }
+.gp-look-new .hub-grid .task[data-tab="wardrobe"] { --gp-pic: url('art/lucia-portrait-1200.webp') center 33% / cover no-repeat; }
+.gp-look-new .hub-grid .task[data-tab="body"] { --gp-pic: url('art/jason-portrait-1200.webp') center 24% / cover no-repeat; }
+.gp-look-new .hub-grid .task[data-tab="ammo"] {
+  --gp-pic: url('art/weapons/duke-556-192.webp') 18% 50% / 150px auto no-repeat, url('art/weapons/klose-k17-192.webp') 62% 46% / 96px auto no-repeat,
+            url('art/weapons/frag-grenade-192.webp') 88% 54% / 64px auto no-repeat,
+            radial-gradient(120% 140% at 50% 0%, #3b1d5e 0%, #170f33 70%);
+}
+.gp-look-new .hub-grid .task[data-tab="garage"] { --gp-pic: url('art/standouts/1044926f-6a3806d9.webp') center 52% / cover no-repeat; }
+.gp-look-new .hub-grid .task[data-tab="completion"] { --gp-pic: url('art/place-mount-kalaga-1600.webp') center 45% / cover no-repeat; }
+.gp-look-new .hub-grid .task[data-tab="world"] { --gp-pic: url('art/place-leonida-keys-1600.webp') center 50% / cover no-repeat; }
+.gp-look-new .hub-grid .task[data-tab="fix"] { --gp-pic: url('art/texture-sunset-palms-1600.webp') center 50% / cover no-repeat; }
+.gp-look-new .hub-grid .task .task-ic { margin-top: -40px; background: var(--sg-surface-1); box-shadow: 0 6px 18px rgb(0 0 0 / .45); border-color: var(--gp-line-hi); color: var(--gp-teal); }
+.gp-look-new .hub-grid .task .task-ic, .gp-look-new .hub-grid .task .task-t, .gp-look-new .hub-grid .task .task-d,
+.gp-look-new .hub-grid .task .task-s, .gp-look-new .hub-grid .task .task-go { position: relative; }
