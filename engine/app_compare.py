@@ -140,3 +140,29 @@ def gp_kit_post(body):
     except (money.SaveError, ValueError) as e:
         return 422, {'error': 'not_packable', 'detail': str(e)[:200]}
     return 400, {'error': 'bad_request'}
+
+
+# ---------------- PS5 connection check (Garage Pro; engine/gpps5check.py, GET /api/gp/ps5check) ----------------
+# Every known reason a PS5 download or send back fails, checked at once with Save Garage's own helpers (probe_host,
+# discover, route_ip, winfirewall.status, computer_ipv6), read only. ui/ps5.html words the answer.
+import gpps5check
+
+
+def ps5check_view():
+    console = STATE.get('console')
+    if not console:
+        try:
+            console = json.loads((DATA / 'last_console.json').read_text('utf-8'))
+        except Exception:
+            console = None
+
+    def v6(host):
+        a = computer_ipv6(host)
+        if a is None:
+            return None
+        return bool(a.get('global') or a.get('linkLocal'))
+
+    return 200, gpps5check.run_checks(
+        console, route_ip, probe_host, discover,
+        (lambda: winfirewall.status(FW_PROGRAM)) if winfirewall.supported() else (lambda: None),
+        v6, bool(getattr(G, 'proxy', None)), gpps5check.vpn_adapters)

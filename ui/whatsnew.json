@@ -1,9 +1,13 @@
 [
  {
   "when": "2026-12-19",
-  "en": "Clear warning when the PS5 is on another network",
-  "ar": "تنبيه واضح لما يكون الـPS5 على شبكة ثانية",
+  "en": "PS5 check: every connection problem, with its fix",
+  "ar": "فحص الـPS5: كل مشاكل الاتصال مع حلولها",
   "items": [
+   {
+    "en": "New: PS5 check (in Tools). One page checks everything a PS5 download or send back needs: the PS5 found, the same network, VPN or proxy, Windows Firewall (with a Fix it button), IPv6, and the PS5's own save. Each problem comes with one plain fix.",
+    "ar": "جديد: فحص الـPS5 (في الأدوات). صفحة وحدة تفحص كل شي يحتاجه التنزيل والإرسال للـPS5: لقينا الجهاز، نفس الشبكة، VPN أو بروكسي، جدار حماية الويندوز (مع زر صلّحها)، IPv6، وحفظ اللعبة على الجهاز. كل مشكلة معها حل واحد واضح."
+   },
    {
     "en": "When the PS5 and this computer are on two different networks, a red box above the steps says so, with both addresses and the fix. That is why sending back can end in NW-102264-5 or CE-120064-3.",
     "ar": "لما يكون الـPS5 والكمبيوتر على شبكتين مختلفتين، يطلع مربع أحمر فوق الخطوات يقولك كذا، مع عنوان الاثنين والحل. وهذا سبب فشل الإرسال بـNW-102264-5 أو CE-120064-3."

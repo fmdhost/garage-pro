@@ -233,3 +233,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Bank: no switch for big rows: a bank that takes them has its amount box go up to maxStacks, its changes always with stacks.
 - Bank big rows: Items budget ITEM_MAX (5,492, game-written) instead of 3,795; a finished save at 4,372 items had no room.
 - PS5: console.thisComputer (app.py route_ip) and a red warning above the steps when console.sameSubnet is False.
+- PS5 check (ui/ps5.html, GET /api/gp/ps5check, engine/gpps5check.py): PS5 found, same network, VPN/proxy, Windows Firewall
+  (Fix it: POST /api/firewall/allow), IPv6, and the reminder about the PS5's own save; linked from Tools and the red network warning.

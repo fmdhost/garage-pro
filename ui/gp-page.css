@@ -104,3 +104,17 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 
 .st-credit { font-size: .78rem !important; color: var(--sg-text-3) !important; }
 .st-xbox { font-size: .85rem !important; color: #5fe6da !important; }
+
+/* PS5 connection check (ps5.html) */
+.ps5-checks { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .7rem; }
+.ps5-check { display: flex; gap: .9rem; align-items: flex-start; padding: .9rem 1rem; border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / .1); background: rgb(255 255 255 / .03); line-height: 1.6; }
+.ps5-check p { margin: .2rem 0 .4rem; opacity: .9; }
+.ps5-mark { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.ps5-check.ok .ps5-mark { background: rgb(54 211 153 / .18); color: #36d399; }
+.ps5-check.warn .ps5-mark { background: rgb(255 176 64 / .18); color: #ffb040; }
+.ps5-check.fail { border-color: rgb(255 90 106 / .5); background: rgb(255 90 106 / .08); }
+.ps5-check.fail .ps5-mark { background: rgb(255 90 106 / .2); color: #ff5a6a; }
+.ps5-check.info .ps5-mark { background: rgb(120 160 255 / .18); color: #8fb0ff; }
+.cmp-go.small { padding: .35rem .9rem; font-size: .9rem; }
+.cmp-status.ok { color: #36d399; } .cmp-status.warn { color: #ffb040; } .cmp-status.fail { color: #ff5a6a; }

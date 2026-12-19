@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-19.1';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-19.2';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -64,8 +64,8 @@
 
   // the footer's Garage Pro line in the page's language
   const CREDIT = {
-    en: {by: [' by '], links: {'packs.html': 'Packs and kits', 'search.html': 'Search a save', 'compare.html': 'Compare saves', 'health.html': 'Save health check', 'whatsnew.html': 'What\'s new in Garage Pro'}},
-    ar: {by: [' من تطوير '], links: {'packs.html': 'الباكات والأطقم', 'search.html': 'البحث في الحفظ', 'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'whatsnew.html': 'وش الجديد في Garage Pro'}},
+    en: {by: [' by '], links: {'packs.html': 'Packs and kits', 'search.html': 'Search a save', 'compare.html': 'Compare saves', 'health.html': 'Save health check', 'ps5.html': 'PS5 connection check', 'whatsnew.html': 'What\'s new in Garage Pro'}},
+    ar: {by: [' من تطوير '], links: {'packs.html': 'الباكات والأطقم', 'search.html': 'البحث في الحفظ', 'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'ps5.html': 'فحص الاتصال بالـPS5', 'whatsnew.html': 'وش الجديد في Garage Pro'}},
   };
   function credit() {
     const c = CREDIT[lang() === 'ar' ? 'ar' : 'en'];
@@ -82,6 +82,7 @@
     ['search.html', 'i-search', 'Search a save', 'البحث في الحفظ'],
     ['compare.html', 'i-copy', 'Compare saves', 'مقارنة حفظين'],
     ['health.html', 'i-health', 'Health check', 'فحص السلامة'],
+    ['ps5.html', 'i-pair', 'PS5 check', 'فحص الـPS5'],
     ['whatsnew.html', 'i-sparkles', 'What\'s new', 'وش الجديد'],
   ];
   const icon = id => {
@@ -303,8 +304,8 @@
     }
     const A = ar(), ps = esc(c.host || ''), me = esc(c.thisComputer || '');
     const html = A
-      ? `<p class="gp-nw-head">جهاز PS5 والكمبيوتر على شبكتين مختلفتين</p><p>الـPS5 على <b dir="ltr">${ps}</b> والكمبيوتر على <b dir="ltr">${me || '؟'}</b>. التنزيل ممكن يشتغل، بس الإرسال للـPS5 يفشل (NW-102264-5 أو CE-120064-3) لأن الـPS5 ما يقدر يوصل للكمبيوتر.</p><p><b>الحل:</b> وصّل الاثنين على نفس الواي فاي (نفس الاسم ونفس الراوتر)، مو واحد على 5G وواحد على شبكة ثانية أو مقوّي. أو وصّلهم بكيبل على نفس الراوتر. وطفّ أي VPN على الكمبيوتر.</p>`
-      : `<p class="gp-nw-head">Your PS5 and this computer are on two different networks</p><p>The PS5 is at <b dir="ltr">${ps}</b> and this computer at <b dir="ltr">${me || '?'}</b>. Downloading may work, but sending back fails (NW-102264-5 or CE-120064-3), because the PS5 can't reach this computer.</p><p><b>Fix:</b> connect both to the same Wi-Fi (same name, same router), not one on a second network or extender, or plug both into the same router. Turn off any VPN on this computer.</p>`;
+      ? `<p class="gp-nw-head">جهاز PS5 والكمبيوتر على شبكتين مختلفتين</p><p>الـPS5 على <b dir="ltr">${ps}</b> والكمبيوتر على <b dir="ltr">${me || '؟'}</b>. التنزيل ممكن يشتغل، بس الإرسال للـPS5 يفشل (NW-102264-5 أو CE-120064-3) لأن الـPS5 ما يقدر يوصل للكمبيوتر.</p><p><b>الحل:</b> وصّل الاثنين على نفس الواي فاي (نفس الاسم ونفس الراوتر)، مو واحد على 5G وواحد على شبكة ثانية أو مقوّي. أو وصّلهم بكيبل على نفس الراوتر. وطفّ أي VPN على الكمبيوتر.</p><p><a href="ps5.html">افتح فحص الـPS5 ←</a></p>`
+      : `<p class="gp-nw-head">Your PS5 and this computer are on two different networks</p><p>The PS5 is at <b dir="ltr">${ps}</b> and this computer at <b dir="ltr">${me || '?'}</b>. Downloading may work, but sending back fails (NW-102264-5 or CE-120064-3), because the PS5 can't reach this computer.</p><p><b>Fix:</b> connect both to the same Wi-Fi (same name, same router), not one on a second network or extender, or plug both into the same router. Turn off any VPN on this computer.</p><p><a href="ps5.html">Open the PS5 check →</a></p>`;
     if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
     box.hidden = false;
   }
