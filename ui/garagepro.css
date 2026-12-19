@@ -340,4 +340,4 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 .gp-look-new .sgpm-choice .sgpm-name { font-size: 1.35rem; font-weight: 800; }
 
 /* the Look button in the Tools bar */
-.gp-look { cursor: pointer; font: inherit; color: inherit; border: 1px solid var(--gp-line-hi); background: transparent; }
+.gp-look { cursor: pointer; font-family: inherit; border-color: var(--gp-line-hi); background: transparent; }
