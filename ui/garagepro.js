@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-18.9993';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-19.1';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -283,8 +283,35 @@
     if (window.MutationObserver) new MutationObserver(ownTheme).observe(document.body, {childList: true, subtree: true});
   }
 
+  // Garage Pro: the PS5 and this computer on two networks (app.py console.sameSubnet / thisComputer). Downloads can still
+  // work, but the PS5 can't connect back to this computer, so sending back ends in NW-102264-5 or CE-120064-3 (a player,
+  // 19 Dec 2026: this computer 172.17.0.5 on one router, the PS5 192.168.2.77 on another). Said plainly, with both
+  // addresses, above every step.
+  let netBusy = false;
+  async function netWarn() {
+    if (netBusy || document.hidden) return;
+    let st;
+    netBusy = true;
+    try { st = await (await fetch('/api/state', {credentials: 'same-origin'})).json(); } catch { return; } finally { netBusy = false; }
+    const c = st && st.console, main = document.getElementById('main');
+    let box = document.getElementById('gp-netwarn');
+    if (!c || c.sameSubnet !== false || !main) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = Object.assign(document.createElement('section'), {id: 'gp-netwarn', className: 'gp-netwarn'});
+      box.setAttribute('data-no-i18n', ''); box.setAttribute('role', 'alert');
+      main.before(box);
+    }
+    const A = ar(), ps = esc(c.host || ''), me = esc(c.thisComputer || '');
+    const html = A
+      ? `<p class="gp-nw-head">جهاز PS5 والكمبيوتر على شبكتين مختلفتين</p><p>الـPS5 على <b dir="ltr">${ps}</b> والكمبيوتر على <b dir="ltr">${me || '؟'}</b>. التنزيل ممكن يشتغل، بس الإرسال للـPS5 يفشل (NW-102264-5 أو CE-120064-3) لأن الـPS5 ما يقدر يوصل للكمبيوتر.</p><p><b>الحل:</b> وصّل الاثنين على نفس الواي فاي (نفس الاسم ونفس الراوتر)، مو واحد على 5G وواحد على شبكة ثانية أو مقوّي. أو وصّلهم بكيبل على نفس الراوتر. وطفّ أي VPN على الكمبيوتر.</p>`
+      : `<p class="gp-nw-head">Your PS5 and this computer are on two different networks</p><p>The PS5 is at <b dir="ltr">${ps}</b> and this computer at <b dir="ltr">${me || '?'}</b>. Downloading may work, but sending back fails (NW-102264-5 or CE-120064-3), because the PS5 can't reach this computer.</p><p><b>Fix:</b> connect both to the same Wi-Fi (same name, same router), not one on a second network or extender, or plug both into the same router. Turn off any VPN on this computer.</p>`;
+    if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+    box.hidden = false;
+  }
+  function watchNetwork() { netWarn(); setInterval(netWarn, 15000); }
+
   document.addEventListener('DOMContentLoaded', () => {
-    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates(); watchThemes();
+    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates(); watchThemes(); watchNetwork();
     // the language menu: i18n.js saves the choice first, then Garage Pro's own words follow it
     document.getElementById('lang')?.addEventListener('change', ev => setTimeout(() => {
       chosen = ev.target.value || null;

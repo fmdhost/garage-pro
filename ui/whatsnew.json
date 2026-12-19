@@ -1,5 +1,16 @@
 [
  {
+  "when": "2026-12-19",
+  "en": "Clear warning when the PS5 is on another network",
+  "ar": "تنبيه واضح لما يكون الـPS5 على شبكة ثانية",
+  "items": [
+   {
+    "en": "When the PS5 and this computer are on two different networks, a red box above the steps says so, with both addresses and the fix. That is why sending back can end in NW-102264-5 or CE-120064-3.",
+    "ar": "لما يكون الـPS5 والكمبيوتر على شبكتين مختلفتين، يطلع مربع أحمر فوق الخطوات يقولك كذا، مع عنوان الاثنين والحل. وهذا سبب فشل الإرسال بـNW-102264-5 أو CE-120064-3."
+   }
+  ]
+ },
+ {
   "when": "2026-12-18",
   "en": "Bank past $2,000,000, up to $999,000,000",
   "ar": "البنك فوق 2,000,000$ لين 999,000,000$",

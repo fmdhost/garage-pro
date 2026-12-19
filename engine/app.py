@@ -8908,6 +8908,19 @@ def same_subnet(host):
         return None
 
 
+def route_ip(host):
+    """Garage Pro: the address this computer reaches the console from (what the PS5 is told to connect back to), or
+    None. The page names it beside the PS5's when the two aren't on one network (19 Dec 2026: 172.17.0.5 and
+    192.168.2.77, two routers, and every send back ended in NW-102264-5)."""
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as r:
+            r.connect((host, 1006))
+            return r.getsockname()[0]
+    except OSError:
+        return None
+
+
 # ---------------- Xbox cloud saves: EXPERIMENTAL, Windows only (engine/xbox_cloud, by LotteWS; docs/API.md) ----------------
 # Tested on Xbox by players (LotteWS on a Series X, NeoK182, jays8043; Bruh Momentum, иииии on a Series X and mezy on a
 # Series S on Discord, 5-6 Dec 2026), not by us. The /api/xbox-cloud/ endpoints answer this computer only
@@ -9036,6 +9049,7 @@ def public_state(polling=False):
         want_kept = not (STATE.get('localEdit') or (STATE['session'] and STATE.get('readyToUpload')))   # kept_send: below
         if s['console']:
             s['console']['sameSubnet'] = same_subnet(s['console']['host'])
+            s['console']['thisComputer'] = route_ip(s['console']['host'])     # Garage Pro: shown when sameSubnet is False
             rec = ipv4_remembered(STATE['console'])     # 1.57.0: this PS5 sends back over IPv4 (the automatic fallback)
             s['console']['sendIpv4'] = {'worked': bool(rec.get('worked'))} if rec else None
             # 1.57.0 (#286): this PS5 stalled on the link-local address and this computer has no global IPv6 for it

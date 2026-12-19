@@ -265,3 +265,9 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 .mg3-full { display: flex; gap: .5rem; align-items: flex-start; margin: .6rem 0 0; color: var(--sg-text-muted, inherit);
   font-size: var(--sg-text-small); line-height: 1.5; }
 .mg3-full svg { width: 1.05rem; height: 1.05rem; flex: none; margin-top: .15rem; color: var(--sg-warning, #f5b544); }
+
+/* the PS5 and this computer on two networks (garagepro.js netWarn) */
+.gp-netwarn { margin: 1rem auto; max-width: 1100px; padding: .9rem 1.1rem; border-radius: 14px; line-height: 1.6;
+  border: 1px solid rgb(255 90 106 / .55); background: rgb(255 90 106 / .12); }
+.gp-netwarn p { margin: .25rem 0; }
+.gp-netwarn .gp-nw-head { font-weight: 700; color: #ff8a95; }
