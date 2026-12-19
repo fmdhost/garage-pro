@@ -244,3 +244,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   background (z 26), the unsaved-changes bar starts after it. Narrow screens and big zoom keep the bar along the top.
 - New look, phase 3 (garagepro.css, html.gp-look-new .hub-grid .task): each place to change on the Edit step has a picture
   band from ui/art above its words (Money, Clothes, Body, Weapons, Cars, 100%, Lucia and Jason, Fix); words stay on the card.
+- New look, phase 4 (garagepro.css, html.gp-look-new #panel): the first heading of every place to change has a wide picture
+  band above it (--gp-sec per tab: Money, Weapons, Cars, Clothes, Body, 100%, Lucia and Jason, Fix and the rest); not the overview.

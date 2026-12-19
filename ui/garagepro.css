@@ -422,3 +422,46 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 .gp-look-new .hub-grid .task .task-ic { margin-top: -40px; background: var(--sg-surface-1); box-shadow: 0 6px 18px rgb(0 0 0 / .45); border-color: var(--gp-line-hi); color: var(--gp-teal); }
 .gp-look-new .hub-grid .task .task-ic, .gp-look-new .hub-grid .task .task-t, .gp-look-new .hub-grid .task .task-d,
 .gp-look-new .hub-grid .task .task-s, .gp-look-new .hub-grid .task .task-go { position: relative; }
+
+/* ---------------------------------------------------------------- the new look, phase 4: a picture over each place
+   The first heading of each place to change (#panel, Save Garage's tab panel) gets a wide picture band above it; the words
+   stay below it on the page's own colour. One picture per place, from ui/art (CREDITS.md); the overview keeps its own. */
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) {
+  --gp-sec: url('art/texture-night-city-1600.webp') center 55% / cover no-repeat;
+}
+.gp-look-new #panel[aria-labelledby="tab-wardrobe"], .gp-look-new #panel[aria-labelledby="tab-npcswap"] {
+  --gp-sec: url('art/lucia-portrait-1200.webp') 80% 22% / 24% auto no-repeat, url('art/jason-portrait-1200.webp') 20% 22% / 24% auto no-repeat,
+            url('art/texture-sunset-palms-1600.webp') center 50% / cover no-repeat;
+}
+.gp-look-new #panel[aria-labelledby="tab-body"] {
+  --gp-sec: url('art/jason-portrait-1200.webp') 25% 24% / 24% auto no-repeat, url('art/lucia-portrait-1200.webp') 75% 22% / 24% auto no-repeat,
+            url('art/texture-night-city-1600.webp') center 55% / cover no-repeat;
+}
+.gp-look-new #panel[aria-labelledby="tab-ammo"] {
+  --gp-sec: url('art/weapons/duke-556-192.webp') 20% 52% / 220px auto no-repeat, url('art/weapons/kozlov-kz-59-192.webp') 48% 46% / 200px auto no-repeat,
+            url('art/weapons/klose-k17-192.webp') 72% 50% / 120px auto no-repeat, url('art/weapons/frag-grenade-192.webp') 88% 56% / 70px auto no-repeat,
+            radial-gradient(120% 160% at 50% 0%, #3b1d5e 0%, #170f33 70%);
+}
+.gp-look-new #panel[aria-labelledby="tab-garage"] {
+  --gp-sec: url('art/standouts/4ee74355-c40c688d.webp') 0% 60% / 33.4% auto no-repeat, url('art/standouts/1044926f-6a3806d9.webp') 50% 60% / 33.4% auto no-repeat,
+            url('art/standouts/bb78956a-dcfa746e.webp') 100% 60% / 33.4% auto no-repeat, #1a1236;
+}
+.gp-look-new #panel[aria-labelledby="tab-completion"], .gp-look-new #panel[aria-labelledby="tab-trophies"] { --gp-sec: url('art/place-mount-kalaga-1600.webp') center 45% / cover no-repeat; }
+.gp-look-new #panel[aria-labelledby="tab-world"], .gp-look-new #panel[aria-labelledby="tab-teleport"] { --gp-sec: url('art/place-leonida-keys-1600.webp') center 50% / cover no-repeat; }
+.gp-look-new #panel[aria-labelledby="tab-missions"], .gp-look-new #panel[aria-labelledby="tab-stats"] { --gp-sec: url('art/place-port-gellhorn-1600.webp') center 50% / cover no-repeat; }
+.gp-look-new #panel[aria-labelledby="tab-fix"], .gp-look-new #panel[aria-labelledby="tab-consumables"] { --gp-sec: url('art/texture-sunset-palms-1600.webp') center 50% / cover no-repeat; }
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child,
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child { position: relative; padding-top: 168px; }
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child::before,
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 148px; border-radius: 22px; pointer-events: none;
+  background: var(--gp-sec); border: 1px solid var(--gp-line-hi); box-shadow: 0 24px 50px -30px rgb(0 0 0 / .9);
+  animation: gp-up .6s var(--gp-ease) both;
+}
+@media (max-width: 600px) {
+  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child,
+  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child { padding-top: 118px; }
+  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child::before,
+  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child::before { height: 102px; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .gp-look-new #panel .section-head::before { animation: none !important; } }
