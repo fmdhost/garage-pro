@@ -85,7 +85,7 @@ class MergeI18nTest(unittest.TestCase):
             write('{\n"A": "a",\n"B": "b"\n}'); git('add', '.'); git('commit', '-qm', 'base')
             git('checkout', '-qb', 'up'); write('{\n"A": "a2",\n"B": "b",\n"U": "u"\n}'); git('commit', '-qam', 'up')
             git('checkout', '-q', 'main'); write('{\n"A": "a",\n"B": "b",\n"G": "g"\n}'); git('commit', '-qam', 'gp')
-            self.assertNotEqual(subprocess.run(['git', 'merge', '-q', 'up'], cwd=d, capture_output=True).returncode, 0)
+            self.assertNotEqual(subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '-q', 'up'], cwd=d, capture_output=True).returncode, 0)
             out = subprocess.run(['python3', str(script), 'ui/i18n/ar.json'], cwd=d, capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr)
             got = open(p, encoding='utf-8').read()
