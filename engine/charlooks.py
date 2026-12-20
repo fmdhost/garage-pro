@@ -953,7 +953,14 @@ _recipe_check()
 # head, eyes, hair and brows entries are Kodak's kit ids drawing Niko)
 COMMUNITY_CACHE = {k: v.encode() for (who, _), d in _CM.items() for k, v in d['cache'].items()
                    if k not in GEN_CACHE and k not in C.OWN[who]}
-ALL_CACHE = {**GEN_CACHE, **SAVE_CACHE, **COMMUNITY_CACHE, **CW_CACHE}   # a working save's own bytes win over the built ones
+EYE_CACHE = {**GEN_CACHE, **SAVE_CACHE, **COMMUNITY_CACHE, **CW_CACHE}   # a working save's own bytes win over the built ones
+# Garage Pro (fix for Save Garage 1.66.0): the eye-colour kits only eyecolour.py writes (EYE_COLOUR_KITS) stay out of
+# the looks' cache list. 1.66.0 built entries for the players' own eye kits too (9b098d4e and the others); in ALL_CACHE
+# they made every look write treat the character's own eyes as a drawn piece, so "put the own look back" left their
+# entry behind and the save was no longer the same byte for byte (tests/test_looksfix_158.py, her face in the worn
+# record). Looks see the 1.65.0 list again; eyecolour.py reads EYE_CACHE, which still has every entry.
+_OWN_EYES = EYE_COLOUR_KITS & frozenset(k for kits in C.OWN.values() for k in kits)      # the players' own eye kits
+ALL_CACHE = {k: v for k, v in EYE_CACHE.items() if k not in _OWN_EYES or k in SAVE_CACHE or k in COMMUNITY_CACHE or k in CW_CACHE}
 
 
 def _unpack(s):

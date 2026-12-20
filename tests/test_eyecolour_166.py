@@ -51,7 +51,8 @@ class Data(unittest.TestCase):
         ents = CC.entries()
         for h in ('9b098d4e', 'cd0b9b15', '56fa904d', '7e8e71e1', '90355d25'):
             self.assertIn(h, ents, '%s should have a built render-cache entry' % h)
-            self.assertIn(h, L.ALL_CACHE)
+            self.assertIn(h, L.EYE_CACHE)       # Garage Pro: eyecolour's own list; looks keep the 1.65.0 one (charlooks)
+        self.assertFalse(L._OWN_EYES & set(L.ALL_CACHE), 'the players\' own eyes are not a drawn piece of a look')
 
     def test_catalogue_matches_kit_list(self):
         self.assertEqual(set(c['kit'] for cs in E.EYE_COLOURS.values() for c in cs), set(L.EYE_COLOUR_KITS))

@@ -1,6 +1,29 @@
 [
  {
   "when": "2026-12-20",
+  "en": "Fixed what Save Garage 1.66.0 shipped broken",
+  "ar": "أصلحنا اللي نزل خربان في Save Garage 1.66.0",
+  "items": [
+   {
+    "en": "Putting Lucia's own look back is exact again: since 1.66.0 it left an extra entry in the save when her face was held in the outfit she wears.",
+    "ar": "رجوع شكل لوسيا الأصلي صار دقيق مرة ثانية: من 1.66.0 كان يخلّي سطر زيادة في الحفظ إذا كان وجهها محفوظ في اللبس اللي عليها."
+   },
+   {
+    "en": "The new eye colour and NPC clothes refusals now say what happened and what to do, in all 15 languages (they showed an empty message).",
+    "ar": "رفض تغيير لون العين وملابس الـNPC صار يقول وش صار ووش تسوي، بكل الـ15 لغة (كانت الرسالة فاضية)."
+   },
+   {
+    "en": "Traditional Chinese uses Taiwan's quote marks in the transfer-keys tip.",
+    "ar": "الصينية التقليدية تستخدم علامات التنصيص التايوانية في نصيحة مفاتيح النقل."
+   },
+   {
+    "en": "Every test passes again, with none left marked as Save Garage's known failures.",
+    "ar": "كل الاختبارات تنجح مرة ثانية، وما بقي ولا واحد معلّم كخطأ معروف من Save Garage."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-20",
   "en": "Save Garage 1.66.0 merged",
   "ar": "دمج Save Garage 1.66.0",
   "items": [

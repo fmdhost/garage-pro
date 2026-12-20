@@ -48,7 +48,10 @@ class AppCase(unittest.TestCase):
         saved = snapshot()
         self.patches = [patch.object(app, 'DATA', self.data), patch.dict(app.CFG, {}, clear=True),
                         patch.dict(app.RELAY, {'r': None}), patch.dict(app.OWN_CHECK, {'result': None, 'at': None, 'setting': None}),
-                        patch.dict(app.JOB, {'status': 'idle', 'log': []}), patch.dict(app.OWN_STATS)]
+                        patch.dict(app.JOB, {'status': 'idle', 'log': []}), patch.dict(app.OWN_STATS),
+                        # Garage Pro: this file is the 1.56.0 order (own worker, GarlicSaves, backup); Velocity (default
+                        # on since 1.65.0) and the pool fold in behind it and have their own tests (test_velocityfail_165)
+                        patch.object(app, 'VELOCITY_CRYPT', None), patch.object(app, 'POOL_CRYPT', None)]
         for p in self.patches:
             p.start()
         self.addCleanup(self.tmp.cleanup)

@@ -506,6 +506,11 @@
     save_police_kit_none: 'That livery, light pattern or siren sound isn’t one the game gives this car’s model, so nothing was written.',
     save_tracker_too_early: 'Not available yet: this save is from before Randy’s showroom contact.',
     save_ps5_only: 'Recording optional tasks is offered on PS5 saves only.',
+    // Garage Pro: words for Save Garage 1.66.0's experimental eyecolour.py and npcwear.py refusals (they had none)
+    save_no_active_outfit: 'That character is wearing one of their saved outfits, so the NPC piece wasn’t put on. Change into the outfit they wear in the game, save there, download again, then try once more.',
+    save_no_cache_room: 'This save has no free room left for one more look, so nothing was changed. Undo another look change, then try again.',
+    save_no_eye_kit: 'Save Garage found no eyes in this character’s look records, so their eye colour was left as it is.',
+    save_not_allowed: 'That choice isn’t on Save Garage’s list of tested ones, so it wasn’t used. Pick one from the list.',
     save_experimental_off: 'Recording optional tasks is an experiment: turn on Experimental at the top of the Completion tab first.',
     save_task_refused: 'That task is a choice between options or a missable event, so Save Garage never records it.',
     save_task_unknown: 'Save Garage doesn’t know that task.',

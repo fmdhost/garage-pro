@@ -1,11 +1,3 @@
 # Garage Pro: tests that fail in Save Garage's own release too, checked on an untouched copy of that release.
 # conftest.py marks them xfail (not strict), so they still run, and pass as XPASS once Save Garage fixes them.
 # One test id per line: <file>::<class>::<test>, then the release it was seen failing in.
-tests/test_looksfix_158.py::OddCache::test_her_face_held_in_the_worn_record   Save Garage 1.66.0
-tests/test_own_ps5_156.py::Order::test_no_worker_builds_what_it_did_before   Save Garage 1.66.0
-tests/test_own_ps5_156.py::Order::test_only_when_garlicsaves_is_busy   Save Garage 1.66.0
-tests/test_own_ps5_156.py::Order::test_use_it_first   Save Garage 1.66.0
-tests/test_own_ps5_156.py::Status::test_the_page_names_the_worker_while_it_works   Save Garage 1.66.0
-tests/test_problem_cards.py::Mapping::test_every_refusal_of_the_save_path_has_a_card   Save Garage 1.66.0
-tests/test_save_errors.py::EveryCodeHasWords::test_every_save_code_has_an_err_entry   Save Garage 1.66.0
-tests/test_zhtw_1591.py::Translation::test_taiwan_terms   Save Garage 1.66.0

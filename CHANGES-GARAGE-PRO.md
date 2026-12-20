@@ -253,3 +253,14 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   the build scripts (kept ours, plus engine/npcclothes.json), the footer (ours, plus the QR), and tests both sides had fixed.
 - The upstream sync settles translation conflicts key by key itself (scripts/merge_i18n.py), and says plainly in the run
   when a hand merge is needed if it cannot open an issue.
+
+## 2026-12-20 (fixes for Save Garage 1.66.0's failing tests)
+
+- engine/charlooks.py: the players' own eye kits (1.66.0's EYE_COLOUR_KITS entries) are no longer in ALL_CACHE, so a
+  look write does not treat the character's own eyes as a drawn piece and "put the own look back" is byte for byte again
+  (test_looksfix_158 OddCache). eyecolour.py reads the full list, EYE_CACHE.
+- ui/app.js ERR: words for save_no_active_outfit, save_no_cache_room, save_no_eye_kit and save_not_allowed (npcwear,
+  eyecolour), in all 15 languages, so their problem cards say why (test_save_errors, test_problem_cards).
+- ui/i18n/zh-TW.json: 「」 for the quote marks (test_zhtw_1591).
+- tests/test_own_ps5_156.py: the 1.56.0 backend order is tested without Velocity and the pool (default on since 1.65.0,
+  tested in test_velocityfail_165). tests/upstream_known_failures.txt is empty again.
