@@ -43,13 +43,18 @@ jobs:
           git log --format=%s HEAD..upstream/main > /tmp/subjects.txt
           git checkout -q -B upstream-sync
           if ! git merge --no-edit -m "Merge Save Garage $new" upstream/main; then
+            # translations: both sides add strings to the same files; settle them key by key (scripts/merge_i18n.py)
+            python3 scripts/merge_i18n.py $(git diff --name-only --diff-filter=U -- 'ui/i18n/*.json') || true
+            if [ -z "$(git diff --name-only --diff-filter=U)" ]; then git -c core.editor=true commit -q --no-edit; else
             files=$(git diff --name-only --diff-filter=U | head -40)
             git merge --abort
             echo "new=conflict" >> "$GITHUB_OUTPUT"
             body=$(printf 'Save Garage %s has changes git could not merge into Garage Pro by itself (from %s).\n\nFiles:\n```\n%s\n```\nMerge it by hand (git merge upstream/main), or ask Claude to.' "$new" "$old" "$files")
             n=$(gh issue list --state open --search "Save Garage needs a hand merge in:title" --json number --jq '.[0].number')
-            if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Save Garage $new needs a hand merge" --body "$body"; fi
+            if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Save Garage $new needs a hand merge" --body "$body"; fi \
+              || { echo "::error::Save Garage $new needs a hand merge: $(echo $files)"; exit 1; }
             exit 0
+            fi
           fi
           # this fork keeps its own CI: Save Garage's .github changes stay out (and the token can't push workflows)
           if [ -n "$(git diff --name-only ORIG_HEAD HEAD -- .github)" ]; then

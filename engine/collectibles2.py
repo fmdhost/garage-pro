@@ -448,6 +448,13 @@ MAGAZINES = {t: fl.joaat('collectiblemagazine' + t) for t in MAGAZINE_TOPICS}
 # not cracked; with bddb04f2, 13 of the 16)
 MAGAZINE_BOOKS = (0x01832c64, 0x224543af, 0x366ba856, 0x4354f2a1, 0x6e69f5f0, 0x71722012, 0x970debe3, 0xb472752c,
                   0xb62aeacf, 0xdcda07aa, 0xf117fc1a, 0xf23c4e7e)
+# Book titles (GitHub #266): three of those books by title, from one fresh game saved before and after each pickup.
+# Ashes of Glory (Jason's bedroom, after Pipework) is the only key new between the save before it and the one after;
+# Orca: A Whole Different Animal (Jason's house, between the last two house repairs) the same. Lethal By Design (Gone
+# Fishing) is the only book or comic in the first save, made after Gone Fishing and Gear Up, whose other find is the
+# fishing magazine. Titles as the game's map text writes them (ui/map/places.json).
+MAGAZINE_BOOK_TITLES = {0xf23c4e7e: 'Lethal By Design', 0x01832c64: 'Ashes of Glory',
+                        0x970debe3: 'Orca: A Whole Different Animal'}
 # the A1 find that moved the line 1 -> 2 (a book or comic), then the 12 above: labelled by their hex ids
 MAGAZINE_UNNAMED = dict([('bddb04f2', 0xbddb04f2)] + [('%08x' % k, k) for k in MAGAZINE_BOOKS])
 MAGAZINE_LINE_TOTAL = 34                                  # 11 magazines + 12 books + 4 comics + 7 book swaps (30 needed)
@@ -1053,7 +1060,9 @@ def read(b):
     cat('magazines', 'MAGAZINES, BOOKS & COMICS FOUND', len(mags), fm, _line(st, 'magazines'),
         {'named': {n: fl.hexid(k) for n, k in MAGAZINES.items()}, 'unnamed': sorted(MAGAZINE_UNNAMED),
          'probable': [fl.hexid(k) for k in MAGAZINE_PROBABLE], 'probableFound': _found(tabs, U, MAGAZINE_PROBABLE)[0],
-         'books': [fl.hexid(k) for k in MAGAZINE_BOOKS], 'gameTotal': MAGAZINE_LINE_TOTAL, 'needed': 30,
+         'books': [fl.hexid(k) for k in MAGAZINE_BOOKS],
+         'bookTitles': {fl.hexid(k): t for k, t in MAGAZINE_BOOK_TITLES.items()},
+         'gameTotal': MAGAZINE_LINE_TOTAL, 'needed': 30,
          'identified': len(mags) + len(BOOKSWAPS), 'notIdentified': MAGAZINE_LINE_TOTAL - len(mags) - len(BOOKSWAPS)})
     cat('bookswaps', 'MAGAZINES, BOOKS & COMICS FOUND (book swaps)', len(BOOKSWAPS), fb, _line(st, 'magazines'),
         {'names': 'collectiblelibrarybook001..007', 'gameTotal': 7})
@@ -1627,6 +1636,17 @@ def apply(b, choice=None):
         for row in (0x66d7b9dd, 0x69ed6abb):           # which is the flamingos and which the playlists is not known: both are 100
             put(TP, row, 100.0, 'Cocaine flamingos / unique playlists, part of 100% completion')
         log[:] = [x for x in log if x.get('what') != 'flamingo_percent_not_written']
+        if 'unidentified' in cats:
+            # UNIQUE PLAYLISTS (GitHub #543): the completion row is set, but the game unlocks the Collections tab for
+            # Unique Playlists only once a poster is scanned in the game. That per-poster record is not identified in any
+            # save here (the 5 poster keys are among the unnamed unique keys / the scan family, and no save with a scanned
+            # poster exists), and it is not the same as the 146-family scan record WAiNK and underwater get as they are
+            # played. So the line reads 100 but the in-game tab can stay locked until a poster is scanned in game; the
+            # record is not guessed (a key that isn't the game's is never written).
+            log.append({'what': 'playlists_tab_in_game', 'experimental': True,
+                        'note': 'The Unique Playlists line is set to 100, but the game unlocks its Collections tab only '
+                                'once one of its posters is scanned in the game. That per-poster record is not identified, '
+                                'so the tab can stay locked until a poster is scanned in game.'})
     if k_back and k_back['reset'] and k_back['counter'][1] is not None:   # the counter down to what the items still
         if k_back['counter'][1] != k_back['counter'][0]:                    # found back, and the line after it
             put(KENTON_SETS[0], KENTON_SETS[1], k_back['counter'][1], 'Kenton sets completed')

@@ -436,7 +436,11 @@ def apply(b, edits):
     nail polish the character owns, or take them off); 'charLooks' is charlooks.py's ({'experimental': True, 'lucia':
     {'preset': id, 'parts': [...]} | {'restore': {'records': {...}}}, 'jason': {...}}, the Barber & salon's Character
     looks, experimental); 'npcDress' is npcdress.py's ({'experimental': True, 'lucia': {'kits': [[garment, state]]}},
-    the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'lookPiercings' is lookrepair.apply_piercings's
+    the Wardrobe's clothes worn now over an NPC look, 1.60.0); 'npcWear' is npcwear.py's ({'experimental': True, 'lucia':
+    {'kits': [[garment, state]]}}, a curated NPC garment worn now on the outfit the character has on, with its render-
+    cache entry so the game can draw it, 1.66.0, experimental); 'restoreSafehouse' is safehouse.py's ({'experimental':
+    True}, GitHub #499: restore Jason's Key Lento house as an owned safehouse after Chapter 1 - own property 0x85e736e9
+    through the give machinery and switch the estate entry 0x4fdf20e8 on, experimental, idempotent); 'lookPiercings' is lookrepair.apply_piercings's
     ({'experimental': True, 'lucia': True}, NPC swap's and Character looks' "Take the piercings out of every look record",
     1.62.0); 'mmChar' is mmchar.py's ({'experimental': True, 'lucia': {'add':
     [hex], 'drop': [hex]}, 'jason': {...}, 'model': hex}, the Wardrobe's Character glitches, expcodes' fork); 'fixInventory'
@@ -504,6 +508,10 @@ def _apply(b, edits, items0):
         import garage                                # {'give': [...]}, 'remove': [...], 'replace': [...], 'experimental': bool}); before Completion
         b, glog = _step('garage', garage.apply, b, edits['garage'])
         log += glog
+    if edits.get('restoreSafehouse'):                # restore Jason's Key Lento house as an owned safehouse after Chapter 1
+        import safehouse                             # (safehouse.py, GitHub #499, experimental): own property 0x85e736e9 through
+        b, hlog = _step('restoreSafehouse', safehouse.apply, b, edits['restoreSafehouse'])   # the give machinery and switch
+        log += hlog                                  # the estate entry 0x4fdf20e8 on; after the garage, idempotent
     if edits.get('guns'):                            # before the Completion parts: its compendium entries count there too
         import guns
         b, glog = _step('guns', guns.apply, b, edits['guns'])
@@ -581,6 +589,16 @@ def _apply(b, edits, items0):
     if edits.get('npcDress'):                        # 1.60.0 (npcdress.py, experimental): clothes worn now over an NPC look,
         b, dlog = _step('npcDress', npcdress.apply, b, edits['npcDress'])   # after the look (one picked in this edit too),
         log += dlog                                  # its pieces kept in the outfit the character has on
+    if edits.get('npcWear'):                         # 1.66.0 (npcwear.py, npcrender, experimental): a curated NPC garment
+        import npcwear                               # worn now on the outfit the character has on, WITH its render-cache
+        b, wlog = _step('npcWear', npcwear.apply, b, edits['npcWear'])   # entry so the game has its drawing data; after
+        log += wlog                                  # npcDress, so it is the last word on the worn record
+    if edits.get('eyeColour'):                       # 1.66.0 (eyecolour.py, experimental): swap the worn eye kit in the
+        import eyecolour                             # head-set look records to a chosen colour, with its render-cache
+        b, elog = _step('eyeColour', eyecolour.apply, b, edits['eyeColour'])   # entry; holes-only, cannot corrupt a save
+        log += elog
+    if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
+        import mmchar                                # any look kit in the look records, the player model; after the
     if edits.get('mmChar'):                          # Character glitches (mmchar.py, expcodes' fork, experimental):
         import mmchar                                # any look kit in the look records, the player model; after the
         b, clog = _step('mmChar', mmchar.apply, b, edits['mmChar'])   # tattoos, so its picks are the last word

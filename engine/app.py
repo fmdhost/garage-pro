@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import money, garlic, garlicstats, savedit, updater, slotreuse, savetimes, gtatitles, drafts, slotnotes
 import removedsaves
 import poolrouting
+import velocity
 import winpath
 import saveline
 import winfirewall
@@ -18,6 +19,7 @@ import stdfds
 import sendtool
 import privports
 import models3d
+import assetcache
 import pagecheck
 import assetgrant
 import keepawake
@@ -71,7 +73,7 @@ elif os.name == 'nt':
     GT_DIR = Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
-VERSION = '1.64.0'
+VERSION = '1.66.0'
 # the 3D models' grant (engine/assetgrant.py, 1.57.0): asked of savegarage.dev's relay when the page first wants them
 ASSET_GRANTS = assetgrant.Grants(version=VERSION)
 # The ports the PS5's Data Transfer is offered when it pairs and when a save is sent back: TCP 1004 (control), TCP 1005
@@ -512,6 +514,80 @@ POOL_KEYS = _pool_keys_service()
 POOL_CRYPT = _pool_crypt_service()
 
 
+# ---- the Velocity crypt failover (velocityfail-165): GarlicSaves primary -> Velocity -> Save Garage pool/backup ------
+# Velocity (engine/velocity.py, api.vty.dev) is the DEFAULT failover behind GarlicSaves: no SAVEGARAGE_CRYPT env and no
+# consent toggle (unlike the pool's opt-in crypt consent, which stays off by default). It is one Member of the crypt
+# chain, slotted in by _crypt_fallback after the user's own console and before the pool / maintainer backup, so the
+# effective order is GarlicSaves (the FailoverGarlic primary) -> Velocity -> pool -> backup. Two safety rules:
+#   * OFF SWITCH: SAVEGARAGE_VELOCITY=off (velocity.failover_on) drops the member entirely, so the chain is exactly
+#     today's; nothing else turns Velocity on or off.
+#   * PRIORITY GUARD: a Garlic Priority account is never failed over to Velocity (it stays on GarlicSaves). The member
+#     gate velocity_allowed() says yes only for an account KNOWN to have no Priority (account_priority() is False); a
+#     Priority account (True), an unknown state (None: a possibly-Priority account whose check never answered) and any
+#     gate error (Member.ok() treats an exception as no) all keep the account off Velocity. This is the conservative
+#     reading asked for: never interrupt a possibly-Priority user. A signed-in free account reads False from its
+#     GarlicSaves sign-in answer, so the common non-priority user gets the failover by default.
+def velocity_failover_on():
+    """Whether the Velocity crypt failover member is on (default on; SAVEGARAGE_VELOCITY=off turns it off)."""
+    return velocity.failover_on()
+
+
+class _VelocityChainMember:
+    """Adapts a VelocityCrypt for a poolrouting.CryptChain. A Velocity failure (unreachable, rate limited, a worker that
+    failed or stalled, a bad reply) means the save never left Velocity, so it is raised as garlic.Unavailable, which the
+    chain's PASS_ON catches to try the next member (the Save Garage pool, then the maintainer backup) instead of letting
+    the whole chain fail. This mirrors how the pool and backup members (engine/relayworker.py) raise garlic.Unavailable
+    on failure so the chain hands on. Every other attribute (SERVICE, STOPPABLE, BUSY_TRIES, available, status) is
+    delegated to the wrapped VelocityCrypt so the chain treats it exactly as before, only its errors now pass on."""
+
+    def __init__(self, inner):
+        self._inner = inner
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+    def _call(self, op, args, kw):
+        try:
+            return getattr(self._inner, op)(*args, **kw)
+        except velocity.VelocityError as e:
+            raise garlic.Unavailable(503) from e
+
+    def decrypt(self, *a, **k):
+        return self._call('decrypt', a, k)
+
+    def encrypt(self, *a, **k):
+        return self._call('encrypt', a, k)
+
+    def resign(self, *a, **k):
+        return self._call('resign', a, k)
+
+
+def _velocity_crypt():
+    """The VelocityCrypt that stands behind GarlicSaves as the default crypt failover, or None when it is switched off
+    (SAVEGARAGE_VELOCITY=off) or cannot be built. No account, no token: a self-contained client of api.vty.dev. Wrapped
+    so a Velocity failure passes on to the pool/backup instead of failing the chain (see _VelocityChainMember)."""
+    if not velocity_failover_on():
+        return None
+    try:
+        return _VelocityChainMember(velocity.from_env(version=VERSION))
+    except Exception:
+        return None
+
+
+def velocity_allowed():
+    """The Velocity member gate: ON BY DEFAULT, but never for a Garlic Priority account. Yes only when the account is
+    known to have no Priority (account_priority() is False); a Priority account (True), an unknown state (None) or an
+    error all mean no, so a priority or possibly-priority user is never failed over to Velocity and stays on
+    GarlicSaves. There is no consent toggle: unlike the pool, consent is not required for this maintainer-run failover."""
+    try:
+        return account_priority() is False
+    except Exception:
+        return False
+
+
+VELOCITY_CRYPT = _velocity_crypt()
+
+
 def crypto_failover(op, phase, error):
     """FailoverGarlic's notify: a line in the job log each time the fallback steps in for GarlicSaves, and, when it is
     Save Garage's backup service, the step marked in state.job.backup so the page can say so (state.job.worker when it
@@ -615,14 +691,34 @@ def relayworker_pool_service():
         return 'a community console in the Save Garage pool'
 
 
-# An off-device service is one that is not the player's own hardware: the maintainer's backup service, or a volunteer
-# console in the pool. The page names such a step as the backup (state.job.backup/backupBy); the user's own worker is
-# not. Checked by the service's own SERVICE string, so a new own-worker name is never mistaken for off-device.
-OFFDEVICE_SERVICES = ("Save Garage's backup service", relayworker_pool_service())
+# An off-device service is one that is not the player's own hardware: the maintainer's backup service, a volunteer
+# console in the pool, or the Velocity API (api.vty.dev). The page names such a step as the backup
+# (state.job.backup/backupBy); the user's own worker is not. Checked by the service's own SERVICE string, so a new
+# own-worker name is never mistaken for off-device.
+OFFDEVICE_SERVICES = ("Save Garage's backup service", relayworker_pool_service(), velocity.VelocityCrypt.SERVICE)
 
 
 def offdevice_service(name):
     return bool(name) and name in OFFDEVICE_SERVICES
+
+
+def crypt_service_key(service, by):
+    """The crypt service handling the save now, as a stable key for the page (state.job.crypto[key].at). The pipeline
+    rail maps it to a label and animates the hand-off when it changes: 'garlic' GarlicSaves, 'velocity' the Velocity
+    failover, 'pool' a community console in the Save Garage pool, 'backup' Save Garage's own backup service, 'worker'
+    the user's own PS5. For a hedge race ('both'/'bothWorker', GarlicSaves still trying too) it is the fallback that
+    stepped in, which is the hand-off the rail shows; the line beside the rail says GarlicSaves is still trying. The
+    key is derived from the same service/by the job log and state.job.crypto already carry (crypto_kw), so this adds no
+    new routing and makes no new decision."""
+    if service in ('worker', 'bothWorker'):
+        return 'worker'
+    if service in ('backup', 'both'):
+        if by == velocity.VelocityCrypt.SERVICE:
+            return 'velocity'
+        if by and 'pool' in by:
+            return 'pool'
+        return 'backup'
+    return 'garlic'
 
 
 def own_did(what):
@@ -699,17 +795,24 @@ def _key_fallback(local):
 
 def _crypt_fallback(fallback, backup):
     """GarlicSaves' save-crypto fallback (FailoverGarlic.fallback): `fallback` (the user's own console when it is the
-    fallback and not asked first, else the maintainer backup, exactly as #200 built it) with the pool folded in
-    (poolrouting.CryptChain) when a pool crypt service exists. Own console always allowed; the maintainer backup keeps
-    its backup-switch gate; the pool keeps its separate crypt consent. With no pool service this is `fallback`
+    fallback and not asked first, else the maintainer backup, exactly as #200 built it) with Velocity (the default
+    failover, velocityfail-165) and the pool folded in (poolrouting.CryptChain). Order: the user's own console (most
+    private), then Velocity (default on, off only by env, and never for a Priority account), then the pool (its
+    separate crypt consent), then the maintainer backup (the backup switch). So the effective order behind GarlicSaves
+    is own console -> Velocity -> pool -> backup, which is GarlicSaves -> Velocity -> pool/backup in the common case
+    (no own-console fallback). With Velocity off (SAVEGARAGE_VELOCITY=off) and no pool service this is `fallback`
     itself, byte-for-byte #200."""
-    if POOL_CRYPT is None:
+    velo = VELOCITY_CRYPT
+    if POOL_CRYPT is None and velo is None:
         return fallback                                 # byte-for-byte #200: the single bare crypt fallback (or None)
     own_fb = fallback if (fallback is not None and fallback is not backup) else None
     ms = []
     if own_fb is not None:
         ms.append(poolrouting.Member(own_fb))           # the user's own console: always allowed
-    ms.append(poolrouting.Member(POOL_CRYPT, pool_crypt_allowed))   # the pool: the separate crypt consent
+    if velo is not None:
+        ms.append(poolrouting.Member(velo, velocity_allowed))   # Velocity: default on, blocked for a Priority account
+    if POOL_CRYPT is not None:
+        ms.append(poolrouting.Member(POOL_CRYPT, pool_crypt_allowed))   # the pool: the separate crypt consent
     if backup is not None:
         ms.append(poolrouting.Member(backup, backup_on))  # the maintainer backup: the backup switch
     return poolrouting.CryptChain(ms, default_service=ms[0].service.SERVICE)
@@ -884,7 +987,8 @@ def set_aside_config(path, why):
 
 def config_write_cause(e, path=None):
     """Why config.json couldn't be read or written (an OSError), for the sign-in card and Show details: {'cause':
-    'disk_full' | 'read_only' | 'not_owner' | 'folder_not_writable' | 'file_not_writable' | 'denied' | 'other',
+    'disk_full' | 'read_only' | 'path_not_found' | 'not_owner' | 'folder_not_writable' | 'file_not_writable' | 'denied'
+    | 'other',
     'line': the Show details line}. Names the errno, never a path (the user name is in it): "the Save Garage data
     folder". not_owner: the folder or the file belongs to another user (POSIX st_uid, made with sudo)."""
     path = Path(path or DATA / 'config.json')
@@ -896,6 +1000,9 @@ def config_write_cause(e, path=None):
         cause, why = 'disk_full', 'the drive that holds the Save Garage data folder is full'
     elif e.errno == errno.EROFS:
         cause, why = 'read_only', 'the drive that holds the Save Garage data folder is read-only'
+    elif e.errno in (errno.ENOENT, errno.ENOTDIR):
+        cause, why = 'path_not_found', ('the Save Garage data folder could not be found (it may have been moved or '
+                                        'deleted, or Save Garage is running from inside a zip)')
     elif e.errno in DENIED_ERRNO or isinstance(e, PermissionError):
         cause, why = 'denied', 'the system refused it (an antivirus or a privacy setting can do that)'
         for p, what in ((folder, 'the Save Garage data folder'), (path, 'its settings file (config.json)')):
@@ -1037,6 +1144,11 @@ CANCEL = threading.Event()                                  # set by /api/cancel
 G.stop = CANCEL                                             # ... and one waiting for a GarlicSaves save job (garlic.Cancelled)
 PROC = {'p': None}
 RELAY = {'r': None}
+# 1.65.0 (kerosene-165): "Add a character (Kerosene)" (charlooksadd.py). Custom character looks a player pastes this
+# editing session, in memory only: {'session': the session they belong to, 'items': {'who:id': preset}}. Keyed by the
+# session path so a new save / session reset empties it on its own (no persistence, no write to the generated
+# catalogue). _charlooks_custom_store() returns the live dict for the current session, resetting it on a change.
+CHARLOOKS_CUSTOM = {'session': None, 'items': {}}
 
 # ---------------- the Save Garage line (engine/saveline.py; dev_scratch/research/queue/01-design.md) ----------------
 # Save Garage's own waiting line for GarlicSaves at savegarage.dev/queue/v1, apart from the community pool. OFF by
@@ -1273,7 +1385,8 @@ def key_line(msg):
     if msg.startswith('Key service: your PS5 answered'):       # the user's own worker gave the keys (1.56.0)
         own_did('keys')
         return
-    if msg.startswith('Key service:') and not msg.startswith('Key service: answered in'):
+    late = re.match(r'Key service: answered in ([0-9.]+) s', msg)        # latekeys: an answer after the PS5's ~30 s is late too
+    if msg.startswith('Key service:') and (not late or float(late.group(1)) > KEY_WAIT):
         with LOCK:
             if JOB.get('kind') == 'upload' and JOB.get('status') == 'running':
                 JOB['keyBusy'] = True
@@ -4349,7 +4462,8 @@ def slot_items(slot):
             out['errors']['nails'] = repr(e)[:200]
         try:                                    # Character looks: the looks on offer and what each character's looks hold (charlooks.py)
             import charlooks
-            out['charLooks'] = charlooks.read(b, lazy=True)     # the generated looks: GET /api/charlooks/presets, once
+            with charlooks.session_scope(charlooks_customs()):  # 1.65.0: recognise a this-session custom look as 'now'
+                out['charLooks'] = charlooks.read(b, lazy=True)     # the generated looks: GET /api/charlooks/presets, once
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['charLooks'] = None
             out['errors']['charLooks'] = repr(e)[:200]
@@ -4382,7 +4496,8 @@ def slot_looks_now(slot):
 
     def build():
         import charlooks
-        r = charlooks.read(path.read_bytes(), lazy=True)
+        with charlooks.session_scope(charlooks_customs()):   # 1.65.0: a this-session custom look reads back as 'now'
+            r = charlooks.read(path.read_bytes(), lazy=True)
         # shapesync-164 (GitHub #506): the body-slider kits the save holds as last written, so the Body sliders panel
         # and its Copy code / per-row remove / clear-all / apply act on the effective shape (after a saved body/look
         # swap), not the download's. 'shape' is {layer: kit} shape_now names; 'shapeAny' is any slider-layer kit at all.
@@ -6130,6 +6245,10 @@ def patch_edits(body):
         if not isinstance(body['garage'], dict):
             raise ValueError('garage must be an object')
         edits['garage'] = body['garage']
+    if body.get('restoreSafehouse'):            # restore Jason's Key Lento house after Chapter 1 (safehouse.py, #499, experimental)
+        if not isinstance(body['restoreSafehouse'], dict):
+            raise ValueError('restoreSafehouse must be an object')
+        edits['restoreSafehouse'] = body['restoreSafehouse']
     if body.get('raw'):
         if not isinstance(body['raw'], list):
             raise ValueError('raw must be a list')
@@ -6261,6 +6380,37 @@ def item_limit_groups(b, detail):
     return '%s; clothing %d, weapons %d' % (detail, groups.get('clothing', 0), groups.get('weapons', 0))
 
 
+def _charlooks_custom_store():
+    """The current session's custom-looks dict {'who:id': preset}, emptied when the session changes (a new save opened,
+    or the session reset): never persisted, never written to the generated catalogue."""
+    with LOCK:
+        cur = STATE.get('session')
+        if CHARLOOKS_CUSTOM['session'] != cur:
+            CHARLOOKS_CUSTOM['session'] = cur
+            CHARLOOKS_CUSTOM['items'] = {}
+        return CHARLOOKS_CUSTOM['items']
+
+
+def charlooks_customs():
+    """This session's custom looks as {(who, id): preset}, for charlooks.session_scope."""
+    return {tuple(k.split(':', 1)): p for k, p in _charlooks_custom_store().items()}
+
+
+def _charlooks_custom_entry(p):
+    """The list entry for one session custom look, the same shape the presets page renders for a generated look
+    (charlooks._short), with 'custom' so the page tags it as a this-session add."""
+    import charlooks
+    return {**charlooks._short(p), 'custom': True, 'who': p['who']}
+
+
+def _charlooks_custom_list(store):
+    """{who: [entry]} of every session custom look, for the page to redraw the list after an add/remove/clear."""
+    out = {w: [] for w in ('lucia', 'jason')}
+    for key, p in store.items():
+        out[p['who']].append(_charlooks_custom_entry(p))
+    return out
+
+
 def patch_prepare(slot_file, edits):
     """A save's edits applied in its mod/ copy, ready to encrypt: {'slot', 'mod', 'edits', 'plog'}; None when the session
     keeps edits on this computer (an encrypted-file session: saved already, stage local_saved)."""
@@ -6275,7 +6425,11 @@ def patch_prepare(slot_file, edits):
     src = Path(slot['dir']) / slot['inner']
     orig = src.read_bytes()
     try:
-        data, plog = savedit.apply(orig, edits)
+        # 1.65.0 (kerosene-165): this session's pasted custom looks resolve as presets for this write only
+        # (charlooks.session_scope); they are never merged into the module PRESETS other sessions share.
+        import charlooks
+        with charlooks.session_scope(charlooks_customs()):
+            data, plog = savedit.apply(orig, edits)
     except money.SaveError as e:                     # its detail, when it has one, names the item it was about; a
         # bad_request's names the part of the edit and the field (savedit.named), its part goes to the page too
         detail = str(getattr(e, 'detail', '') or '')
@@ -6985,8 +7139,8 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
         # a community console in the pool and not the maintainer backup (state.job.crypto[key].by). The chain's
         # SERVICE is the member that worked; the own console isn't off-device (it was remapped to 'worker' above).
         by = getattr(fb, 'SERVICE', None) if service in ('backup', 'both') else None
-        entry = {'op': op, 'service': service, 'by': by, 'status': info.get('status'),
-                 'position': info.get('position'), 'eta': info.get('eta')}
+        entry = {'op': op, 'service': service, 'by': by, 'at': crypt_service_key(service, by),
+                 'status': info.get('status'), 'position': info.get('position'), 'eta': info.get('eta')}
         if info.get('back') and service in ('garlic', 'both'):
             entry['back'] = True                # 1.59.1: back at GarlicSaves, the backup service being busy
             if info.get('backWhy') in ('priority', 'workers'):
@@ -7708,6 +7862,42 @@ def job_recover(name, selection_id, data):
         except OSError as exc:
             log('Could not remove an older recovery: %s' % exc)
     stage('ready_to_upload')
+
+
+STASH_SKIP = ('upload', 'uploaded', 'send-ready', 'snapshot-sent')
+
+
+def stash_edits():
+    """Send the originals, keep my edits (keepedits): copy the open download, its edits included, to a new download
+    folder of this PS5 (sessions/<now>, never sent back), so that putting its originals back (POST /api/restore) and
+    sending them loses nothing: the copy is opened later from the downloads list,
+    and sent with its edits. Returns {'id': the copy, as POST /api/open-history takes it}."""
+    with LOCK:
+        if JOB['status'] == 'running' or STATE.get('localEdit'):
+            raise Fail('busy')
+        sess = STATE.get('session')
+        if not sess or not STATE.get('console') or not any(x.get('modified') for x in STATE.get('slots') or []):
+            raise Fail('bad_slot')
+        src = Path(sess)
+        if src.parent.name != 'sessions':          # a recovered copy: its download folder
+            src = source_snapshot(src)
+        root = console_dir() / 'sessions'
+        t = time.time()
+        while True:
+            name = time.strftime('%Y%m%d-%H%M%S', time.localtime(t))
+            if not (root / name).exists():
+                break
+            t += 1
+    dest = root / name
+    try:
+        shutil.copytree(src, dest, ignore=lambda d, names: [n for n in names if Path(d) == src and n in STASH_SKIP])
+        (dest / 'stashed-from.txt').write_text(src.name, 'ascii')
+    except Exception:
+        shutil.rmtree(dest, ignore_errors=True)   # keepedits: a half-copied folder must never be left for the downloads list to show as a real download
+        raise
+    scans_changed()                             # the downloads list reads the folder again
+    log('Your edits are kept in a copy of this download (%s). Open it from the downloads list to send them later.' % name)
+    return {'id': name}
 
 
 def job_restore(slot_file=None):
@@ -10372,6 +10562,24 @@ class H(BaseHTTPRequestHandler):
             return False
         return not (token and TOKEN) or self._has_token()      # no desktop token set: nothing more to check
 
+    def _models_cache_base(self):
+        """GitHub #606: this server's address for the models kept on this computer, by the host the page was opened at
+        (_local_only has checked it is one of OK_HOSTS)."""
+        host = (self.headers.get('Host') or '').split(':')[0]
+        return 'http://%s:%d%s' % (host, self._port(), assetcache.PREFIX) if host in OK_HOSTS else None
+
+    def _models_cache(self, rel):
+        """GET /assets3d-local/<file> (GitHub #606): a models file from the cache, or fetched into it from
+        savegarage.dev under the current grant. Nothing without the cache on and a valid grant."""
+        grant = ASSET_GRANTS.get() if assetcache.enabled(CFG) and models3d.needs_grant(CFG) else None
+        g = grant.get('grant') if isinstance(grant, dict) else None
+        if not isinstance(g, str) or not models3d.GRANT_RE.match(g):
+            return self._send(404, {'error': 'not_found'})
+        got = assetcache.get(DATA / 'assets3d-cache', rel, '%sg/%s/' % (models3d.DEFAULT_ASSETS, g))
+        if not got:
+            return self._send(404, {'error': 'not_found'})
+        return self._send(200, raw=got[0], ctype=got[1], headers={'Cache-Control': 'private, max-age=86400'})
+
     def _port(self):
         """The port this server listens on (PORT, or the one a test server was given)."""
         try:
@@ -10676,7 +10884,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/models3d':                    # 3D: where the Save Garage 3D models are, under the grant (1.57.0)
             grant = ASSET_GRANTS.get(force=parse_qs(url.query).get('renew') == ['1']) if models3d.needs_grant(CFG) else None
-            out = models3d.index(CFG, grant)
+            out = models3d.index(CFG, grant, self._models_cache_base() if assetcache.enabled(CFG) else None)
             if MAP_ART_DIR:                            # dev only: the map art served from this computer (see MAP_ART_DIR)
                 out = dict(out, mapArt='/mapart/')
             return self._send(200, out)
@@ -10709,7 +10917,9 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/charlooks/presets':          # Character looks of the game's other people (charlooks.generated, 1.58.0): no save read
             try:
                 import charlooks
-                return self._send(200, charlooks.generated())
+                # 1.65.0 (kerosene-165): list this session's pasted custom looks too ("Add a character (Kerosene)")
+                with charlooks.session_scope(charlooks_customs()):
+                    return self._send(200, charlooks.generated())
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
         if path == '/api/charlooks/hash':             # 1.62.0 (anyhash-162): what a typed custom hash is (charlookshash.check): no save read
@@ -10870,6 +11080,8 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, raw=slot_stats(slot))
             except Exception as e:
                 return self._send(500, {'error': 'internal', 'detail': self._why(e)})
+        if path.startswith(assetcache.PREFIX):          # GitHub #606: the 3D models kept on this computer, under the grant
+            return self._models_cache(unquote(path[len(assetcache.PREFIX):]))
         if MAP_ART_DIR and path.startswith('/mapart/'):   # dev only (MAP_ART_DIR): a staged map art folder, read only
             f = (MAP_ART_DIR / path[len('/mapart/'):]).resolve()
             if MAP_ART_DIR not in f.parents or not f.is_file() or f.suffix.lower() not in MAP_ART_TYPES:
@@ -11071,6 +11283,8 @@ class H(BaseHTTPRequestHandler):
                                note_key=file_note_key(DATA / 'decrypted-edits' / entry['id'], entry['name']),
                                from_download=read_from_download(DATA / 'decrypted-edits' / entry['id']))
                 return self._send(200, public_state())
+            if path == '/api/stash-edits':             # keepedits: this download's edits kept in a copy, before its originals go back
+                return self._send(200, stash_edits())
             if path == '/api/open-history':
                 name = body.get('session')
                 with LOCK:
@@ -11121,7 +11335,8 @@ class H(BaseHTTPRequestHandler):
                 if path not in ('/api/patch', '/api/preview', '/api/stunt-edits', '/api/cancel', '/api/quit', '/api/network',
                                 '/api/restore', '/api/update/check', '/api/update/settings', '/api/update/restart', '/api/update/install',
                                 '/api/outfit-editor/check', '/api/outfit-editor/import', '/api/garage/share', '/api/charlooks/check',
-                                '/api/garage/import', '/api/garage/remove-preview', '/api/garage/buildpresets',
+                                '/api/charlooks/custom',   # 1.65.0 (kerosene-165): session store only, nothing written to the save
+                                '/api/garage/import', '/api/garage/remove-preview', '/api/garage/recover-preview', '/api/garage/buildpresets',
                                 '/api/garage/buildpreset-preview') and not xbox_multi:
                     raise Fail('selection_changed')
                 if (xbox_multi or path in ('/api/patch', '/api/restore')) and body.get('selectionId') != STATE['selectionId']:
@@ -11335,6 +11550,16 @@ class H(BaseHTTPRequestHandler):
                         not all(isinstance(x, str) and len(x) <= 10 for x in pids):
                     raise Fail('bad_request')
                 return self._send(200, garage.unown_preview(slot_bytes(slot), pids))
+            if path == '/api/garage/recover-preview':  # RECOVERY (garage.py, #544): undo an out-of-order safehouse give, nothing written
+                import garage
+                slot = slot_by_file(body.get('file') or '') if STATE['session'] else None
+                if not slot:
+                    raise Fail('bad_slot')
+                pids = body.get('properties')
+                if not isinstance(pids, list) or not 1 <= len(pids) <= len(garage.PROPERTIES) or \
+                        not all(isinstance(x, str) and len(x) <= 10 for x in pids):
+                    raise Fail('bad_request')
+                return self._send(200, garage.recover_preview(slot_bytes(slot), pids))
             if path in ('/api/garage/buildpresets', '/api/garage/buildpreset-preview'):   # BUILD PRESETS (buildpreset.py, 1.60.0)
                 return self._send(200, build_presets_post(path, body))
             if path in ('/api/garage/share', '/api/garage/import'):   # vehicle share codes and files (vehicleshare.py): nothing written
@@ -11383,6 +11608,28 @@ class H(BaseHTTPRequestHandler):
                     return self._send(200, charlooks.restore_check(slot_bytes(slot), body.get('who'), body.get('restore')))
                 except _fl.FeatureError as e:
                     return self._send(200, {'refused': str(e)})
+            if path == '/api/charlooks/custom':         # 1.65.0 (kerosene-165): "Add a character (Kerosene)" (charlooksadd.py): no save read
+                import charlooksadd
+                import featurelib as _fl
+                store = _charlooks_custom_store()
+                if body.get('clear') is True:           # drop every session custom
+                    store.clear()
+                    return self._send(200, {'ok': True, 'looks': _charlooks_custom_list(store)})
+                rm = body.get('remove')                 # drop one by its id
+                if isinstance(rm, str):
+                    for k in [k for k in store if k.split(':', 1)[1] == rm]:
+                        store.pop(k, None)
+                    return self._send(200, {'ok': True, 'looks': _charlooks_custom_list(store)})
+                who = body.get('who')
+                dump = body.get('dump') if isinstance(body.get('dump'), str) else body.get('text')
+                try:
+                    built = charlooksadd.add(store, who, dump, body.get('name'))
+                except _fl.FeatureError as e:
+                    return self._send(200, {'refused': str(e), 'detail': getattr(e, 'detail', None)})
+                added = [{'look': _charlooks_custom_entry(x['preset']), 'dropped': x['dropped'],
+                          'model': charlooksadd.resolve_model(x['preset'].get('model'))} for x in built]
+                return self._send(200, {'ok': True, 'added': added, 'look': added[0]['look'], 'dropped': added[0]['dropped'],
+                                        'model': added[0]['model'], 'looks': _charlooks_custom_list(store)})
             if path in ('/api/outfit-editor/check', '/api/outfit-editor/import'):   # nothing written
                 import outfiteditor
                 import featurelib as _fl

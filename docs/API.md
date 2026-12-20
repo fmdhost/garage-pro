@@ -79,7 +79,7 @@ The whole app state, polled about once a second by the UI.
   "skipped": [{"file": "sdimg_SAVEDATASARC0003", "subtitle": "Mission name", "why": "damaged", "savedAt": "2026-11-23T16:50:01Z" | null}],   // story saves left out: "damaged", "decrypt", "layout" or "empty" (1.53.0)
   "users": [{"id": "1447854d", "name": "Name"}],   // the users of the PS5 the session came from (its transfer data)
   "fileCount": 11,                                    // saves of the downloaded account, all of which go back to the PS5
-  "version": "1.64.0",
+  "version": "1.66.0",
   "canQuit": false,                                   // true in the desktop builds
   "update": {"auto": true, "mode": "install", "why": null, "flavour": "windows", "status": "ready", "current": "1.30.0",
              "latest": "1.30.1", "error": null, "progress": null, "total": null, "checked": 1795651200, "installed": null,
@@ -509,6 +509,10 @@ proxy `GET /api/models3d/file`, its setting and `POST /api/models3d/settings`):
   `http://127.0.0.1:<port>/` and `http://localhost:<port>/`), or `""` (3D off). There is no setting in the page. The
   page reads `<base>manifest.json` itself. Without an engine (the savegarage.dev demo) the page tries `/assets3d/` on
   its own site.
+- `assets.cache` (GitHub #606): `true` when config.json `"models3d": {"cache": true}` is on and there is a valid
+  grant: `assets.base` is then this server's `http://<host>:<port>/assets3d-local/`, and `GET /assets3d-local/<file>`
+  answers with the file kept on this computer, fetched once from savegarage.dev under the grant. Without a grant it
+  answers 404 and `assets.base` is as without the cache.
 
   From 1.51.0 the manifest is the web3d export's, `"format": "save-garage-web3d/1"`:
 

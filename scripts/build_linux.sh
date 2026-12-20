@@ -15,7 +15,7 @@ printf '{"version": "%s", "arch": "%s", "commit": "%s"}\n' "$GP_VERSION" "$(unam
 .venv/bin/python -m PyInstaller "$ROOT/engine/main.py" --name GaragePro --onedir --noconfirm --clean \
   --distpath build_out/dist --workpath build_out/work --specpath build_out \
   --paths "$ROOT/engine" \
-  --add-data "$ROOT/vendor:vendor" --add-data "$ROOT/ui:ui" --add-data "$ROOT/engine/workers:engine/workers" --add-data "$ROOT/engine/bodysliders.json:." \
+  --add-data "$ROOT/vendor:vendor" --add-data "$ROOT/ui:ui" --add-data "$ROOT/engine/workers:engine/workers" --add-data "$ROOT/engine/bodysliders.json:." --add-data "$ROOT/engine/npcclothes.json:." \
   --add-data "$ROOT/LICENSE:." --add-data "$ROOT/NOTICE:." --add-data "$ROOT/CREDITS.md:." --add-data "$ROOT/README.md:." --add-data "$ROOT/CHANGES-GARAGE-PRO.md:." --add-data "$ROOT/build_out/garagepro-build.json:." --add-data "$ROOT/assets/starter-saves:starter-saves" \
   --hidden-import app --hidden-import app_compare --hidden-import savecompare --hidden-import savehealth --hidden-import savesearch --hidden-import gpversion --hidden-import gpupdate --hidden-import gpps5check --hidden-import gppacks --hidden-import gpstarter --hidden-import money --hidden-import garlic --hidden-import savedit --hidden-import statnames \
   --hidden-import bootstrap --hidden-import updater --hidden-import ed25519 --hidden-import tarfile --hidden-import secrets \

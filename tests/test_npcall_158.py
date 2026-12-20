@@ -29,7 +29,6 @@ import player as P
 import test_charlooks_157 as CL
 import test_mandysave_157 as MS
 import nodescript  # noqa: E402  node scripts from a file, not -e (GitHub #280)
-from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 APP = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
@@ -64,9 +63,15 @@ def role(who, k):
 
 
 def sample():
-    """A few looks of each kind and body: the first and last of each (the order of charlooksnpc), and Nicole, Kodak."""
+    """A few looks of each kind and body: the first and last of each (the order of charlooksnpc), and Nicole, Kodak.
+    1.65.0 (forcelooks-165): the raw-worn experimental looks (Alien, Mangrove) are left out of the generated round-trip
+    sample. They carry no head of their own and resolve to no look by now() (the worn record and render cache carry
+    them, not the look records), so they are a deliberate exception to the whole-generated-look round-trip below;
+    their own safety is proved in test_forcelooks_165.py."""
     by = collections.defaultdict(list)
     for p in GEN:
+        if (p['who'], p['id']) in L.RAWWORN_IDS:
+            continue
         by[(p['who'], p['kind'])].append(p)
     out = [x for v in by.values() for x in (v[0], v[len(v) // 2], v[-1])]
     return out + [p for p in GEN if p['id'] in ('nicole', 'tal_kb', 'raul', 'hitman')]
@@ -98,7 +103,11 @@ class Data(unittest.TestCase):
         hand = {(p['who'], p['id']) for p in C.PRESETS}
         self.assertFalse(hand & set(ids))
         self.assertFalse({p['id'] for p in GEN} & {p['id'] for p in C.PRESETS})
-        models = [p['model'] for p in GEN if p['id'] not in NPC.HAIR and p['id'] not in NPC.FACE]
+        # 1.65.0 (forcelooks-165): the raw-worn experimental looks (Alien, Mangrove) have no model of their own (they
+        # come from a community NPC-cache dump with no model, and the raw-worn apply path needs none), so they are
+        # exempt from the one-look-per-model rule, which is about generated looks resolved to a ped model.
+        models = [p['model'] for p in GEN if p['id'] not in NPC.HAIR and p['id'] not in NPC.FACE
+                  and (p['who'], p['id']) not in L.RAWWORN_IDS]
         self.assertEqual(len(models), len(set(models)))   # 1.62.0: a model's other hairstyles (gangpeds), dancer faces (npcwants)
         self.assertFalse(set(models) & set(HAND))
         for p in GEN:
@@ -183,7 +192,7 @@ class Data(unittest.TestCase):
         """A compact module (the size the research note gives), loaded only with Character looks."""
         size = (ROOT / 'engine' / 'charlooksnpc.py').stat().st_size
         self.assertLess(size, 460_000)              # 1.62.0 (npcwants): the 21 club dancer face looks (FACE_VARIANTS)
-        app = app_source()
+        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertNotIn('import charlooksnpc', app)
         self.assertFalse(re.search(r'^import charlooks\b', app, re.M))
 
@@ -279,7 +288,9 @@ class Api(unittest.TestCase):
         # byte: about 1 KB here, an empty cache entry as null; a game-written save's own cache entries, 15 to 30 KB)
         # 1.63.0 (lucskintoggle): the 'ownSkin' flag is now carried on every look that brings another character's skin
         # (the confirmed looks too, so the opt-in box is offered), a few hundred bytes more; budget raised to match.
-        self.assertLess(len(json.dumps(lazy)), 43_000)
+        # 1.65.0 (cachecover): every look now carries a compact 'coverage' summary ({'full', 'parts'}, coverage_brief),
+        # a few KB over the hand-made looks here; budget raised to match.
+        self.assertLess(len(json.dumps(lazy)), 47_000)
         g = L.generated()
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
@@ -287,13 +298,16 @@ class Api(unittest.TestCase):
         self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left',
                                   'npcOnly',                     # 1.60.0 (npcslot): pieces only NPCs can wear, a count
                                   'skinUnsure',                  # 1.60.0 (npcskin): its skin may not match (Ali's has skin kits)
-                                  'ownSkin'})                    # 1.63.0 (lucskintoggle): the Keep own skin box is offered
+                                  'ownSkin',                     # 1.63.0 (lucskintoggle): the Keep own skin box is offered
+                                  'coverage'})                   # 1.65.0 (cachecover): the cache-coverage summary ({'full', 'parts'})
         ali = L.PRESETS[('lucia', 'ali')]
         kits = [k if s == L.BASE else '%s.%s' % (k, s) for k, s in ali['outfit'] if s in L.OUTFIT_STATES]
         self.assertEqual(x['outfit']['kits'], ' '.join(kits))
-        self.assertLess(len(json.dumps(g)), 570_000)              # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB
-        # 1.62.0 (gangpeds): 90 more looks (PTT Youngin$, San4San hairstyles), about 40 KB
-        app = app_source()
+        # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB. 1.62.0 (gangpeds): 90 more looks (PTT Youngin$, San4San
+        # hairstyles), about 40 KB. 1.65.0: the catalogue kept growing, about 713 KB; plus (cachecover) a compact
+        # 'coverage' summary on every look, about 125 KB. The cap is a bloat guard (lazy-loaded, not on the first page).
+        self.assertLess(len(json.dumps(g)), 900_000)
+        app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("charlooks.read(b, lazy=True)", app)
         self.assertIn("path == '/api/charlooks/presets'", app)
         self.assertIn("CL_MORE ||= api('/api/charlooks/presets')", APP)

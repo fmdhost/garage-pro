@@ -106,7 +106,11 @@ class Data(unittest.TestCase):
         of any look is."""
         own, out = set(), set()
         for p in L.PRESETS.values():
-            if (p.get('model') or '').startswith('player_') or p.get('id') == 'own':
+            # 1.65.0 (forcelooks-165): the raw-worn experimental looks (Alien, Mangrove) come from a community NPC-cache
+            # dump, not from the ped data the npcpieces catalogue is generated from, so their outfit pieces are not in it
+            # (the EXPERIMENTAL comment notes an outfit here perturbs that catalogue); they are a documented exception.
+            if ((p.get('model') or '').startswith('player_') or p.get('id') == 'own'
+                    or (p['who'], p['id']) in L.RAWWORN_IDS):
                 continue
             for grp in ('face', 'hair', 'body'):
                 own.update(k for k, _ in p.get(grp) or [])
@@ -286,7 +290,7 @@ class Page(unittest.TestCase):
         self.assertIn('NPC_WRONG_OE', b)
         self.assertIn('NPC_OTHER_BODY', b)
         self.assertIn('T(NPC_NOTE)', b)
-        self.assertIn("${t.allowUnwritten ? '' : ' ' + T(npcAllowLine())}", b)
+        self.assertIn("${allowed ? '' : ' ' + T(npcAllowLine())}", b)   # forceunlock-165: `allowed` folds in the force path
 
     def test_old_words_gone(self):
         """npcword replaced npccodes' note, its 'isn't a wardrobe item' line and its Help line: none is left."""

@@ -85,6 +85,18 @@ VICKI'S OWN OUTFITS (1.64.0, group modded, experimental, not tested on a console
   reference photos (Delights Cabaret, Love Fist, Luxury City tanks) are not here: no distinct garment hash resolves to
   those printed tops in the save or the engine's tables, so they are not written rather than guessed.
 
+VICKI'S DELIGHTS LOOK, REMOVED (1.66.0, vickifit-166): the Chapter 2 Delights look (l-md-vicki-delights, tank 532cd958,
+  ripped jeans 42df9030, pink bandana 95291f3d) did not show in game and has been removed. A worn NPC garment draws on a
+  retail PS5/Xbox only when the save carries its 0xcabbe057 render-cache entry; a Saved-outfit slot written through this
+  module's Outfit-editor path never carries one (outfiteditor.py writes no render cache), so an NPC-only garment put in a
+  slot has nothing to draw. The Delights tank 532cd958 is worse: its template chain (28948af1 -> 1278387f) carries the
+  3b7601de runtime field, so tools/gen_charlookscache.py can build no entry for it at all (entry() returns
+  'runtime_field'); it can never render from a save edit. Vicki's own outfits render only as the active look through the
+  NPC-swap preset (Lucia -> NPC swap, "Vicki"), which writes the worn record 9d26590d with the render-cache entries from
+  the confirmed Vicki save (charlooksworn.py). That preset already wears Vicki's main outfit (c679fde8, 2bef8f94,
+  0505c0fb, 614a8cef). The same render limit applies to l-md-vicki, -street and -beach (NPC garments in a Saved slot); they
+  were left in place as experimental, untested-on-console looks, but do not rely on them rendering on a console.
+
 IDEAS NOT USED
   Two pieces at one wardrobe slot (a second pair of trousers, a mask over a ski mask): 'slot_clash', which hid a whole
   outfit on a PS5. Jason's sports gloves d63d6549, Lucia's military vest 39fc8baa and work boots e54125f5 (equip.HIDES).
@@ -315,6 +327,8 @@ LOOKS = [
               ['54451fcd', BASE],                                       # swim undies (undiesswimming_fr1_002)
               ['5981b546', BASE],                                       # pendant necklace (necklacependant_fr1_014)
               ['222a479c', BASE]]},                                     # multi piercings (piercingsmulti_fr1_006)
+    # 1.66.0 (vickifit-166): the Chapter 2 "Delights" look was removed (it did not render; see VICKI'S DELIGHTS LOOK,
+    # REMOVED in the module docstring). Vicki's outfits render only through the NPC-swap preset (Lucia -> NPC swap).
 ]
 
 # ---- 1.54.0: costume looks (COSTUME LOOKS above). Pieces marked (try on) are tryonpieces.py's; (costume) a game

@@ -67,3 +67,28 @@ class Workflows(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class MergeI18nTest(unittest.TestCase):
+    """scripts/merge_i18n.py: translation files settled key by key in a real conflicted merge."""
+
+    def test_both_sides_add_strings(self):
+        import subprocess, tempfile, os
+        script = Path(__file__).resolve().parent.parent / 'scripts' / 'merge_i18n.py'
+        with tempfile.TemporaryDirectory() as d:
+            run = lambda *a: subprocess.run(a, cwd=d, check=True, capture_output=True, text=True)
+            git = lambda *a: run('git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a)
+            os.makedirs(f'{d}/ui/i18n')
+            p = f'{d}/ui/i18n/ar.json'
+            write = lambda t: open(p, 'w', encoding='utf-8').write(t)
+            git('init', '-q', '-b', 'main')
+            write('{\n"A": "a",\n"B": "b"\n}'); git('add', '.'); git('commit', '-qm', 'base')
+            git('checkout', '-qb', 'up'); write('{\n"A": "a2",\n"B": "b",\n"U": "u"\n}'); git('commit', '-qam', 'up')
+            git('checkout', '-q', 'main'); write('{\n"A": "a",\n"B": "b",\n"G": "g"\n}'); git('commit', '-qam', 'gp')
+            self.assertNotEqual(subprocess.run(['git', 'merge', '-q', 'up'], cwd=d, capture_output=True).returncode, 0)
+            out = subprocess.run(['python3', str(script), 'ui/i18n/ar.json'], cwd=d, capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            got = open(p, encoding='utf-8').read()
+            self.assertEqual(json.loads(got), {'A': 'a2', 'B': 'b', 'U': 'u', 'G': 'g'})
+            self.assertTrue(got.startswith('{\n"') and got.endswith('}'))
+            self.assertEqual(run('git', 'diff', '--name-only', '--diff-filter=U').stdout, '')

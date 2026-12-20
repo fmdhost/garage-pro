@@ -121,14 +121,14 @@ class Xbox381(unittest.TestCase):
         self.assertIn('storyBlock', keys)
         self.assertNotIn('sidemissions', keys)
         self.assertIn('storyBlock', savedit.COMPLETION_KEYS)
-        # the only platform refusal on the edit paths is Record optional tasks
+        # the platform refusals on the edit paths are Record optional tasks (sidemissions) and the NOT SHOW ON XBOX
+        # block for NPC clothing in the Outfit editor and Wear it now (#297, #312): these legitimately read
+        # is_ps5_session; no other edit path is platform gated.
         src = inspect.getsource(app)
-        # 1.64.0 (noshow-164): Outfit Editor and NPC dress also learn the save's platform, for pieces that do not show on Xbox
-        noshow = ("edits['outfitEditor'] = {**body['outfitEditor'], 'xbox': not is_ps5_session()}",
-                  "edits['npcDress'] = {**body['npcDress'], 'xbox': not is_ps5_session()}",
-                  "xbox = not is_ps5_session()")                  # the Outfit Editor's preview, the same check
-        for line in [ln for ln in src.splitlines() if 'not is_ps5_session()' in ln and ln.strip() not in noshow]:
-            self.assertIn('sidemissions', line)
+        allowed = ('sidemissions', 'outfitEditor', 'npcDress')
+        for line in [ln for ln in src.splitlines() if 'not is_ps5_session()' in ln]:
+            # the Outfit editor preview computes xbox the same way the real write does (#297)
+            self.assertTrue(any(k in line for k in allowed) or line.strip() == 'xbox = not is_ps5_session()', line)
         for mod in (SB,):
             s = inspect.getsource(mod)
             self.assertNotIn('platform', s.lower().replace('platforms', ''))

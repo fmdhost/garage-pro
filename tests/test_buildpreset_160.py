@@ -419,7 +419,7 @@ class Routes(unittest.TestCase):
         src = app_source()
         self.assertIn("if path == '/api/garage/buildpresets':", src)
         self.assertIn("if path in ('/api/garage/buildpresets', '/api/garage/buildpreset-preview'):", src)
-        self.assertRegex(src, r"'/api/garage/remove-preview', '/api/garage/buildpresets',\s+'/api/garage/buildpreset-preview'\) and not xbox_multi")
+        self.assertRegex(src, r"'/api/garage/remove-preview', '/api/garage/recover-preview', '/api/garage/buildpresets',\s+'/api/garage/buildpreset-preview'\) and not xbox_multi")
 
 
 class Page(unittest.TestCase):
