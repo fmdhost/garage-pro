@@ -1,5 +1,40 @@
 [
  {
+  "when": "2026-12-20",
+  "en": "Save Garage 1.66.0 merged",
+  "ar": "دمج Save Garage 1.66.0",
+  "items": [
+   {
+    "en": "Garage Pro now has everything new in Save Garage 1.66.0 (from 1.64.0), by NotHGM and its contributors.",
+    "ar": "Garage Pro صار فيه كل جديد Save Garage 1.66.0 (من 1.64.0)، من NotHGM والمساهمين معه."
+   },
+   {
+    "en": "Keep a copy with your edits before the original goes back to the console.",
+    "ar": "تقدر تحتفظ بنسخة فيها تعديلاتك قبل ما يرجع الأصلي للجهاز."
+   },
+   {
+    "en": "Each job shows its steps as a moving pipeline, and the tab title says where it is.",
+    "ar": "كل عملية تعرض خطواتها كمسار متحرك، وعنوان التبويب يقول وين وصلت."
+   },
+   {
+    "en": "A QR code to open the editor on another device on your home network.",
+    "ar": "رمز QR تفتح فيه البرنامج من جهاز ثاني على شبكة بيتك."
+   },
+   {
+    "en": "Experimental: wear NPC clothes, more NPC looks (Bella, a tattoo artist), and Jason's Key Lento house as a safehouse after Chapter 1.",
+    "ar": "تجريبي: لبس ملابس الـNPC، أشكال NPC أكثر (بيلا، فنان الوشم)، وبيت جيسون في Key Lento كمخبأ بعد الفصل الأول."
+   },
+   {
+    "en": "Fixes: stash edits no longer eat uncollected mailbox cash, and the female redneck look applies completely.",
+    "ar": "إصلاحات: تعديل المخبأ ما عاد يمسح فلوس صندوق البريد، وشكل الريدنك الأنثى يتطبق كامل."
+   },
+   {
+    "en": "Behind the scenes: translation conflicts with Save Garage are now merged automatically.",
+    "ar": "من ورا الكواليس: تعارضات الترجمة مع Save Garage صارت تندمج تلقائيًا."
+   }
+  ]
+ },
+ {
   "when": "2026-12-19",
   "en": "A new look, with a side bar, and a switch back to Classic",
   "ar": "شكل جديد بقائمة جانبية، وزر يرجّعك للشكل الكلاسيكي",

@@ -246,3 +246,10 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   band from ui/art above its words (Money, Clothes, Body, Weapons, Cars, 100%, Lucia and Jason, Fix); words stay on the card.
 - New look, phase 4 (garagepro.css, html.gp-look-new #panel): the first heading of every place to change has a wide picture
   band above it (--gp-sec per tab: Money, Weapons, Cars, Clothes, Body, 100%, Lucia and Jason, Fix and the rest); not the overview.
+
+## 2026-12-20 (Save Garage 1.66.0 merged)
+
+- Merged Save Garage 1.66.0 from NotHGM/save-garage (1.64.0 before) by hand: the sync stopped on conflicts in ui/i18n/*.json,
+  the build scripts (kept ours, plus engine/npcclothes.json), the footer (ours, plus the QR), and tests both sides had fixed.
+- The upstream sync settles translation conflicts key by key itself (scripts/merge_i18n.py), and says plainly in the run
+  when a hand merge is needed if it cannot open an issue.
