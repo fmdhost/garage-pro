@@ -283,3 +283,16 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   the redesign), test_winannounce_160 (the Windows socket stand-in has no recvmsg, as on Windows, since pairing reads with
   recvmsg where it can, GitHub #549). test_autosavebig_157 opens the save list and picks the save in the page (the
   unsaved-changes bar, still rising, covers most of the window); themes_browser.mjs holds animations still for its pixel comparison.
+
+## 2026-12-21 (Windows updates itself; the Send step's check; PS5 codes)
+
+- engine/gpupdate.py: the Windows app (the GaragePro folder) updates itself. The signed latest.json's "downloads"
+  windows-x64 entry (a bad one is dropped, never stopping the Mac's) is downloaded, its SHA-256 checked, unpacked with no
+  path leaving the folder, staged in <data>/gp-update/staged/GaragePro, and installed by install.cmd once Garage Pro has
+  ended (robocopy /MIR, the installed folder copied aside first and put back on failure). A folder it can't write to
+  (Program Files) only says an update is out. CI runs install.cmd on Windows for real (tests.yml, "Its own update installs").
+- ui/garagepro.js sendCheck: on the Send step, GET /api/gp/ps5check by itself; Windows Firewall (Fix it) and a VPN or
+  proxy are named above the page before sending. Nothing shows when all is well.
+- ui/ps5codes.js and the code box on ps5.html: the PS5 error codes Save Garage's own notes explain (NW-102248-7,
+  NW-102264-5, NW-102265-6, NW-102254-4, CE-112025-1, CE-112069-9, CE-120064-3, CE-107174-0, CE-100028-1), typed any way,
+  with what each means and what to do in English and Arabic, and the matching check marked. Unknown codes aren't guessed.

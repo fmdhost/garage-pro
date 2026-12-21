@@ -118,3 +118,15 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 .ps5-check.info .ps5-mark { background: rgb(120 160 255 / .18); color: #8fb0ff; }
 .cmp-go.small { padding: .35rem .9rem; font-size: .9rem; }
 .cmp-status.ok { color: #36d399; } .cmp-status.warn { color: #ffb040; } .cmp-status.fail { color: #ff5a6a; }
+
+/* the PS5 code box (ps5.html, ps5codes.js) */
+.ps5-code { margin-top: 2rem; padding: 1.25rem; border-radius: 18px; border: 1px solid var(--gp-line-hi, rgb(255 255 255 / .16)); background: rgb(255 255 255 / .03); }
+.ps5-code h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.ps5-code-in { width: min(100%, 22rem); margin-top: .5rem; padding: .7rem .9rem; border-radius: 12px; font: 600 1.1rem/1.2 ui-monospace, monospace;
+  letter-spacing: .04em; color: inherit; background: rgb(0 0 0 / .3); border: 1px solid var(--gp-line-hi, rgb(255 255 255 / .2)); text-transform: uppercase; }
+.ps5-code-in:focus-visible { outline: 2px solid var(--gp-fuchsia, #ff2d8a); outline-offset: 2px; }
+.ps5-code-out h3 { margin: 1rem 0 .25rem; font: 700 1.1rem/1.2 ui-monospace, monospace; color: var(--gp-fuchsia, #ff4f9a); }
+.ps5-code-out p { margin: .25rem 0 .75rem; line-height: 1.6; }
+.ps5-code-out ol { margin: .25rem 0 0; padding-inline-start: 1.4rem; line-height: 1.7; }
+.ps5-code-none { opacity: .9; }
+.ps5-check.is-code { outline: 2px solid var(--gp-fuchsia, #ff2d8a); outline-offset: 3px; border-radius: 12px; }

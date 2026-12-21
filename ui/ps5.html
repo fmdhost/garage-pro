@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="garagepro.css">
   <link rel="stylesheet" href="gp-page.css">
   <script defer src="gp-page.js"></script>
+  <script defer src="ps5codes.js"></script>
   <script defer src="ps5.js"></script>
 </head>
 <body>
@@ -21,6 +22,13 @@
     <div class="cmp-pick"><button type="button" class="cmp-go" id="go" data-gp="kRun">Check again</button></div>
     <p class="cmp-status" id="status" role="status"></p>
     <ul class="ps5-checks" id="checks"></ul>
+    <section class="ps5-code" aria-labelledby="code-title">
+      <h2 id="code-title" data-gp="kCodeTitle">A code on your PS5?</h2>
+      <p class="cmp-lead" data-gp="kCodeLead">Type the code the PS5 showed (like NW-102264-5): what it means, and what to do.</p>
+      <input id="code" class="ps5-code-in" type="text" inputmode="text" autocomplete="off" spellcheck="false" dir="ltr" list="codes" data-gp-label="kCodeTitle" placeholder="NW-102264-5">
+      <datalist id="codes"></datalist>
+      <div id="code-out" class="ps5-code-out" aria-live="polite"></div>
+    </section>
   </main>
   <footer class="cmp-foot">
     <p><b>Garage Pro</b> by <b>Fahad</b>. <b>Garage Pro</b> is a modified version of Save Garage, not the official release. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener noreferrer">https://github.com/NotHGM/save-garage</a>)</p>

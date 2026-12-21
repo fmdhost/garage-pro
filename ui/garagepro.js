@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-21.1';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-21.2';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -316,6 +316,56 @@
   }
   function watchNetwork() { netWarn(); setInterval(netWarn, 15000); }
 
+  // ------------------------------------------------------------------ the Send step's own check (Dec 2026)
+  // On reaching Send, the PS5 connection check (GET /api/gp/ps5check, engine/gpps5check.py) runs by itself, and what
+  // would make the send back fail is said above the page with its fix, before the player sends: Windows Firewall (Fix it:
+  // Save Garage's own POST /api/firewall/allow, Windows asks first) and a VPN or proxy. Two networks: netWarn says it.
+  // Nothing is changed without a click; nothing shows when all is well. Once per visit to Send, at most every 90 s.
+  let sendAsked = 0, sendBusy = false, sendWas = false;
+  const SEND_WORDS = {
+    en: {head: 'Before you send: fix this first', fw: 'Windows Firewall blocks the PS5', fwD: 'Press Fix it: Windows asks for permission, then Garage Pro adds its rules for your home network.',
+      vpn: 'A VPN or proxy is on', vpnD: n => `Turn it off while you send${n ? ' (' + n + ')' : ''}: it carries the PS5's connection away from this computer.`,
+      fix: 'Fix it', fixing: 'Fixing…', fixed: 'Fixed', more: 'Open the PS5 check', code: 'A code on the PS5? Look it up'},
+    ar: {head: 'قبل ما ترسل: صلّح هذا أول', fw: 'جدار حماية الويندوز يمنع الـPS5', fwD: 'اضغط «صلّحها»: الويندوز يطلب الإذن، وبعدها Garage Pro يضيف قواعده لشبكة بيتك.',
+      vpn: 'فيه VPN أو بروكسي شغّال', vpnD: n => `طفّه وأنت ترسل${n ? ' (' + n + ')' : ''}: ياخذ اتصال الـPS5 بعيد عن الكمبيوتر.`,
+      fix: 'صلّحها', fixing: 'يصلّح…', fixed: 'تم', more: 'افتح فحص الـPS5', code: 'طلع لك كود في الـPS5؟ اعرف معناه'}};
+  async function sendCheck(force) {
+    const onSend = currentView() === 'send';
+    const box = document.getElementById('gp-sendcheck');
+    if (!onSend) { if (box) box.hidden = true; sendWas = false; return; }
+    if (sendBusy || (!force && sendWas && Date.now() - sendAsked < 90000)) return;
+    sendWas = true; sendAsked = Date.now(); sendBusy = true;
+    let r;
+    try { r = await (await fetch('/api/gp/ps5check', {credentials: 'same-origin'})).json(); } catch { return; } finally { sendBusy = false; }
+    if (currentView() !== 'send') return;
+    const W = SEND_WORDS[ar() ? 'ar' : 'en'];
+    const issues = (r && r.checks || []).filter(c => (c.id === 'firewall' && c.status === 'fail') || (c.id === 'vpn' && c.status !== 'ok' && c.status !== 'skip'));
+    let b = document.getElementById('gp-sendcheck');
+    if (!issues.length) { if (b) b.hidden = true; return; }
+    const main = document.getElementById('main');
+    if (!main) return;
+    if (!b) {
+      b = Object.assign(document.createElement('section'), {id: 'gp-sendcheck', className: 'gp-netwarn gp-sendcheck'});
+      b.setAttribute('data-no-i18n', ''); b.setAttribute('role', 'alert');
+      main.before(b);
+    }
+    const names = c => esc(((c.data || {}).adapters || []).join(', ') || ((c.data || {}).proxy ? 'proxy' : ''));
+    b.innerHTML = `<p class="gp-nw-head">${esc(W.head)}</p>` + issues.map(c => c.id === 'firewall'
+      ? `<p><b>${esc(W.fw)}</b><br>${esc(W.fwD)} <button type="button" class="gp-upd-btn" data-gp-fixfw>${esc(W.fix)}</button></p>`
+      : `<p><b>${esc(W.vpn)}</b><br>${W.vpnD(names(c))}</p>`).join('') +
+      `<p><a href="ps5.html">${esc(W.more)} ←</a> · <a href="ps5.html#code-title">${esc(W.code)}</a></p>`.replace(' ←', ar() ? ' ←' : ' →');
+    b.hidden = false;
+    b.querySelector('[data-gp-fixfw]')?.addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      btn.disabled = true; btn.textContent = W.fixing;
+      try {
+        const res = await fetch('/api/firewall/allow', {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: '{}'});
+        if (!res.ok) throw new Error();
+        btn.textContent = W.fixed; setTimeout(() => sendCheck(true), 1500);
+      } catch { btn.disabled = false; btn.textContent = W.fix; }
+    });
+  }
+
   // ------------------------------------------------------------------ the new look (Garage Pro), and Classic
   // html.gp-look-new turns on Garage Pro's new look (garagepro.css, rules under .gp-look-new); Classic is Save Garage's own look.
   // Only the look changes: every feature is the same either way. Kept in this browser ('gp-look'); new by default.
@@ -378,7 +428,7 @@
       const a = r.getBoundingClientRect(), b = c.getBoundingClientRect();
       if (b.left < a.left || b.right > a.right) r.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2);
     };
-    if (route && window.MutationObserver) new MutationObserver(() => { hero(); keep(); }).observe(route, {subtree: true, attributes: true, attributeFilter: ['class'], childList: true});
+    if (route && window.MutationObserver) new MutationObserver(() => { hero(); keep(); sendCheck(); }).observe(route, {subtree: true, attributes: true, attributeFilter: ['class'], childList: true});
     hero(); keep();
   }
 

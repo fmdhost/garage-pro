@@ -2,7 +2,9 @@
 """engine/gpps5check.py: the PS5 connection check, with fake networks."""
 import os
 import sys
+import json
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'engine'))
 import gpps5check as K  # noqa: E402
@@ -76,3 +78,39 @@ class Checks(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PS5Codes(unittest.TestCase):
+    """ui/ps5codes.js: the PS5 error codes Save Garage's own notes explain, found however they are typed, never guessed."""
+
+    def run_node(self, js):
+        import shutil, subprocess
+        if not shutil.which('node'):
+            self.skipTest('node')
+        root = Path(__file__).resolve().parents[1]
+        r = subprocess.run(['node', '-e', "global.window = {}; require(%r); %s" % (str(root / 'ui' / 'ps5codes.js'), js)],
+                           capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_codes(self):
+        got = self.run_node("const C = window.GP_PS5CODES; console.log(JSON.stringify([C.codes, "
+                            "['nw102264-5', 'NW 102265 6', 'ce-120064', '٠٠', 'NW-999999-1', 'hello', 'CE-112069-9']"
+                            ".map(q => [C.find(q) && C.find(q).code, C.looksLikeCode(q)]), C.find('NW-102264-5')]))")
+        codes, finds, nw = got
+        self.assertEqual(set(codes), {'NW-102248-7', 'NW-102264-5', 'NW-102265-6', 'NW-102254-4', 'CE-112025-1', 'CE-112069-9',
+                                      'CE-120064-3', 'CE-107174-0', 'CE-100028-1'})
+        self.assertEqual(finds, [['NW-102264-5', True], ['NW-102265-6', True], ['CE-120064-3', True], [None, False],
+                                 [None, True], [None, False], ['CE-112069-9', True]])
+        self.assertEqual(nw['check'], 'network')
+        for lang in ('en', 'ar'):
+            self.assertTrue(nw[lang]['what'] and len(nw[lang]['steps']) == 5)
+
+    def test_every_code_is_explained_in_both_languages_and_named_by_save_garage(self):
+        root = Path(__file__).resolve().parents[1]
+        app = (root / 'ui' / 'app.js').read_text('utf-8')
+        got = self.run_node("const C = window.GP_PS5CODES; console.log(JSON.stringify(C.codes.map(c => C.find(c))))")
+        for c in got:
+            self.assertIn(c['code'], app, 'a code Save Garage\'s notes explain')
+            for lang in ('en', 'ar'):
+                self.assertTrue(c[lang]['what'] and c[lang]['steps'], (c['code'], lang))

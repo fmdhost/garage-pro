@@ -46,6 +46,7 @@
   function draw(r) {
     const order = {fail: 0, warn: 1, info: 2, ok: 3, skip: 4};
     const list = r.checks.filter(c => c.status !== 'skip').sort((a, b) => order[a.status] - order[b.status]);
+    last = list;
     $('checks').replaceChildren(...list.map(c => {
       const [head, detail] = words(c).map(ltr);
       const li = el('li', {className: 'ps5-check ' + c.status}, el('span', {className: 'ps5-mark'}, MARK[c.status]),
@@ -58,6 +59,7 @@
       return li;
     }));
     status(t(r.status === 'ok' ? 'kAllOk' : r.status === 'warn' ? 'kSomeWarn' : 'kSomeFail'), r.status);
+    if ($('code').value) code();
   }
 
   async function run() {
@@ -68,5 +70,28 @@
     finally { $('go').disabled = false; }
   }
 
-  document.addEventListener('DOMContentLoaded', () => { $('go').addEventListener('click', run); run(); });
+  // the code box: what a PS5 error code means and what to do (ps5codes.js), the matching check marked above
+  let last = null;
+  function code() {
+    const q = $('code').value, out = $('code-out'), C = window.GP_PS5CODES;
+    document.querySelectorAll('.ps5-check.is-code').forEach(n => n.classList.remove('is-code'));
+    if (!C || !q.trim()) { out.replaceChildren(); return; }
+    const hit = C.find(q);
+    if (!hit) { out.replaceChildren(C.looksLikeCode(q) ? el('p', {className: 'ps5-code-none'}, t('kCodeUnknown')) : ''); return; }
+    const w = hit[window.GP.lang() === 'ar' ? 'ar' : 'en'];
+    out.replaceChildren(el('h3', {}, Object.assign(document.createElement('bdi'), {dir: 'ltr', textContent: hit.code})),
+      el('p', {}, ltr(w.what)), el('b', {}, t('kCodeSteps')), el('ol', {}, ...w.steps.map(x => el('li', {}, ltr(x)))));
+    const li = hit.check && last && document.querySelectorAll('#checks > li')[last.findIndex(c => c.id === hit.check)];
+    if (li) li.classList.add('is-code');
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    $('go').addEventListener('click', run);
+    const C = window.GP_PS5CODES;
+    if (C) $('codes').replaceChildren(...C.codes.map(c => el('option', {value: c})));
+    $('code').addEventListener('input', code);
+    const q = new URLSearchParams(location.search).get('code');       // ps5.html?code=NW-102264-5 (the Send banner)
+    if (q) { $('code').value = q; code(); }
+    run();
+  });
 })();
