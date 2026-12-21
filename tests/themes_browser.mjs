@@ -198,6 +198,8 @@ async function pixelsSame(width) {
     const { ctx, pg } = await newPage({ width, synthetic: true });
     if (block) await ctx.route('**/themes.css', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await open(pg);
+    // Garage Pro: both shots only once fonts and pictures are in (a late font rewraps the masthead's rows)
+    await pg.evaluate(() => document.fonts.ready); await pg.waitForLoadState('networkidle').catch(() => {}); await pg.waitForTimeout(300);
     // Garage Pro: its first-step hero (Ken Burns, a moving car strip) sits under the masthead since 1.67.0; held still so
     // the two shots differ only by themes.css
     await pg.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });

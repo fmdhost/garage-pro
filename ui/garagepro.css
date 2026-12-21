@@ -174,14 +174,13 @@ html { scroll-behavior: smooth; }
 /* ---------------------------------------------------------------- the Tools bar under the steps */
 .gp-tools {
   display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; max-width: var(--sg-page-max);
-  margin: var(--sg-space-3, .75rem) auto var(--sg-space-4, 1rem); width: calc(100% - 2 * var(--sg-gutter, 1.5rem)); box-sizing: border-box;
-  padding: .45rem .55rem; border-radius: 999px; border: 1px solid var(--sg-line-2, var(--gp-line));
-  /* on the page since Save Garage 1.67.0 (not in the dark masthead): the page's own surface, so Light and every theme read */
+  margin: 0; box-sizing: border-box; padding: .35rem .5rem; border-radius: 999px; border: 1px solid var(--sg-line-2, var(--gp-line));
+  /* the masthead's last row since Save Garage 1.67.0 (its children are ordered; the steps are 10) */
+  order: 12; flex: 1 1 100%;
   background: var(--sg-surface-1); color: var(--sg-text-1);
   box-shadow: var(--gp-shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  animation: gp-rise .5s var(--gp-ease) .15s both;
 }
-.gp-tools-title { padding-inline: .6rem .2rem; font: 700 .7rem/1 var(--sg-font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--sg-text-3); }
+.gp-tools-title { padding-inline: .6rem .2rem; font: 700 .7rem/1 var(--sg-font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--sg-text-2); }
 .gp-tool {
   position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 2.1rem; padding: 0 .85rem; border-radius: 999px;
   color: var(--sg-text-1); text-decoration: none; font-size: var(--sg-text-label, .85rem); font-weight: 600; border: 1px solid transparent;
@@ -479,6 +478,9 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
    sideways (its own test_appearance fails at 390px). The row takes the full width and scrolls inside itself, its
    scrollbar hidden (the current step is kept in view by app.js). Both looks. */
 @media (max-width: 700px) {
+  .gp-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 14px; }
+  .gp-tools::-webkit-scrollbar { display: none; }
+  .gp-tools > * { flex: none; }
   .route { flex: 1 1 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .route::-webkit-scrollbar { display: none; }
   .route .steps { width: max-content; }

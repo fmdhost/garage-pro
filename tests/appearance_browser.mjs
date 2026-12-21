@@ -198,6 +198,8 @@ async function pixelsSame(synthetic, width) {
     const { ctx, pg } = await newPage({ synthetic, width });
     if (block) await ctx.route('**/appearance.*', r => r.fulfill({ status: 200, contentType: r.request().url().includes('.css') ? 'text/css' : 'text/javascript', body: '' }));
     await open(pg);
+    // Garage Pro: both shots only once fonts and pictures are in (a late font rewraps the masthead's rows)
+    await pg.evaluate(() => document.fonts.ready); await pg.waitForLoadState('networkidle').catch(() => {}); await pg.waitForTimeout(300);
     // the top bar's photos cross-fade on a timer: compare what is under it
     const top = await pg.evaluate(() => Math.ceil(document.getElementById('mast').getBoundingClientRect().bottom));
     const buf = await pg.screenshot({ clip: { x: 0, y: top, width, height: 900 - top } });
