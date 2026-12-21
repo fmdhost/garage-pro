@@ -297,6 +297,9 @@ class Page(unittest.TestCase):
             pg.wait_for_timeout(300)
 
         def pick(f):
+            # Garage Pro: its Tools bar under the masthead moves the save list down, under the unsaved-changes bar (over
+            # half the window here); a player scrolls it up to just under the masthead first, as this does
+            pg.evaluate("() => { const e = document.querySelector('details.change-save'); if (e) scrollBy(0, e.getBoundingClientRect().top - document.getElementById('mast').getBoundingClientRect().bottom - 8); }")
             if pg.locator('details.change-save').count() and not pg.locator('details.change-save[open]').count():
                 pg.click('details.change-save summary')
             pg.click('button.save[data-file="%s"]' % f)

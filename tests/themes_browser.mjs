@@ -198,6 +198,9 @@ async function pixelsSame(width) {
     const { ctx, pg } = await newPage({ width, synthetic: true });
     if (block) await ctx.route('**/themes.css', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await open(pg);
+    // Garage Pro: its first-step hero (Ken Burns, a moving car strip) sits under the masthead since 1.67.0; held still so
+    // the two shots differ only by themes.css
+    await pg.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' });
     const top = await pg.evaluate(() => Math.ceil(document.getElementById('mast').getBoundingClientRect().bottom));   // the top bar's photos cross-fade
     const buf = await pg.screenshot({ clip: { x: 0, y: top, width, height: 900 - top } });
     await ctx.close();

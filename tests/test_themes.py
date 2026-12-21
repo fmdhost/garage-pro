@@ -595,7 +595,8 @@ class InTheBrowser(unittest.TestCase):
         self.assertEqual(c['shown'], True)                            # the colour fields appear with Custom
         self.assertEqual(c['live']['bg'], 'rgb(18, 52, 86)')          # the page follows as a colour is picked
         self.assertEqual(c['live']['accent'], '#33cc99')
-        self.assertEqual(json.loads(c['stored']), {'bg': '#123456', 'surface': '#1a1734', 'accent': '#33cc99'})
+        # Garage Pro: the Custom default surface is #131319 since Save Garage 1.67.0's redesign (appearance.js CUSTOM_DEFAULT)
+        self.assertEqual(json.loads(c['stored']), {'bg': '#123456', 'surface': '#131319', 'accent': '#33cc99'})
         self.assertEqual(c['afterReload']['bg'], 'rgb(18, 52, 86)')
         self.assertEqual(c['afterReload']['field'], '#123456')
         self.assertEqual(c['adjustedNote'], 'Some colours were adjusted so text stays readable.')

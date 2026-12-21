@@ -33,6 +33,10 @@
     "ar": "شريط الأدوات صار يتبع الوضع الفاتح وكل الثيمات."
    },
    {
+    "en": "Three tests that fail in Save Garage 1.67.0 itself (custom theme colours, Windows pairing, phone layout) fixed here.",
+    "ar": "ثلاث اختبارات تفشل في Save Garage 1.67.0 نفسه (ألوان الثيم المخصص، الإقران على ويندوز، شكل الجوال) صلحناها هنا."
+   },
+   {
     "en": "Where Save Garage fixed the same 1.66.0 problems we did, its fix is kept, so the two stay in step.",
     "ar": "المشاكل اللي صلحناها في 1.66.0 وصلحها المطوّر بعد، أخذنا حله هو عشان نبقى متوافقين."
    }

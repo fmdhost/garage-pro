@@ -239,7 +239,7 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   paint): the Connect step opens on a Vice City hero with Lucia, Jason and a strip of standout cars (ui/art), and the console
   choice as large cards. Look: New / Classic in Tools ('gp-look' in localStorage, New by default); Classic is Save Garage's
   own look with every Garage Pro feature unchanged.
-- New look, phase 2 (garagepro.css, under html.gp-look-new, 1100px wide and 620px high or more): the steps (#route) and
+- New look, phase 2 (garagepro.css, under html.gp-look-new, 1360px wide and 620px high or more since 1.67.0; 1100px before): the steps (#route) and
   Tools (#gp-tools) stand fixed in a side bar; CSS only, nothing in the page moves. The masthead sits above the bar's
   background (z 26), the unsaved-changes bar starts after it. Narrow screens and big zoom keep the bar along the top.
 - New look, phase 3 (garagepro.css, html.gp-look-new .hub-grid .task): each place to change on the Edit step has a picture
@@ -278,3 +278,7 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   help-pill in Vietnamese): under 700px #route takes the full row and scrolls inside itself (garagepro.css), and
   garagepro.js keeps the current step in view. Both looks.
 - The Tools bar on the page's own surface (Light and colour themes read); the side bar in the masthead's colour.
+- Tests that fail in Save Garage 1.67.0 itself, fixed: test_themes custom_live (the Custom default surface is #131319 since
+  the redesign), test_winannounce_160 (the Windows socket stand-in has no recvmsg, as on Windows, since pairing reads with
+  recvmsg where it can, GitHub #549). test_autosavebig_157 scrolls the save list under the masthead before clicking (the
+  Tools bar moved it under the unsaved-changes bar); themes_browser.mjs holds animations still for its pixel comparison.

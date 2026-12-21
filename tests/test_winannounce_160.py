@@ -382,7 +382,14 @@ class Pairing(unittest.TestCase):
         real = socket.socket
         failed = []
 
+        def no_recvmsg(self):
+            raise AttributeError('recvmsg')      # Windows sockets have no recvmsg
+
         class WindowsUDP(real):
+            # Garage Pro: since Save Garage 1.67.0 (GitHub #549) pairing reads with recvmsg where the socket has it, as
+            # on Linux; Windows has none and reads with recvfrom, the path this test is about
+            recvmsg = property(no_recvmsg)
+
             def recvfrom(self, *a):
                 if self.type == socket.SOCK_DGRAM and not failed:
                     failed.append(1)

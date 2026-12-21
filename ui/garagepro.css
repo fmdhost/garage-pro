@@ -349,7 +349,7 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
    The steps (Save Garage's #route) and Garage Pro's Tools stand in one bar at the side, always in view; the page moves
    over by its width. CSS only (nothing moves in the page), so Save Garage's own code keeps the same steps and Tools.
    Narrow screens and a larger text size (data-text-size) keep the bar along the top. Layer: above sticky parts, under the unsaved-changes bar. */
-@media (min-width: 1100px) and (min-height: 620px) {
+@media (min-width: 1360px) and (min-height: 620px) {
   html.gp-look-new:not([data-text-size]) { --gp-side: 264px; }
   html.gp-look-new:not([data-text-size]) body { padding-inline-start: var(--gp-side); }
   html.gp-look-new:not([data-text-size]) body::before {
