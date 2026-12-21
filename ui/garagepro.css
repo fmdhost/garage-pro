@@ -479,4 +479,7 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 @media (max-width: 700px) {
   .route { flex: 1 1 100%; max-width: 100%; }
   .route .steps { flex-wrap: wrap; row-gap: .25rem; }
+  /* the masthead is about a third of a phone's screen: it scrolls away with the page instead of staying on top of it
+     (where it covered the page's first lines after a step change scrolled to them) */
+  .mast { position: relative; }
 }
