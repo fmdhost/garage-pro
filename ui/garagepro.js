@@ -371,7 +371,7 @@
   }
   function watchHero() {
     const route = document.getElementById('route');
-    // on a phone the steps row scrolls inside itself (garagepro.css, the 1.67.0 phone fix): keep the current step in view
+    // where the steps row is wider than its room and scrolls: keep the current step in view
     const keep = () => {
       const r = document.getElementById('route'), c = r?.querySelector('.step.current');
       if (!c || r.scrollWidth <= r.clientWidth) return;

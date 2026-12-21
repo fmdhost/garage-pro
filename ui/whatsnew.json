@@ -25,8 +25,8 @@
     "ar": "شكل Garage Pro الجديد صار راكب على التصميم الجديد: القائمة الجانبية والشاشة الأولى وصور الأقسام، والكلاسيكي بضغطة زر."
    },
    {
-    "en": "Fixed for phones: in Save Garage 1.67.0 the steps row ran off the screen and the page scrolled sideways (its own layout test fails); the row now scrolls by itself and keeps the current step in view.",
-    "ar": "إصلاح للجوال: في Save Garage 1.67.0 كان صف الخطوات يطلع برا الشاشة والصفحة تتحرك يمين ويسار (واختباره هو نفسه يفشل)؛ الحين الصف يتحرك لحاله ويبيّن الخطوة الحالية."
+    "en": "Fixed for phones: in Save Garage 1.67.0 the steps row ran off the screen and the page scrolled sideways (its own layout test fails); the steps now wrap onto a second line.",
+    "ar": "إصلاح للجوال: في Save Garage 1.67.0 كان صف الخطوات يطلع برا الشاشة والصفحة تتحرك يمين ويسار (واختباره هو نفسه يفشل)؛ الحين الخطوات تنزل لسطر ثاني."
    },
    {
     "en": "The Tools bar follows the Light theme and every colour theme.",

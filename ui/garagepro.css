@@ -475,14 +475,8 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 
 /* ---------------------------------------------------------------- Garage Pro fix for Save Garage 1.67.0 on phones
    1.67.0's masthead puts the six steps in one row: on a phone it was wider than the screen and the whole page scrolled
-   sideways (its own test_appearance fails at 390px). The row takes the full width and scrolls inside itself, its
-   scrollbar hidden (the current step is kept in view by app.js). Both looks. */
+   sideways (its own test_appearance fails at 390px). The row takes the full width and wraps. Both looks. */
 @media (max-width: 700px) {
-  .gp-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 14px; }
-  .gp-tools::-webkit-scrollbar { display: none; }
-  .gp-tools > * { flex: none; }
-  .route { flex: 1 1 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .route::-webkit-scrollbar { display: none; }
-  .route .steps { width: max-content; }
-  .route .step { white-space: nowrap; }
+  .route { flex: 1 1 100%; max-width: 100%; }
+  .route .steps { flex-wrap: wrap; row-gap: .25rem; }
 }

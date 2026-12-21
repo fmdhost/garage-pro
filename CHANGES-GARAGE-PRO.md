@@ -276,8 +276,7 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   look's side bar on wide screens), the hero above #main (not in the sticky bar), the
   side bar's steps as a column (.steps is flex now), and the picture band over each place's .mx-head too.
 - Phone fix for Save Garage 1.67.0 (its own tests/test_appearance.py fails at 390px: side scroll, and find-pill over
-  help-pill in Vietnamese): under 700px #route takes the full row and scrolls inside itself (garagepro.css), and
-  garagepro.js keeps the current step in view. Both looks.
+  help-pill in Vietnamese): under 700px #route takes the full row and its steps wrap (garagepro.css). Both looks.
 - The Tools bar on the page's own surface (Light and colour themes read); the side bar in the masthead's colour.
 - Tests that fail in Save Garage 1.67.0 itself, fixed: test_themes custom_live (the Custom default surface is #131319 since
   the redesign), test_winannounce_160 (the Windows socket stand-in has no recvmsg, as on Windows, since pairing reads with
