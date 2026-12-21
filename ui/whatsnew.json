@@ -1,5 +1,44 @@
 [
  {
+  "when": "2026-12-21",
+  "en": "Save Garage 1.67.0 merged",
+  "ar": "دمج Save Garage 1.67.0",
+  "items": [
+   {
+    "en": "Garage Pro now has everything new in Save Garage 1.67.0, by NotHGM and its contributors: a calmer redesign of every edit page.",
+    "ar": "Garage Pro صار فيه كل جديد Save Garage 1.67.0، من NotHGM والمساهمين معه: تصميم أهدأ لكل صفحات التعديل."
+   },
+   {
+    "en": "Change eye colour (experimental), in Clothes and outfits.",
+    "ar": "تغيير لون العين (تجريبي)، في خزانة الملابس."
+   },
+   {
+    "en": "Downloads inside the app, NPC search by model id, and an option to leave out the mark on Mandy's right hand.",
+    "ar": "تنزيلات من داخل البرنامج، وبحث عن الـNPC برقم الموديل، وخيار تشيل العلامة اللي على يد ماندي اليمين."
+   },
+   {
+    "en": "Fixes: max relationship keeps the story lock, codes pasted with 0x work, and failover to Velocity for more accounts.",
+    "ar": "إصلاحات: رفع العلاقة للأقصى يحافظ على قفل القصة، والأكواد اللي تبدأ بـ0x تشتغل، والتحويل لـVelocity لحسابات أكثر."
+   },
+   {
+    "en": "Garage Pro's new look sits on the new design: the side bar, the first screen and the pictures over each place, with Classic one switch away.",
+    "ar": "شكل Garage Pro الجديد صار راكب على التصميم الجديد: القائمة الجانبية والشاشة الأولى وصور الأقسام، والكلاسيكي بضغطة زر."
+   },
+   {
+    "en": "Fixed for phones: in Save Garage 1.67.0 the steps row ran off the screen and the page scrolled sideways (its own layout test fails); the row now scrolls by itself and keeps the current step in view.",
+    "ar": "إصلاح للجوال: في Save Garage 1.67.0 كان صف الخطوات يطلع برا الشاشة والصفحة تتحرك يمين ويسار (واختباره هو نفسه يفشل)؛ الحين الصف يتحرك لحاله ويبيّن الخطوة الحالية."
+   },
+   {
+    "en": "The Tools bar follows the Light theme and every colour theme.",
+    "ar": "شريط الأدوات صار يتبع الوضع الفاتح وكل الثيمات."
+   },
+   {
+    "en": "Where Save Garage fixed the same 1.66.0 problems we did, its fix is kept, so the two stay in step.",
+    "ar": "المشاكل اللي صلحناها في 1.66.0 وصلحها المطوّر بعد، أخذنا حله هو عشان نبقى متوافقين."
+   }
+  ]
+ },
+ {
   "when": "2026-12-20",
   "en": "Fixed what Save Garage 1.66.0 shipped broken",
   "ar": "أصلحنا اللي نزل خربان في Save Garage 1.66.0",

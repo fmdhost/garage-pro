@@ -264,3 +264,17 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - ui/i18n/zh-TW.json: 「」 for the quote marks (test_zhtw_1591).
 - tests/test_own_ps5_156.py: the 1.56.0 backend order is tested without Velocity and the pool (default on since 1.65.0,
   tested in test_velocityfail_165). tests/upstream_known_failures.txt is empty again.
+
+## 2026-12-21 (Save Garage 1.67.0)
+
+- Merged Save Garage 1.67.0 by hand: the sync settled the 15 translation files itself (scripts/merge_i18n.py) and stopped
+  on ui/index.html, where 1.67.0 wraps main and the footer in .shell-main and moves version, QR and updates into the
+  masthead; kept, with Garage Pro's credit and fork note.
+- 1.67.0 fixed the same 1.66.0 problems we had (exact own-look restore, the refusal words, the backend-order test): its
+  engine/charlooks.py, engine/eyecolour.py and tests are taken, and our duplicate ERR words and their translations dropped.
+- The new look on 1.67.0: Tools after the masthead (now one sticky bar), the hero above #main (not in the sticky bar), the
+  side bar's steps as a column (.steps is flex now), and the picture band over each place's .mx-head too.
+- Phone fix for Save Garage 1.67.0 (its own tests/test_appearance.py fails at 390px: side scroll, and find-pill over
+  help-pill in Vietnamese): under 700px #route takes the full row and scrolls inside itself (garagepro.css), and
+  garagepro.js keeps the current step in view. Both looks.
+- The Tools bar on the page's own surface (Light and colour themes read); the side bar in the masthead's colour.

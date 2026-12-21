@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-20.2';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-21.1';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -101,7 +101,8 @@
     nav.innerHTML = `<span class="gp-tools-title">${ar() ? 'الأدوات' : 'Tools'}</span>` +
       TOOLS.map(([href, ic, en, a]) => `<a class="gp-tool${href === 'whatsnew.html' ? ' gp-new' : ''}" href="${href}"${href === 'whatsnew.html' ? ' id="gp-whatsnew-bar"' : ''}>${icon(ic)}<span>${ar() ? a : en}</span></a>`).join('') +
       `<span class="gp-tools-keys" title="${ar() ? 'اختصارات' : 'Shortcuts'}"><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>6</kbd> ${ar() ? 'الخطوات' : 'steps'} · <kbd>Alt</kbd>+<kbd>K</kbd> ${ar() ? 'الأدوات' : 'tools'}</span>`;
-    route.after(nav);
+    // after the masthead (Save Garage 1.67.0 lays the masthead's children out as one sticky bar): its own row, not sticky
+    (document.getElementById('mast') || route).after(nav);
     lookButton(nav);
   }
 
@@ -360,14 +361,22 @@
         <div class="gp-hero-cast" aria-hidden="true"><figure class="gp-hero-card lu"><img src="art/lucia-portrait-1200.webp" alt=""><figcaption>${A ? 'لوسيا' : 'Lucia'}</figcaption></figure>
           <figure class="gp-hero-card ja"><img src="art/jason-portrait-1200.webp" alt=""><figcaption>${A ? 'جيسون' : 'Jason'}</figcaption></figure></div>
         <div class="gp-hero-strip" aria-label="${A ? 'سيارات مميزة تقدر تضيفها لكراجك' : 'Standout cars you can add to your garage'}"><div class="gp-hero-row">${cars}${cars.replace(/<figure /g, '<figure aria-hidden="true" ')}</div></div>`;
-      (document.getElementById('route') || document.getElementById('main'))?.before(h);
+      // above the page, not in the masthead (sticky since Save Garage 1.67.0: the hero would stay on screen)
+      document.getElementById('main')?.before(h);
     }
     h.hidden = false;
   }
   function watchHero() {
     const route = document.getElementById('route');
-    if (route && window.MutationObserver) new MutationObserver(() => hero()).observe(route, {subtree: true, attributes: true, attributeFilter: ['class'], childList: true});
-    hero();
+    // on a phone the steps row scrolls inside itself (garagepro.css, the 1.67.0 phone fix): keep the current step in view
+    const keep = () => {
+      const r = document.getElementById('route'), c = r?.querySelector('.step.current');
+      if (!c || r.scrollWidth <= r.clientWidth) return;
+      const a = r.getBoundingClientRect(), b = c.getBoundingClientRect();
+      if (b.left < a.left || b.right > a.right) r.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2);
+    };
+    if (route && window.MutationObserver) new MutationObserver(() => { hero(); keep(); }).observe(route, {subtree: true, attributes: true, attributeFilter: ['class'], childList: true});
+    hero(); keep();
   }
 
   document.addEventListener('DOMContentLoaded', () => {

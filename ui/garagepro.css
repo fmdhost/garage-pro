@@ -174,7 +174,10 @@ html { scroll-behavior: smooth; }
 /* ---------------------------------------------------------------- the Tools bar under the steps */
 .gp-tools {
   display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; max-width: var(--sg-page-max);
-  margin: .2rem 0 var(--sg-space-4, 1rem); padding: .45rem .55rem; border-radius: 999px; background: var(--gp-glass); border: 1px solid var(--gp-line);
+  margin: var(--sg-space-3, .75rem) auto var(--sg-space-4, 1rem); width: calc(100% - 2 * var(--sg-gutter, 1.5rem)); box-sizing: border-box;
+  padding: .45rem .55rem; border-radius: 999px; border: 1px solid var(--sg-line-2, var(--gp-line));
+  /* on the page since Save Garage 1.67.0 (not in the dark masthead): the page's own surface, so Light and every theme read */
+  background: var(--sg-surface-1); color: var(--sg-text-1);
   box-shadow: var(--gp-shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   animation: gp-rise .5s var(--gp-ease) .15s both;
 }
@@ -192,7 +195,7 @@ html { scroll-behavior: smooth; }
 .gp-update { display: inline-flex; align-items: center; gap: .45rem; margin-inline-start: auto; font-size: .78rem; color: var(--sg-text-3); }
 .gp-update + .gp-tools-keys { margin-inline-start: .6rem; }
 .gp-ver { font: 600 .72rem/1 var(--sg-font-mono, ui-monospace, monospace); padding: .25rem .5rem; border-radius: 999px; border: 1px solid var(--gp-line-hi); color: var(--sg-text-2); }
-.gp-ver small { margin-inline-start: .3rem; color: var(--gp-orange); font-size: .65rem; }
+.gp-ver small { margin-inline-start: .3rem; color: var(--sg-text-2); font-size: .65rem; }
 .gp-upd-btn { font: 700 .78rem/1 var(--sg-font-text); padding: .45rem .8rem; border-radius: 999px; border: 0; cursor: pointer; color: var(--gp-night);
   background: var(--gp-teal); box-shadow: 0 0 14px rgb(34 211 197 / .55); animation: gp-pulse 2.4s ease-in-out infinite; }
 .gp-upd-btn:disabled { opacity: .6; cursor: wait; }
@@ -279,7 +282,7 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 .gp-hero { display: none; }
 .gp-look-new .gp-hero:not([hidden]) {
   position: relative; display: block; overflow: hidden; isolation: isolate;
-  box-sizing: border-box; width: 100%; max-width: 1240px; margin: 4px auto 20px; min-height: 440px; justify-self: stretch; align-self: stretch;
+  box-sizing: border-box; width: calc(100% - 2 * var(--sg-gutter, 1.5rem)); max-width: 1240px; margin: 20px auto; min-height: 440px; justify-self: stretch; align-self: stretch;
   border-radius: 26px; border: 1px solid var(--gp-line-hi); background: #07040f; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .9);
 }
 .gp-hero-bg { position: absolute; inset: 0; z-index: -2; background: url('art/extra-vice-city-sign-1600.webp') center 35% / cover;
@@ -351,7 +354,8 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
   html.gp-look-new:not([data-text-size]) body { padding-inline-start: var(--gp-side); }
   html.gp-look-new:not([data-text-size]) body::before {
     content: ""; position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 25; width: var(--gp-side);
-    background: linear-gradient(180deg, rgb(19 13 44 / .97), rgb(8 5 18 / .98)); border-inline-end: 1px solid var(--gp-line-hi);
+    /* the masthead's own colour: the steps stand in it (the masthead keeps its colours in every theme) */
+    background: var(--sg-night-950, #0b0818); border-inline-end: 1px solid var(--sg-line-1, var(--gp-line-hi));
     box-shadow: 0 0 60px rgb(0 0 0 / .5);
   }
   /* the steps and Tools are fixed inside the masthead: it stands above the bar's background, and its art is clipped by
@@ -362,7 +366,7 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
   html.gp-look-new:not([data-text-size]) .pending { inset-inline-start: var(--gp-side); left: auto; right: auto; inset-inline-end: 0; }
   html.gp-look-new:not([data-text-size]) .route { position: fixed; z-index: 26; top: 22px; inset-inline-start: 14px; width: calc(var(--gp-side) - 28px); padding: 0; }
   html.gp-look-new:not([data-text-size]) .route::before, html.gp-look-new:not([data-text-size]) .route::after, html.gp-look-new:not([data-text-size]) .route .sun { display: none; }
-  html.gp-look-new:not([data-text-size]) .steps { grid-template-columns: 1fr; gap: 4px; }
+  html.gp-look-new:not([data-text-size]) .steps { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
   html.gp-look-new:not([data-text-size]) .steps li { justify-content: stretch; }
   html.gp-look-new:not([data-text-size]) .route .step {
     width: 100%; justify-content: flex-start; align-items: center; gap: .75rem; min-height: 48px; padding: 10px 14px;
@@ -386,7 +390,7 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
   html.gp-look-new:not([data-text-size]) #gp-tools .gp-tools-title { padding: 4px 10px 8px; }
   html.gp-look-new:not([data-text-size]) #gp-tools .gp-tool { justify-content: flex-start; flex: none; border-radius: 12px; }
   html.gp-look-new:not([data-text-size]) #gp-tools > :not(.gp-tool):not(.gp-tools-title) { flex: none; margin-inline: 6px; }
-  html.gp-look-new:not([data-text-size]) #gp-tools .gp-tools-keys { order: 99; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; margin-top: auto; padding-top: 10px; font-size: .72rem; opacity: .75; white-space: normal; }
+  html.gp-look-new:not([data-text-size]) #gp-tools .gp-tools-keys { order: 99; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px; margin-top: auto; padding-top: 10px; font-size: .72rem; white-space: normal; }
   html.gp-look-new:not([data-text-size]) #gp-tools .gp-update { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 4px; border-top: 1px solid var(--gp-line); margin-top: 6px; }
   html.gp-look-new:not([data-text-size]) #gp-tools .gp-update > * { white-space: nowrap; }
   html.gp-look-new:not([data-text-size]) #gp-tools .gp-update button { border-radius: 999px; padding: 4px 10px; }
@@ -451,17 +455,32 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
 .gp-look-new #panel[aria-labelledby="tab-missions"], .gp-look-new #panel[aria-labelledby="tab-stats"] { --gp-sec: url('art/place-port-gellhorn-1600.webp') center 50% / cover no-repeat; }
 .gp-look-new #panel[aria-labelledby="tab-fix"], .gp-look-new #panel[aria-labelledby="tab-consumables"] { --gp-sec: url('art/texture-sunset-palms-1600.webp') center 50% / cover no-repeat; }
 .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child,
-.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child { position: relative; padding-top: 168px; }
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child, 
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .mx-page > .mx-head:first-child { position: relative; padding-top: 168px; }
 .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child::before,
-.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child::before {
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child::before,
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .mx-page > .mx-head:first-child::before {
   content: ""; position: absolute; inset: 0 0 auto; height: 148px; border-radius: 22px; pointer-events: none;
   background: var(--gp-sec); border: 1px solid var(--gp-line-hi); box-shadow: 0 24px 50px -30px rgb(0 0 0 / .9);
   animation: gp-up .6s var(--gp-ease) both;
 }
 @media (max-width: 600px) {
   .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child,
-  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child { padding-top: 118px; }
+  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child, 
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .mx-page > .mx-head:first-child { padding-top: 118px; }
   .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .section-head:first-child::before,
-  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child::before { height: 102px; border-radius: 16px; }
+  .gp-look-new #panel:not([aria-labelledby="tab-overview"]) > :first-child > .section-head:first-child::before,
+.gp-look-new #panel:not([aria-labelledby="tab-overview"]) > .mx-page > .mx-head:first-child::before { height: 102px; border-radius: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .gp-look-new #panel .section-head::before { animation: none !important; } }
+
+/* ---------------------------------------------------------------- Garage Pro fix for Save Garage 1.67.0 on phones
+   1.67.0's masthead puts the six steps in one row: on a phone it was wider than the screen and the whole page scrolled
+   sideways (its own test_appearance fails at 390px). The row takes the full width and scrolls inside itself, its
+   scrollbar hidden (the current step is kept in view by app.js). Both looks. */
+@media (max-width: 700px) {
+  .route { flex: 1 1 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .route::-webkit-scrollbar { display: none; }
+  .route .steps { width: max-content; }
+  .route .step { white-space: nowrap; }
+}
