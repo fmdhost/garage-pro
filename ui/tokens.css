@@ -42,13 +42,14 @@
 
   /* ================================================================ 1. PRIMITIVES */
 
-  /* Night: blue-hour indigo. Hue held at 283-290, only lightness and chroma step (OKLCH in the comments). */
-  --sg-night-950: #09081b;   /* oklch(15% .040 283)  sunken: inputs, code, the floor under cards */
-  --sg-night-900: #100f27;   /* oklch(18.5% .048 283) canvas: the page */
-  --sg-night-850: #1a1734;   /* oklch(22.5% .055 285) raised: cards, panels, the unsaved bar */
-  --sg-night-800: #252142;   /* oklch(27% .060 287)   overlay: menus, toasts, hover on raised */
-  --sg-night-750: #302b50;   /* oklch(31.5% .065 288) strong: pressed, selected chips */
-  --sg-night-700: #474168;   /* oklch(40% .065 290)   the darkest line that still reads as a line */
+  /* Night, 1.67.0: near-black with only a faint cool tint. Flat and quiet, so the one warm accent carries all the
+     weight. Hue held cool (283-290) but chroma pulled right down; lightness steps are small and dark. */
+  --sg-night-950: #050507;   /* sunken: inputs, code, the floor under cards (and the sidebar) */
+  --sg-night-900: #0a0a0e;   /* canvas: the page */
+  --sg-night-850: #131319;   /* raised: cards, panels, the unsaved bar */
+  --sg-night-800: #1b1b23;   /* overlay: menus, toasts, hover on raised */
+  --sg-night-750: #24242e;   /* strong: pressed, selected chips */
+  --sg-night-700: #3a3a46;   /* the darkest line that still reads as a line */
 
   /* Light on night. Shell is warm on purpose: text is lit by the sunset, not by a screen. */
   --sg-shell: #f8f0e8;       /* oklch(96% .014 70)  16.6:1 on canvas */
@@ -98,7 +99,7 @@
   /* Skies for art-less backgrounds (masthead fallback, empty hero, README banner) */
   --sg-sky-day: linear-gradient(180deg, #8fd0ff 0%, #c6eaff 46%, #ffe3d3 100%);
   --sg-sky-dusk: linear-gradient(180deg, #16123d 0%, #33185a 34%, #7d2569 58%, #d63f6b 76%, #ff7f4a 90%, #ffbc66 100%);
-  --sg-sky-night: linear-gradient(180deg, #0a0920 0%, #141133 55%, #251542 100%);
+  --sg-sky-night: linear-gradient(180deg, #050507 0%, #0a0a0e 55%, #121218 100%);
 
   /* ================================================================ 3. SEMANTIC ROLES (night is the default) */
 
@@ -206,11 +207,12 @@
   --sg-radius-pill: 999px; /* buttons, toggles, steppers, status pills: the neon-tube shape */
 
   /* ================================================================ 7. ELEVATION
-     On night, shadows alone vanish: every level pairs a top-edge highlight with a deep, indigo-tinted drop. */
-  --sg-elev-1: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 2px rgb(3 2 14 / .5), 0 8px 20px -6px rgb(3 2 14 / .5);
-  --sg-elev-2: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 6px rgb(3 2 14 / .45), 0 18px 40px -10px rgb(3 2 14 / .65);
-  --sg-elev-3: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(3 2 14 / .5), 0 32px 80px -16px rgb(3 2 14 / .75);
-  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .06), 0 -20px 44px -14px rgb(3 2 14 / .8);
+     1.67.0 flat near-black: cards are defined by their 1px edge, not a drop. Level 1 is edge-only; higher levels add
+     just enough shadow to lift a menu or toast off the page. No indigo haloing. */
+  --sg-elev-1: none;
+  --sg-elev-2: 0 1px 2px rgb(0 0 0 / .4);
+  --sg-elev-3: 0 8px 24px -10px rgb(0 0 0 / .7);
+  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .05), 0 -16px 36px -14px rgb(0 0 0 / .7);
 
   /* Glows: real neon is a thin bright tube with a tight halo, not a fog. Three layers: tube edge, near halo, far halo. */
   --sg-glow-sunset: 0 0 0 1px rgb(253 93 98 / .9), 0 0 6px 0 rgb(250 40 137 / .55), 0 0 22px -2px rgb(255 148 60 / .45);
@@ -284,7 +286,7 @@
   --sg-input-border-hover: rgb(255 255 255 / .5);
   --sg-input-border-focus: var(--sg-focus);
   --sg-input-border-invalid: var(--sg-sign-red);
-  --sg-bar-bg: rgb(26 23 52 / .97);  /* night-850 at 97%: solid enough to read over anything, no blur needed */
+  --sg-bar-bg: rgb(19 19 25 / .98);  /* night-850 at 98%: solid enough to read over anything, no blur needed */
 }
 
 /* ------------------------------------------------------------------ P3 screens: the same sunset, less clipped */

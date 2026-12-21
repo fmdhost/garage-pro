@@ -130,19 +130,19 @@
   color-scheme: dark;
   --sg-shell: #f8f0e8; --sg-haze: #c4c1d8; --sg-smoke: #a29fbb;
   --sg-flamingo: #ff93bc; --sg-sun-gold: #fbd26b; --sg-orchid: #c797fd; --sg-lagoon: #46ded6; --sg-cash: #6be49c;
-  --sg-night-700: #474168; --sg-night-950: #09081b; --sg-border-1: rgb(255 255 255 / .09); --sg-border-2: rgb(255 255 255 / .14);
+  --sg-night-700: #3a3a46; --sg-night-950: #050507; --sg-border-1: rgb(255 255 255 / .09); --sg-border-2: rgb(255 255 255 / .14);
   --sg-sign-green: #35c26d; --sg-sign-green-text: #94e7b1;
   --sg-sign-yellow: #f6d732; --sg-sign-yellow-text: #f6e281;
   --sg-sign-red: #f3413c; --sg-sign-red-text: #fba8a0;
-  --sg-bg: #100f27; --sg-surface-1: #1a1734; --sg-surface-2: #252142; --sg-surface-3: #302b50; --sg-surface-sunken: #09081b;
+  --sg-bg: #0a0a0e; --sg-surface-1: #131319; --sg-surface-2: #1b1b23; --sg-surface-3: #24242e; --sg-surface-sunken: #050507;
   --sg-text-1: #f8f0e8; --sg-text-2: #c4c1d8; --sg-text-3: #a29fbb; --sg-text-accent: #ff93bc; --sg-text-projected: #fbd26b;
   --sg-line-1: rgb(255 255 255 / .08); --sg-line-2: rgb(255 255 255 / .14); --sg-line-control: rgb(255 255 255 / .36);
   --sg-focus: #ff689b; --sg-accent-solid: #fd5d62; --sg-changed: #fd5d62; --sg-tube-off: rgb(255 255 255 / .14);
-  --sg-input-bg: #09081b; --sg-input-border-hover: rgb(255 255 255 / .5); --sg-bar-bg: rgb(26 23 52 / .97);
-  --sg-elev-1: inset 0 1px 0 rgb(255 255 255 / .05), 0 1px 2px rgb(3 2 14 / .5), 0 8px 20px -6px rgb(3 2 14 / .5);
-  --sg-elev-2: inset 0 1px 0 rgb(255 255 255 / .06), 0 2px 6px rgb(3 2 14 / .45), 0 18px 40px -10px rgb(3 2 14 / .65);
-  --sg-elev-3: inset 0 1px 0 rgb(255 255 255 / .07), 0 6px 14px rgb(3 2 14 / .5), 0 32px 80px -16px rgb(3 2 14 / .75);
-  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .06), 0 -20px 44px -14px rgb(3 2 14 / .8);
+  --sg-input-bg: #050507; --sg-input-border-hover: rgb(255 255 255 / .5); --sg-bar-bg: rgb(19 19 25 / .98);
+  --sg-elev-1: none;
+  --sg-elev-2: 0 1px 2px rgb(0 0 0 / .4);
+  --sg-elev-3: 0 8px 24px -10px rgb(0 0 0 / .7);
+  --sg-elev-bar: 0 -1px 0 rgb(255 255 255 / .05), 0 -16px 36px -14px rgb(0 0 0 / .7);
   --sg-image-outline: rgb(255 255 255 / .1);
   /* tokens.css's roles built on the ones above resolve where they are declared (on <html>), so they are named again */
   --sg-ok: var(--sg-sign-green); --sg-wait: var(--sg-sign-yellow); --sg-bad: var(--sg-sign-red);
@@ -288,11 +288,11 @@
 /* a small preview of each theme: its page and its card */
 .ap-preview { display: inline-flex; width: 2.75rem; height: 1.5rem; padding: .2rem; gap: .2rem; border-radius: 6px; border: 1px solid var(--sg-line-2); }
 .ap-preview i { flex: 1; border-radius: 3px; }
-.ap-preview[data-theme-preview="dark"] { background: #100f27; }
-.ap-preview[data-theme-preview="dark"] i:first-child { background: #1a1734; } .ap-preview[data-theme-preview="dark"] i:last-child { background: linear-gradient(100deg, #fa2889, #ff943c); }
+.ap-preview[data-theme-preview="dark"] { background: #0a0a0e; }
+.ap-preview[data-theme-preview="dark"] i:first-child { background: #131319; } .ap-preview[data-theme-preview="dark"] i:last-child { background: linear-gradient(100deg, #fa2889, #ff943c); }
 .ap-preview[data-theme-preview="light"] { background: #f7f4f1; }
 .ap-preview[data-theme-preview="light"] i:first-child { background: #ffffff; box-shadow: inset 0 0 0 1px rgb(31 28 63 / .16); } .ap-preview[data-theme-preview="light"] i:last-child { background: linear-gradient(100deg, #fa2889, #ff943c); }
-.ap-preview[data-theme-preview="system"] { background: linear-gradient(135deg, #100f27 50%, #f7f4f1 50%); }
+.ap-preview[data-theme-preview="system"] { background: linear-gradient(135deg, #0a0a0e 50%, #f7f4f1 50%); }
 .ap-preview[data-theme-preview="system"] i { display: none; }
 .ap-size-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: var(--sg-space-2); }
 .ap-size { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 .5rem; min-height: var(--sg-control-h); padding: .35rem .9rem; border-radius: var(--sg-radius-md);

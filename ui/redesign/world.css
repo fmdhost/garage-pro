@@ -1,0 +1,83 @@
+/* 1.67.0 World page ("Lucia and Jason"), rebuilt to the approved Money look. Tokens only, so light mode, dark mode
+   and the colour-vision palettes all adapt; no hardcoded colour, no gradient, no gamey theming. The page is a calm
+   centred column with a sentence-case head (shared .mx-head, styled by money.css). The two characters are the focal
+   pair: each is ONE elevated surface holding a tidy, hairline-separated list of fields. Everything below (health and
+   armour, relationship, the map, radio and phone) is a quiet labelled list, not a stack of cards. Long help stays in
+   the page's own Show details folds. One coral accent, used only for an edit in progress. */
+
+/* ---- the page column: a touch wider than Money so the two characters sit comfortably side by side ---- */
+.pp3-world.mx-page { max-width: 58rem; }
+
+/* ---- the two characters: each column is one calm elevated surface ---- */
+.pp3-world .pp3-duo { gap: var(--sg-space-5); }
+.pp3-world .pp3-char {
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: var(--sg-elev-1);
+  padding: var(--sg-space-5);
+}
+.pp3-world .pp3-char-head {
+  margin-bottom: var(--sg-space-2);
+  padding-bottom: var(--sg-space-4);
+  border-bottom: 1px solid var(--sg-line-1);
+}
+/* a small character-colour tick by the portrait keeps Lucia and Jason apart without a neon tube */
+.pp3-world .pp3-face { outline-width: 2px; }
+
+/* ---- fields inside a character: flat, hairline-separated rows (not cards) ---- */
+.pp3-world .pp3-char .pp3-cards { gap: 0; }
+.pp3-world .pp3-field {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--sg-space-4) 0;
+  gap: var(--sg-space-3);
+  border-top: 1px solid var(--sg-line-1);
+}
+.pp3-world .pp3-char .pp3-cards > .pp3-field:first-child { border-top: 0; padding-top: var(--sg-space-2); }
+/* an edit waiting: one coral accent, a quiet left bar instead of a boxed glow */
+.pp3-world .pp3-field:has(.changed, .pp3-wait-note) {
+  border-color: var(--sg-line-1);
+  box-shadow: inset 2px 0 0 var(--sg-accent-solid);
+  padding-inline-start: var(--sg-space-3);
+}
+[dir="rtl"] .pp3-world .pp3-field:has(.changed, .pp3-wait-note) { box-shadow: inset -2px 0 0 var(--sg-accent-solid); }
+
+/* the field name reads as a calm label, the status line sits quietly under it */
+.pp3-world .pp3-field-head .name { font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.3 var(--sg-font-text); }
+.pp3-world .pp3-line { font-size: var(--sg-text-small); color: var(--sg-text-2); }
+
+/* ---- the lower groups: a small sentence-case label, then a quiet hairline list, no card wrapper ---- */
+.pp3-world .pp3-group + .pp3-group,
+.pp3-world .pp3-duo + .pp3-group { margin-top: var(--sg-space-6); }
+.pp3-world .pp3-group > .section-head { margin-bottom: var(--sg-space-2); }
+.pp3-world .pp3-group > .section-head > h3 {
+  font: var(--sg-text-weight-strong) 1.0625rem / 1.3 var(--sg-font-text);
+  letter-spacing: 0;
+  color: var(--sg-text-1);
+}
+.pp3-world .pp3-group .pp3-cards { grid-template-columns: 1fr; gap: 0; }
+.pp3-world .pp3-group .pp3-field { padding-inline: 0; }
+.pp3-world .pp3-group .pp3-cards > .pp3-field:first-child { border-top: 0; }
+/* in the full-width lower groups, keep the controls to a comfortable measure so a slider does not span the column */
+.pp3-world .pp3-group .pp3-ctl { max-width: 40rem; }
+.pp3-world .pp3-group .pp3-line { max-width: var(--sg-measure); }
+
+/* ---- Show details and the inner controls: keep them tidy and aligned to the grid ---- */
+.pp3-world .pp3-more > summary { min-height: 2rem; }
+.pp3-world .pp3-more-body { padding-top: var(--sg-space-1); }
+.pp3-world .pp3-ctl { gap: var(--sg-space-3) var(--sg-space-4); }
+.pp3-world .pp3-ctl .world-acts { gap: var(--sg-space-2) var(--sg-space-3); }
+
+/* ---- the per-character switch (narrow screens): keep the calm segmented pill, aligned to the list below ---- */
+.pp3-world .pp3-switch { margin-bottom: var(--sg-space-4); }
+
+/* ---- flat focus everywhere ---- */
+.pp3-world .pp3-field :focus-visible { outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .pp3-world .pp3-char { padding: var(--sg-space-4); }
+  .pp3-world .pp3-field { padding-block: var(--sg-space-4); }
+}

@@ -1,0 +1,141 @@
+/* 1.67.0 shared minimal system: the top task rail + the page sheet.
+   Loaded last so it wins. Owner direction (20 Dec): premium minimal, not barebones, not cluttered,
+   and the top task nav must stop looking messed up (cramped chips + a raw scrollbar). */
+
+/* ---- top task rail: clean, no raw scrollbar, soft fade edges, quiet chips ---- */
+.edit-nav {
+  gap: var(--sg-space-3);
+  margin: 0 calc(-1 * var(--sg-gutter)) var(--sg-space-6);
+  padding: var(--sg-space-4) var(--sg-gutter) var(--sg-space-3);
+  background: color-mix(in srgb, var(--sg-bg) 88%, transparent);
+  border-bottom: 1px solid var(--sg-line-1);
+  border-radius: 0;
+}
+.edit-nav .en-row { gap: var(--sg-space-4); }
+.edit-nav .en-back {
+  gap: .35rem;
+  color: var(--sg-text-2);
+  font-weight: var(--sg-text-weight-strong);
+  border-radius: var(--sg-radius-pill);
+}
+.edit-nav .en-back:hover { color: var(--sg-text-1); }
+.edit-nav .en-t { font-size: 1.0625rem; }
+
+/* the tabs WRAP to as many rows as needed so every task is always visible. Console players on a TV
+   cannot drag-scroll a hidden-scrollbar rail, so no horizontal scrolling and no cut-off tabs. */
+.edit-nav .sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sg-space-2);
+  padding: .1rem 0 0;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* quiet pill chips, coral only on the active one, no dated glow */
+.edit-nav .round {
+  min-height: 2.25rem;
+  padding: .4rem .85rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sg-text-3);
+  font-weight: var(--sg-text-weight-strong);
+}
+.edit-nav .round .disc .icon { color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .edit-nav .round:hover { background: var(--sg-surface-1); color: var(--sg-text-1); border-color: var(--sg-line-1); }
+}
+.edit-nav .round[aria-selected="true"] {
+  background: color-mix(in srgb, var(--sg-coral) 14%, transparent);
+  color: var(--sg-coral);
+  border-color: color-mix(in srgb, var(--sg-coral) 40%, transparent);
+  box-shadow: none;
+}
+.edit-nav .round[aria-selected="true"] .disc .icon { color: var(--sg-coral); }
+/* the per-tab count badge sits in the corner (not inline), so showing/changing a count NEVER changes
+   the tab width - the tab row no longer reflows and shifts when you stage an edit. */
+.edit-nav .round { position: relative; }
+.edit-nav .round .tag {
+  position: absolute; top: -.35rem; inset-inline-end: -.3rem; order: 0;
+  box-shadow: 0 0 0 2px var(--sg-bg);
+}
+
+/* ---- the page content column. Colours come ONLY from the app's design tokens, so light mode,
+   dark mode and the colour-vision themes all keep working. No hardcoded hex anywhere.
+   One consistent, generous width across every edit page so the content fills the screen and does not
+   read as a cramped strip floating in the centre. ---- */
+.mx-page,
+.ga3-page,
+.ns-page,
+.bs-view {
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-block: var(--sg-space-5) var(--sg-space-8);
+}
+.mx-page .mx-head { margin-top: 0; }
+/* bring the pages that set their own narrower width onto the same 64rem so every page lines up */
+#panel[aria-labelledby="tab-completion"],
+#panel[aria-labelledby="tab-trophies"],
+#panel[aria-labelledby="tab-stats"],
+#panel[aria-labelledby="tab-all"],
+.pp3-world.mx-page,
+.mg3-guns,
+#panel[aria-labelledby="tab-wardrobe"] { max-width: 64rem; }
+
+/* ---- Support surfaces: make the Done-screen support card prominent and inviting so it cannot be missed,
+   without any popup or nagging (it shows on every successful send-back). Owner direction (20 Dec). Tokens only. ---- */
+.support-card {
+  background:
+    radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--sg-coral) 9%, transparent), transparent 55%),
+    var(--sg-surface-1);
+  border: 1px solid var(--sg-line-2);
+  border-top: 3px solid var(--sg-coral);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: var(--sg-elev-2);
+  padding: var(--sg-space-6);
+  margin-top: var(--sg-space-5);
+}
+.support-card .support-head { align-items: center; gap: var(--sg-space-3); margin-bottom: var(--sg-space-4); }
+.support-card .porthole.heart {
+  color: var(--sg-text-on-accent);
+  background: var(--sg-coral);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sg-coral) 18%, transparent);
+}
+.support-card .support-text .h3 { font-size: var(--sg-text-h3); color: var(--sg-text-1); }
+.support-card .tip-label {
+  font-weight: var(--sg-text-weight-strong);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-size: var(--sg-text-label);
+  color: var(--sg-text-2);
+}
+/* the three "Get" actions are the inviting ones: give them the coral accent so the eye lands on them */
+.support-card .vip-get {
+  border: 1px solid var(--sg-coral);
+  color: var(--sg-coral);
+  font-weight: var(--sg-text-weight-strong);
+}
+.support-card .vip-get:hover { background: color-mix(in srgb, var(--sg-coral) 14%, transparent); color: var(--sg-coral); }
+.support-card .vip-pick, .support-card .roles-pick { border-top: 1px solid var(--sg-line-1); padding-top: var(--sg-space-4); margin-top: var(--sg-space-4); }
+.support-card .tips .tip:hover { border-color: var(--sg-coral); color: var(--sg-coral); }
+
+/* the once-per-version hub nudge: a touch more visible (left coral edge), still quiet and dismissible */
+.support-nudge { border-left: 3px solid var(--sg-coral); }
+
+/* ---- a subtle one-time hop on the Support and VIP masthead pills when the flow moves forward a step ---- */
+@keyframes sg-nudge-hop {
+  0%, 100% { transform: translateY(0); }
+  28% { transform: translateY(-5px); }
+  52% { transform: translateY(0); }
+  70% { transform: translateY(-2px); }
+  86% { transform: translateY(0); }
+}
+.mast-pill.nudge-hop { animation: sg-nudge-hop 620ms var(--sg-ease-out); }
+#vip-pill.nudge-hop { color: var(--sg-coral); }
+@media (prefers-reduced-motion: reduce) { .mast-pill.nudge-hop { animation: none; } }
+
+/* ---- the VIP bar sits under the support bar on the Edit home ---- */
+.vip-nudge .vip-ph { color: var(--sg-text-on-accent); background: var(--sg-coral); }
+.vip-nudge .vip-get { border-color: var(--sg-coral); color: var(--sg-coral); }
+.vip-nudge .vip-get:hover { background: color-mix(in srgb, var(--sg-coral) 14%, transparent); color: var(--sg-coral); }

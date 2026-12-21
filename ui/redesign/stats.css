@@ -1,0 +1,132 @@
+/* 1.67.0 clean redesign: "Stats" and "All stats".
+   Matches the owner-approved Money look: a calm centred page column, a sentence-case head (a small
+   status line, a display title, one lead line), and the stat rows as ONE tidy padded hairline list
+   with big tabular figures, instead of a wall of bordered cards. All stats is very long, so its rows
+   stay dense but padded and aligned. Scoped to the two panels by their aria-labelledby, so nothing
+   leaks. Tokens only (--sg-*): light, dark and the colour-vision palettes all adapt. No gradients,
+   no texture, one coral accent used sparingly (the active chip, the waiting-edit edge). */
+
+/* ---- the page column: centred, comfortable padding (wider than Money since each stat row
+   carries up to three value fields, but still a calm column, not the full width) ---- */
+#panel[aria-labelledby="tab-stats"],
+#panel[aria-labelledby="tab-all"] {
+  max-width: 54rem;
+  margin-inline: auto;
+  padding-block: var(--sg-space-5) var(--sg-space-8);
+}
+
+/* ======== the head: the Advanced status chip, a display sentence-case title, one lead line ======== */
+#panel[aria-labelledby="tab-stats"] .pp3-adv,
+#panel[aria-labelledby="tab-all"] .pp3-adv {
+  gap: var(--sg-space-2);
+  margin-bottom: var(--sg-space-6);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-stats"] .pp3-adv-head,
+#panel[aria-labelledby="tab-all"] .pp3-adv-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sg-space-2);
+}
+#panel[aria-labelledby="tab-stats"] .pp3-adv-head h2,
+#panel[aria-labelledby="tab-all"] .pp3-adv-head h2 {
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h2);
+  line-height: var(--sg-leading-heading);
+  letter-spacing: var(--sg-tracking-display);
+  color: var(--sg-text-1);
+}
+#panel[aria-labelledby="tab-stats"] .pp3-adv-line,
+#panel[aria-labelledby="tab-all"] .pp3-adv-line {
+  max-width: 60ch;
+  font-size: var(--sg-text-body);
+  color: var(--sg-text-2);
+}
+
+/* ======== tools, jump nav and the boost bar: quiet and tidy ======== */
+#panel[aria-labelledby="tab-stats"] .pp3-tools,
+#panel[aria-labelledby="tab-all"] .pp3-tools { margin-bottom: var(--sg-space-4); }
+#panel[aria-labelledby="tab-stats"] .pp3-jump { margin-bottom: var(--sg-space-5); }
+#panel[aria-labelledby="tab-stats"] .pp3-boost {
+  margin-bottom: var(--sg-space-6);
+  padding: var(--sg-space-4) var(--sg-space-5);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md);
+  background: var(--sg-surface-1);
+}
+
+/* ======== group headings: a display sentence-case h3, comfortable room before each group ======== */
+#panel[aria-labelledby="tab-stats"] .pp3-sgroup + .pp3-sgroup { margin-top: var(--sg-space-6); }
+#panel[aria-labelledby="tab-stats"] .pp3-sgroup .section-head { margin-bottom: var(--sg-space-2); }
+#panel[aria-labelledby="tab-stats"] .pp3-sgroup .section-head > h3 {
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-size: var(--sg-text-h3);
+  color: var(--sg-text-1);
+}
+
+/* ======== the rows: ONE tidy padded hairline list, not a card each ======== */
+#panel[aria-labelledby="tab-stats"] .pp3-list,
+#panel[aria-labelledby="tab-all"] .pp3-list { gap: 0; }
+#panel[aria-labelledby="tab-stats"] .pp3-stat,
+#panel[aria-labelledby="tab-all"] .pp3-item {
+  margin: 0;
+  padding: var(--sg-space-3) var(--sg-space-1);
+  border: 0;
+  border-top: 1px solid var(--sg-line-1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  gap: var(--sg-space-2) var(--sg-space-4);
+}
+#panel[aria-labelledby="tab-stats"] .pp3-list > .pp3-stat:first-child,
+#panel[aria-labelledby="tab-all"] .pp3-list > .pp3-item:first-child { border-top: 0; }
+/* a waiting edit: its coral left edge still reads at a glance (the inset bar from styles.css),
+   add a faint tint so the row stands out without a border box */
+#panel[aria-labelledby="tab-stats"] .pp3-stat:has(.changed),
+#panel[aria-labelledby="tab-all"] .pp3-item.changed {
+  border-radius: var(--sg-radius-sm);
+  background: color-mix(in oklab, var(--sg-coral) 5%, transparent);
+}
+#panel[aria-labelledby="tab-stats"] .pp3-stat-main,
+#panel[aria-labelledby="tab-all"] .pp3-item-main { gap: .15rem; }
+
+/* big, aligned, tabular figures in the value fields */
+#panel[aria-labelledby="tab-stats"] .pp3-stat-vals input[type="number"],
+#panel[aria-labelledby="tab-stats"] .pp3-stat-vals input[disabled],
+#panel[aria-labelledby="tab-all"] .pp3-val input[type="number"] {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ======== All stats: owner inline beside the name, value centred, one fewer line per row ======== */
+#panel[aria-labelledby="tab-all"] .pp3-count { margin-bottom: var(--sg-space-3); }
+#panel[aria-labelledby="tab-all"] .pp3-item { align-items: center; }
+#panel[aria-labelledby="tab-all"] .pp3-item-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1rem var(--sg-space-3);
+}
+#panel[aria-labelledby="tab-all"] .pp3-item-main > .pp3-more { flex-basis: 100%; }
+
+/* a tight "Show details" line on a pointer device; the full tap target stays on touch */
+@media (hover: hover) and (pointer: fine) {
+  #panel[aria-labelledby="tab-stats"] .pp3-more > summary,
+  #panel[aria-labelledby="tab-all"] .pp3-more > summary {
+    min-height: 1.6rem;
+    font-size: var(--sg-text-label);
+  }
+}
+
+/* ======== narrow screens: the shared 600px rules in styles.css already stack each row;
+   keep the dense padding and the hairline separators ======== */
+@media (max-width: 600px) {
+  #panel[aria-labelledby="tab-stats"] .pp3-stat,
+  #panel[aria-labelledby="tab-all"] .pp3-item { padding: var(--sg-space-3) var(--sg-space-1); }
+}

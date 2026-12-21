@@ -1,0 +1,185 @@
+/* 1.67.0 Money page. Built per the ui-craft guide, on the app's own design tokens only
+   (so light mode, dark mode and the colour-vision themes all keep working - no hardcoded colour).
+   Real layout, not a stack of cards: one elevated hero for the bank, a hairline list for the rest,
+   quiet disclosure rows. One accent (coral) used sparingly. Sentence case. Tabular figures. */
+
+/* ---- header: title, one description line, and a small tested-status line (sentence case) ---- */
+.mx-page .mx-head { margin-block: 0 var(--sg-space-6); }
+.mx-page .mx-eyebrow {
+  margin: 0 0 var(--sg-space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sg-space-2);
+  font-size: var(--sg-text-small);
+  color: var(--sg-text-2);
+}
+.mx-page .mx-title {
+  margin: 0;
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h2);
+  line-height: var(--sg-leading-heading);
+  letter-spacing: var(--sg-tracking-display);
+  color: var(--sg-text-1);
+}
+.mx-page .mx-lead {
+  margin: var(--sg-space-2) 0 0;
+  max-width: 56ch;
+  font-size: var(--sg-text-body);
+  color: var(--sg-text-2);
+}
+
+/* ---- hero: the bank. One elevated surface (the focal element earns a surface) ---- */
+.mx-page .mx-primary { display: contents; }
+.mx-page .mg3-main {
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: var(--sg-elev-1);
+  padding: var(--sg-space-5);
+  margin-bottom: var(--sg-space-6);
+}
+.mx-page .mg3-main .mg3-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space-3);
+  margin-bottom: var(--sg-space-4);
+}
+.mx-page .mg3-main .mg3-name { font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.2 var(--sg-font-text); color: var(--sg-text-1); }
+.mx-page .tier {
+  font-size: var(--sg-text-label);
+  color: var(--sg-text-2);
+  background: var(--sg-surface-2);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-pill);
+  padding: .15rem .55rem;
+}
+/* the big current value, undecorated and tabular, with a quiet label above it */
+.mx-page .mg3-main .mg3-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sg-space-1);
+  margin: 0 0 var(--sg-space-4);
+}
+.mx-page .mg3-main .mg3-now > span { order: 1; font-size: var(--sg-text-small); color: var(--sg-text-3); }
+.mx-page .mg3-main .mg3-now .fig {
+  order: 2;
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight-heavy);
+  font-stretch: var(--sg-num-stretch);
+  font-size: var(--sg-text-num);
+  line-height: 1;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--sg-text-1);
+}
+
+/* amount controls: a labelled input and quick actions, varied radius ---- */
+.mx-page .inputs { margin: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sg-space-2); }
+.mx-page .inputs > label { width: 100%; margin-bottom: var(--sg-space-1); font-size: var(--sg-text-label); color: var(--sg-text-2); }
+.mx-page .inputs input[data-edit] {
+  background: var(--sg-input-bg);
+  border: 1px solid var(--sg-input-border);
+  border-radius: var(--sg-radius-sm);
+  color: var(--sg-text-1);
+}
+.mx-page .inputs input[data-edit]:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 1px; border-color: var(--sg-input-border-focus); }
+.mx-page .mg3-quick,
+.mx-page .inputs .btn {
+  border-radius: var(--sg-radius-sm);
+  min-height: var(--sg-control-h-sm);
+}
+.mx-page .mg3-main > .mg3-line,
+.mx-page .mg3-main > .help {
+  margin: var(--sg-space-3) 0 0;
+  font-size: var(--sg-text-small);
+  color: var(--sg-text-2);
+}
+
+/* the in-hero "Need more than" switch: a quiet nested disclosure ---- */
+.mx-page .mg3-over {
+  margin-top: var(--sg-space-4);
+  border-top: 1px solid var(--sg-line-1);
+  padding-top: var(--sg-space-3);
+}
+.mx-page .mg3-over > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--sg-space-2); font-size: var(--sg-text-small); font-weight: var(--sg-text-weight-strong); color: var(--sg-text-2); }
+.mx-page .mg3-over > summary::-webkit-details-marker { display: none; }
+.mx-page .mg3-over[open] > summary { margin-bottom: var(--sg-space-3); }
+
+/* ---- page disclosures: quiet hairline rows, not cards ---- */
+.mx-page .mx-fold {
+  border-top: 1px solid var(--sg-line-1);
+  margin: 0;
+}
+.mx-page .mx-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sg-space-3);
+  padding: var(--sg-space-4) var(--sg-space-1);
+  list-style: none;
+  cursor: pointer;
+  font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.3 var(--sg-font-text);
+  color: var(--sg-text-1);
+}
+.mx-page .mx-fold > summary::-webkit-details-marker { display: none; }
+.mx-page .mx-fold > summary > span { order: 1; flex: 1 1 auto; }
+.mx-page .mx-fold > summary .mx-count { order: 2; }
+.mx-page .mx-fold > summary .icon { order: 3; color: var(--sg-text-3); transition: transform var(--sg-dur-fast) var(--sg-ease-out); }
+.mx-page .mx-fold[open] > summary .icon { transform: rotate(180deg); }
+.mx-page .mx-fold:focus-within > summary { outline: 2px solid var(--sg-focus); outline-offset: -2px; border-radius: var(--sg-radius-sm); }
+.mx-page .mx-count {
+  font: var(--sg-text-weight-strong) var(--sg-text-label) / 1 var(--sg-font-text);
+  color: var(--sg-text-on-accent);
+  background: var(--sg-accent-solid);
+  border-radius: var(--sg-radius-pill);
+  padding: .1rem .5rem;
+  min-width: 1.4rem;
+  text-align: center;
+}
+.mx-page .mx-fold > *:not(summary) { padding: 0 var(--sg-space-1) var(--sg-space-5); }
+
+/* ---- secondary balances: tidy cards with comfortable inner padding and space between ---- */
+.mx-page .mx-more .mg3-cards { display: flex; flex-direction: column; gap: var(--sg-space-3); }
+.mx-page .mg3-cards .mg3-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--sg-space-5);
+  row-gap: var(--sg-space-2);
+  padding: var(--sg-space-5);
+}
+.mx-page .mg3-cards .mg3-card-head { grid-column: 1; margin: 0; }
+.mx-page .mg3-cards .mg3-name { font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.2 var(--sg-font-text); color: var(--sg-text-1); }
+.mx-page .mg3-cards .mg3-now { grid-column: 1; margin: 0; font-size: var(--sg-text-small); color: var(--sg-text-3); }
+.mx-page .mg3-cards .mg3-now .fig { font-weight: var(--sg-text-weight-strong); font-variant-numeric: tabular-nums; color: var(--sg-text-1); margin-left: .35rem; }
+.mx-page .mg3-cards .inputs { grid-column: 2; grid-row: 1 / span 2; }
+.mx-page .mg3-cards .help,
+.mx-page .mg3-cards .mg3-line,
+.mx-page .mg3-cards .mg3-wait,
+.mx-page .mg3-cards .mg3-over { grid-column: 1 / -1; }
+.mx-page .mg3-cards .help { font-size: var(--sg-text-label); color: var(--sg-text-3); }
+
+/* ---- "why money" limits: a plain list ---- */
+.mx-page .mg3-limits { background: none; border: 0; padding: 0; }
+.mx-page .mg3-limits ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sg-space-3); }
+.mx-page .mg3-limits li { display: flex; gap: var(--sg-space-3); color: var(--sg-text-2); font-size: var(--sg-text-small); }
+
+/* ---- problem row: a quiet note using the warning sign, no heavy chrome ---- */
+.mx-page .mg3-problem {
+  display: flex;
+  gap: var(--sg-space-3);
+  margin: var(--sg-space-3) 0 0;
+  padding: var(--sg-space-3) var(--sg-space-4);
+  background: var(--sg-surface-2);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md);
+  font-size: var(--sg-text-small);
+  color: var(--sg-text-2);
+}
+.mx-page .mg3-wait { font-size: var(--sg-text-label); color: var(--sg-text-3); }
+
+@media (max-width: 560px) {
+  .mx-page .mg3-cards .mg3-card { grid-template-columns: 1fr; }
+  .mx-page .mg3-cards .inputs { grid-column: 1; grid-row: auto; }
+}

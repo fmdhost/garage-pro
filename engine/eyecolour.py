@@ -177,7 +177,7 @@ def plan(t, who, newkit):
     """(old_eye_kit, [(x, y, new_array_bytes) per head record], cache_span, old_cache, new_cache) for one character, or
     raises a FeatureError (module docstring). newkit: the chosen eye-colour kit."""
     _colour(who, newkit)                                   # not_allowed / not_compatible
-    if newkit not in L.EYE_COLOUR_KITS or newkit not in L.EYE_CACHE:
+    if newkit not in L.EYE_COLOUR_KITS or newkit not in L.ALL_CACHE:
         raise fl.FeatureError('looks_layout', 'cache')
     recs, old = _eye_recs(t, who)
     try:
@@ -188,7 +188,7 @@ def plan(t, who, newkit):
         raise fl.FeatureError('looks_layout', 'cache')
     cache_span, old_cache = st['cache']
     rec_cuts = [(span[0], span[1], _swap_record(t, span, old, newkit)) for span, _ in recs]
-    new_cache = old_cache if newkit == old else _place_cache(old_cache, L.EYE_CACHE[newkit])
+    new_cache = old_cache if newkit == old else _place_cache(old_cache, L.ALL_CACHE[newkit])
     return old, rec_cuts, cache_span, old_cache, new_cache
 
 

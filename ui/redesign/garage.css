@@ -1,0 +1,191 @@
+/* 1.67.0 clean redesign: Cars and garages (panelGarage). Matches the approved Money look on the app's own
+   design tokens only, so light mode, dark mode and the colour-vision palettes all keep working (no hardcoded
+   colour anywhere). This is a dense page, so the restyle prioritises alignment, comfortable padding and calm:
+   a centred page column, a sentence-case Money-style head, flat near-black surfaces with hairline edges, one
+   coral accent used sparingly (active sub-tab, count badges, the picked state, focus), tabular numbers, and no
+   gradients, glows or gamey tints on surfaces. Every selector is scoped to .ga3-page so nothing leaks. */
+
+/* ---- the page column. Wider than Money's 44rem because the car grids need room, but still a calm centred
+   column, not a full-bleed sheet. The two-class selector beats system.css's .mx-page { max-width: 44rem }. ---- */
+.ga3-page.mx-page { max-width: 64rem; }
+
+/* the head comes from money.css (.mx-page .mx-eyebrow/.mx-title/.mx-lead); only soften the lead measure here */
+.ga3-page .mx-head { margin-block: 0 var(--sg-space-5); }
+.ga3-page .mx-lead { max-width: 64ch; }
+
+/* ---- Experimental switch: a quiet hairline row, not a heavy tinted box ---- */
+.ga3-page .ga-exp-top {
+  margin: 0 0 var(--sg-space-5);
+  padding: var(--sg-space-4) var(--sg-space-5);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: none;
+}
+.ga3-page .ga-exp-top.is-on {
+  border-color: color-mix(in srgb, var(--sg-accent-solid) 45%, var(--sg-line-2));
+  background: var(--sg-surface-1);
+  box-shadow: none;
+}
+.ga3-page .ga-exp-top .note { color: var(--sg-text-2); }
+
+/* ---- summary stats: a tidy row of flat cards, tabular figures, no gradient ---- */
+.ga3-page .ga-sum { margin-bottom: var(--sg-space-5); }
+.ga3-page .ga-stat {
+  padding: var(--sg-space-4) var(--sg-space-5);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: none;
+}
+.ga3-page .ga-stat.is-active { border-color: color-mix(in srgb, var(--sg-accent-solid) 40%, var(--sg-line-2)); }
+.ga3-page .ga-stat.is-over { border-color: var(--sg-sign-red); background: var(--sg-surface-1); }
+.ga3-page .ga-stat-top .fig { font-variant-numeric: tabular-nums; }
+
+/* progress meters: a thin solid fill in one accent, no rainbow gradient on a surface */
+.ga3-page .ga-bar { background: var(--sg-surface-sunken); box-shadow: none; }
+.ga3-page .ga-bar > span { background: var(--sg-accent-solid); }
+.ga3-page .ga-bar > span.is-cool { background: var(--sg-text-3); }
+.ga3-page .ga-bar > span.is-gold { background: var(--sg-accent-solid); }
+.ga3-page .ga-bar > span.is-warn { background: var(--sg-sign-yellow); }
+.ga3-page .ga-bar > span.is-over { background: var(--sg-sign-red); }
+
+/* ---- sub-tabs: flat segmented control, coral only on the active tab, calm count chips ---- */
+.ga3-page .ga-tabs.ga-subtabs {
+  gap: var(--sg-space-2);
+  padding: var(--sg-space-2);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-lg);
+  margin-bottom: var(--sg-space-5);
+}
+.ga3-page .ga-subtabs .ga-tab {
+  min-height: 2.6rem;
+  border-radius: var(--sg-radius-md);
+  color: var(--sg-text-2);
+}
+.ga3-page .ga-subtabs .ga-tab.is-on {
+  color: var(--sg-text-1);
+  border-color: color-mix(in srgb, var(--sg-accent-solid) 55%, var(--sg-line-2));
+  background: var(--sg-surface-2);
+  box-shadow: none;
+}
+.ga3-page .ga-subtabs .ga-tab.is-on .icon { color: var(--sg-accent-solid); opacity: 1; }
+.ga3-page .ga-subtabs .ga-tab.is-pulse:not(.is-on) {
+  border-color: color-mix(in srgb, var(--sg-accent-solid) 45%, var(--sg-line-2));
+  color: var(--sg-text-2);
+}
+/* the staged-count dot: the one coral badge, like Money's mx-count */
+.ga3-page .ga-subtabs .ga-tab-dot {
+  background: var(--sg-accent-solid);
+  border-color: transparent;
+  color: var(--sg-text-on-accent);
+  font-weight: 700;
+}
+
+/* ---- the sub-tab lead + numbered steps: calm, flat, coral current step ---- */
+.ga3-page .ga3-lead {
+  padding: var(--sg-space-4) var(--sg-space-5);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: none;
+}
+.ga3-page .ga3-lead-t { font-size: var(--sg-text-body); }
+.ga3-page .ga3-steps li.is-now .ga3-step-n {
+  background: var(--sg-accent-solid);
+  color: var(--sg-text-on-accent);
+  border-color: transparent;
+}
+
+/* numbered section headings (Pick a garage / Pick a car): quiet coral number chip */
+.ga3-page .ga3-h-n {
+  background: color-mix(in srgb, var(--sg-accent-solid) 16%, transparent);
+  color: var(--sg-accent-solid);
+  border: 1px solid color-mix(in srgb, var(--sg-accent-solid) 40%, transparent);
+}
+
+/* "changes waiting" pips: use the accent, not gold */
+.ga3-page .ga3-wait::before { background: var(--sg-accent-solid); }
+
+/* ---- the Your garages intro block: no card wrapper, just comfortable rhythm ---- */
+.ga3-page .ga-stage { gap: var(--sg-space-6); }
+.ga3-page .ga-stage > .group { display: grid; gap: var(--sg-space-4); }
+.ga3-page .ga-own > .section-head { margin-bottom: var(--sg-space-2); }
+
+/* ---- the garage picker: shorter flat cards, coral hairline when picked ---- */
+.ga3-page .ga-mine-bar { gap: var(--sg-space-4); margin-bottom: var(--sg-space-2); }
+.ga3-page .ga3-gcard {
+  background: var(--sg-surface-1);
+  box-shadow: none;
+}
+.ga3-page .ga3-gcard[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--sg-accent-solid) 60%, var(--sg-line-2));
+  background: var(--sg-surface-2);
+  box-shadow: none;
+}
+
+/* ---- garage sections: the focal containers earn a flat elevated surface ---- */
+.ga3-page .ga-gsec {
+  padding: var(--sg-space-5);
+  gap: var(--sg-space-4);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: var(--sg-elev-1);
+}
+.ga3-page #ga-mine-body { gap: var(--sg-space-5); }
+.ga3-page .ga-loose-sec.ga-gsec { background: var(--sg-surface-1); }
+
+/* car cards sit on the sunken floor inside a section; flatten the selection glows to a clean edge */
+.ga3-page .ga-vcard { box-shadow: none; }
+.ga3-page .ga-vcard.is-open,
+.ga3-page .ga-vcard.is-target { box-shadow: 0 0 0 1px var(--sg-lagoon); }
+.ga3-page .ga-vcard.is-new { box-shadow: none; }
+.ga3-page .ga3-car .ga-vcard-title .nm { font-size: 1rem; }
+
+/* ---- properties grid: flat cards, coral hairline when turned on ---- */
+.ga3-page .ga-prop-card { box-shadow: none; }
+.ga3-page .ga-prop-card.on {
+  border-color: color-mix(in srgb, var(--sg-accent-solid) 55%, var(--sg-line-2));
+  background: var(--sg-surface-1);
+}
+.ga3-page .ga-prop-card.owned {
+  border-color: color-mix(in srgb, var(--sg-ok) 40%, var(--sg-line-2));
+  background: var(--sg-surface-1);
+}
+/* recover / remove-a-garage cards carry trailing notes after their label; stop the full-height label
+   from stretching over them (a pre-existing overlap the clean layout should not inherit) */
+.ga3-page .ga-prop-break { align-self: start; }
+.ga3-page .ga-prop-break label { height: auto; }
+
+/* ---- the up-sell / action bars inside sub-tabs: quiet hairline rows ---- */
+.ga3-page .ga-up-bar {
+  background: var(--sg-surface-1);
+  border-color: var(--sg-line-1);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: none;
+}
+
+/* ---- notes and problem rows: calm, hairline, no heavy chrome ---- */
+.ga3-page .ga3-problem {
+  background: var(--sg-surface-2);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md);
+}
+
+/* ---- the trackers / clash groups at the bottom: plain sections, not boxes ---- */
+.ga3-page .ga-tracker,
+.ga3-page .ga-numclash {
+  display: grid;
+  gap: var(--sg-space-3);
+}
+
+/* Light-mode fix: base styles.css paints these thumbnail/media boxes with the fixed-dark --sg-night-950,
+   which does not adapt to light mode (so icon/fallback cards looked dark on a light page). Use the
+   theme-adaptive sunken surface instead; rendered car photos still get their own light backdrop. */
+.ga3-page .ga3-gcard-pic { background: var(--sg-surface-sunken); }
+.ga3-page .ga-vcard-media { background: var(--sg-surface-sunken); }
+.ga3-page .ga-vcard-pic.is-fallback {
+  background: radial-gradient(75% 75% at 50% 45%, rgb(255 255 255 / .06), transparent 76%), var(--sg-surface-sunken);
+}

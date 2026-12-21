@@ -73,7 +73,7 @@ elif os.name == 'nt':
     GT_DIR = Path(os.environ.get('APPDATA', '')) / 'garlic-transfer'
 else:
     GT_DIR = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'garlic-transfer'
-VERSION = '1.66.0'
+VERSION = '1.67.0'
 # the 3D models' grant (engine/assetgrant.py, 1.57.0): asked of savegarage.dev's relay when the page first wants them
 ASSET_GRANTS = assetgrant.Grants(version=VERSION)
 # The ports the PS5's Data Transfer is offered when it pairs and when a save is sent back: TCP 1004 (control), TCP 1005
@@ -522,11 +522,13 @@ POOL_CRYPT = _pool_crypt_service()
 #   * OFF SWITCH: SAVEGARAGE_VELOCITY=off (velocity.failover_on) drops the member entirely, so the chain is exactly
 #     today's; nothing else turns Velocity on or off.
 #   * PRIORITY GUARD: a Garlic Priority account is never failed over to Velocity (it stays on GarlicSaves). The member
-#     gate velocity_allowed() says yes only for an account KNOWN to have no Priority (account_priority() is False); a
-#     Priority account (True), an unknown state (None: a possibly-Priority account whose check never answered) and any
-#     gate error (Member.ok() treats an exception as no) all keep the account off Velocity. This is the conservative
-#     reading asked for: never interrupt a possibly-Priority user. A signed-in free account reads False from its
-#     GarlicSaves sign-in answer, so the common non-priority user gets the failover by default.
+#     gate velocity_allowed() says yes for a known non-Priority account (account_priority() is False) AND for an unknown
+#     state (None: the account check never answered); only a confirmed Priority account (True), or a gate error
+#     (Member.ok() treats an exception as no), keeps the account off Velocity. 1.67.0 (queueclosed-167): this was
+#     widened from "known non-Priority only". The old conservative reading (None also blocked) stranded free users whose
+#     Priority GarlicSaves had not confirmed, which is most likely exactly when the free queue is closed under load, so
+#     they never moved onto the failover. A Priority account does not wait in the free queue anyway, so it rarely
+#     reaches this fallback; letting an unknown account reach Velocity when GarlicSaves is busy gets the save done.
 def velocity_failover_on():
     """Whether the Velocity crypt failover member is on (default on; SAVEGARAGE_VELOCITY=off turns it off)."""
     return velocity.failover_on()
@@ -575,12 +577,17 @@ def _velocity_crypt():
 
 
 def velocity_allowed():
-    """The Velocity member gate: ON BY DEFAULT, but never for a Garlic Priority account. Yes only when the account is
-    known to have no Priority (account_priority() is False); a Priority account (True), an unknown state (None) or an
-    error all mean no, so a priority or possibly-priority user is never failed over to Velocity and stays on
-    GarlicSaves. There is no consent toggle: unlike the pool, consent is not required for this maintainer-run failover."""
+    """The Velocity member gate: ON BY DEFAULT, blocked only for an account KNOWN to have Garlic Priority. Yes for a
+    known non-Priority account (account_priority() is False) AND for an unknown state (None), so the common case where
+    GarlicSaves has not confirmed Priority (its account check went unanswered, most likely exactly when its free queue
+    is closed under load) still fails over to Velocity instead of being stranded in a closed queue. Only a confirmed
+    Priority account (True) is kept off Velocity, and a Priority account does not wait in the free queue anyway, so it
+    rarely reaches this fallback; if GarlicSaves is truly down, letting it reach Velocity still gets the save done. A
+    gate error is treated as no. There is no consent toggle: unlike the pool, consent is not required for this
+    maintainer-run failover. 1.67.0 (queueclosed-167): widened from "known non-Priority only" to "not known Priority"
+    because free users whose Priority was unknown were not moving onto the failover when the free queue was closed."""
     try:
-        return account_priority() is False
+        return account_priority() is not True
     except Exception:
         return False
 
@@ -4460,6 +4467,12 @@ def slot_items(slot):
         except Exception as e:                  # a save this can't read leaves the rest of the section working
             out['nails'] = None
             out['errors']['nails'] = repr(e)[:200]
+        try:                                    # 1.66.0 (eyecolour.py, experimental): each character's worn eye kit now and the colours on offer
+            import eyecolour
+            out['eyeColour'] = eyecolour.read(b)
+        except Exception as e:                  # a save this can't read leaves the rest of the section working
+            out['eyeColour'] = None
+            out['errors']['eyeColour'] = repr(e)[:200]
         try:                                    # Character looks: the looks on offer and what each character's looks hold (charlooks.py)
             import charlooks
             with charlooks.session_scope(charlooks_customs()):  # 1.65.0: recognise a this-session custom look as 'now'
@@ -7133,8 +7146,11 @@ def crypto_kw(key, op, check=None, progress=True, report=None):
     def tell(info):
         service = info.get('service') or 'garlic'
         fb = getattr(_garlic_side(), 'fallback', None)   # the save-crypto fallback (own console, backup, or the chain)
-        if OWN is not None and service in ('backup', 'both') and fb is OWN:
-            service = {'backup': 'worker', 'both': 'bothWorker'}[service]     # the user's own PS5 is GarlicSaves' fallback
+        # the user's own PS5 is GarlicSaves' fallback, bare or as the chain member that worked (the SERVICE names it):
+        # name it the worker, so Velocity folded into the chain doesn't stop the page saying the PS5 did it
+        own_fb = OWN is not None and (fb is OWN or getattr(fb, 'SERVICE', None) == getattr(OWN, 'SERVICE', None))
+        if own_fb and service in ('backup', 'both'):
+            service = {'backup': 'worker', 'both': 'bothWorker'}[service]
         # when a fallback worked (service 'backup' or 'both'), name which off-device one, so the page can say it was
         # a community console in the pool and not the maintainer backup (state.job.crypto[key].by). The chain's
         # SERVICE is the member that worked; the own console isn't off-device (it was remapped to 'worker' above).
@@ -11570,7 +11586,7 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('bad_slot')
                 b = slot_bytes(slot)
                 try:
-                    if path == '/api/garage/share':        # parked cars of this save -> their codes (and a file for several)
+                    if path == '/api/garage/share':        # eligible cars of this save -> their codes (and a file for several)
                         keys = body.get('keys') if 'keys' in body else [body.get('key')]
                         if not isinstance(keys, list) or not 1 <= len(keys) <= vehicleshare.MAX_CARS:
                             raise _fl.FeatureError('bad_request')
@@ -11580,7 +11596,8 @@ class H(BaseHTTPRequestHandler):
                             raise _fl.FeatureError('bad_request')
                         got = vehicleshare.share(b, keys, edits or None)
                         cars = got['cars']
-                        out = {'cars': cars, 'edits': got['edits'], 'experimental': True, 'tested': vehicleshare.TESTED,
+                        out = {'cars': cars, 'edits': got['edits'], 'experimental': True,
+                               'tested': vehicleshare.TESTED and all(c['spot'] is not None for c in cars),
                                'file': vehicleshare.build_file([dict(c['car'], label=c['label']) for c in cars]),
                                'fileExt': vehicleshare.FILE_EXT}
                         return self._send(200, out)

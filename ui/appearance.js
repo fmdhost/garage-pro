@@ -37,7 +37,7 @@
   // each palette's page colour, for the browser's parts (ui/themes.css's --sg-night-900)
   var PALETTE_BG = {'midnight': '#0b0b0d', 'ocean': '#0a1628', 'sunset': '#1c0e26', 'lavender': '#16122d', 'midnight-tropical': '#0a0c0c'};
   // Custom starts from Original's own colours (tokens.css: night-900, night-850, vice-magenta)
-  var CUSTOM_DEFAULT = {bg: '#100f27', surface: '#1a1734', accent: '#fa2889'};
+  var CUSTOM_DEFAULT = {bg: '#0a0a0e', surface: '#131319', accent: '#fa2889'};
   var CUSTOM_PARTS = ['bg', 'surface', 'accent'];
   var CUSTOM_NAMES = {'bg': 'Background', 'surface': 'Cards and panels', 'accent': 'Accent'};
   // what must stay readable on every surface a custom palette makes: tokens.css's words, character and money colours
@@ -51,7 +51,7 @@
     'system': 'Follows your system’s light or dark setting.'
   };
   // the page's own colour behind the browser's parts (scroll bars, the address bar on phones), as tokens.css's --sg-bg
-  var META = {'dark': {scheme: 'dark', color: '#100f27'}, 'light': {scheme: 'light', color: '#f7f4f1'}};
+  var META = {'dark': {scheme: 'dark', color: '#0a0a0e'}, 'light': {scheme: 'light', color: '#f7f4f1'}};
   var root = document.documentElement;
   var memory = {};            // the choices when this browser keeps nothing (private windows, storage turned off)
   var storageOk = true;

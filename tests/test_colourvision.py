@@ -124,10 +124,14 @@ def split_selectors(sel):
 class Wiring(unittest.TestCase):
     def test_loaded_early_and_after_the_page_styles(self):
         scripts = re.findall(r'<script\b[^>]*\bsrc="([^"?]+\.js)"', INDEX)
-        self.assertEqual(scripts[:2], ['boot-check.js', 'colour-vision.js'], scripts)   # boot-check.js stays first
+        self.assertEqual(scripts[0], 'boot-check.js', scripts)                          # boot-check.js stays first
+        # the redesign loads a couple of other pre-paint scripts (e.g. nav-choice.js); colour-vision.js stays an early,
+        # non-deferred one, before app.js
+        self.assertIn('colour-vision.js', scripts)
+        self.assertLess(scripts.index('colour-vision.js'), scripts.index('app.js'), scripts)
         self.assertIn('<script src="colour-vision.js"></script>', INDEX)                # not deferred: before the first frame
         sheets = re.findall(r'<link rel="stylesheet" href="([^"?]+\.css)"', INDEX)
-        self.assertEqual(sheets[sheets.index('styles.css') + 1], 'colour-vision.css', sheets)
+        self.assertLess(sheets.index('styles.css'), sheets.index('colour-vision.css'), sheets)   # after the page styles
 
     def test_the_button(self):
         m = re.search(r'<button[^>]*id="cv-pill"[^>]*>.*?</button>', INDEX)

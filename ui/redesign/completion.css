@@ -1,0 +1,242 @@
+/* 1.67.0 clean redesign: "100% and trophies" (Completion) and the Trophies panel.
+   Matches the owner-approved Money look: a calm centred page column, a sentence-case head,
+   ONE elevated hero for the focal figure, the category list and the trophy rows as a tidy
+   padded hairline list (not a wall of cards), and the experiments plus long help folded away
+   into quiet disclosure rows. Scoped to the two panels by their aria-labelledby, so nothing
+   can leak to other tabs. Tokens only (--sg-*): light, dark and the colour-vision palettes all
+   adapt. No gradients, no texture, no gamey theming, no card around every section. */
+
+/* ---- the page column: centred, comfortable padding (as .mx-page is on Money) ---- */
+#panel[aria-labelledby="tab-completion"],
+#panel[aria-labelledby="tab-trophies"] {
+  max-width: 47rem;
+  margin-inline: auto;
+  padding-block: var(--sg-space-5) var(--sg-space-8);
+}
+
+/* ======== the head: a small status line, a display sentence-case title, one lead line ======== */
+#panel[aria-labelledby="tab-completion"] > .section-head,
+#panel[aria-labelledby="tab-trophies"] > .section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sg-space-2);
+  margin: 0 0 var(--sg-space-6);
+}
+#panel[aria-labelledby="tab-completion"] > .section-head > h2,
+#panel[aria-labelledby="tab-trophies"] > .section-head > h2 {
+  order: 2;
+  margin: 0;
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h2);
+  line-height: var(--sg-leading-heading);
+  letter-spacing: var(--sg-tracking-display);
+  color: var(--sg-text-1);
+}
+/* the tested status chip reads as the eyebrow above the title */
+#panel[aria-labelledby="tab-completion"] > .section-head > .risk,
+#panel[aria-labelledby="tab-trophies"] > .section-head > .risk { order: 1; }
+#panel[aria-labelledby="tab-completion"] > .section-head > p,
+#panel[aria-labelledby="tab-trophies"] > .section-head > p {
+  order: 3;
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--sg-text-body);
+  color: var(--sg-text-2);
+}
+
+/* ======== the experimental switch: a quiet hairline row, not a boxed callout ======== */
+#panel[aria-labelledby="tab-completion"] .comp-exp-top {
+  margin: 0 0 var(--sg-space-5);
+  padding: var(--sg-space-4);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md);
+  background: var(--sg-surface-1);
+  box-shadow: none;
+}
+
+/* ======== the hero: ONE elevated surface for the 100% figure (comp-summary already is) ======== */
+#panel[aria-labelledby="tab-completion"] .comp-summary,
+#panel[aria-labelledby="tab-trophies"] .comp-summary {
+  gap: var(--sg-space-4);
+  margin: 0 0 var(--sg-space-6);
+  padding: var(--sg-space-5);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  background: var(--sg-surface-1);
+  box-shadow: var(--sg-elev-1);
+}
+#panel[aria-labelledby="tab-completion"] .cp3-hero .meter,
+#panel[aria-labelledby="tab-trophies"] .cp3-hero .meter { height: 10px; }
+/* the big figure: undecorated, tabular, the one focal number */
+#panel[aria-labelledby="tab-completion"] .comp-summary .big,
+#panel[aria-labelledby="tab-trophies"] .comp-summary .big {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -.01em;
+}
+#panel[aria-labelledby="tab-completion"] .cp3-main .btn,
+#panel[aria-labelledby="tab-trophies"] .cp3-main .btn { border-radius: var(--sg-radius-md); }
+
+/* ======== the five categories: a tidy padded hairline list, name/figure left, control right ======== */
+#panel[aria-labelledby="tab-completion"] .cp3-cards {
+  display: block;
+  margin: 0 0 var(--sg-space-6);
+}
+#panel[aria-labelledby="tab-completion"] .cp3-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sg-space-5);
+  row-gap: var(--sg-space-2);
+  margin: 0;
+  padding: var(--sg-space-5) var(--sg-space-1);
+  border: 0;
+  border-top: 1px solid var(--sg-line-1);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-completion"] .cp3-card:first-child { border-top: 0; }
+#panel[aria-labelledby="tab-completion"] .cp3-card.is-picked {
+  border-radius: var(--sg-radius-md);
+  background: color-mix(in oklab, var(--sg-coral) 6%, transparent);
+}
+#panel[aria-labelledby="tab-completion"] .cp3-card-head,
+#panel[aria-labelledby="tab-completion"] .cp3-desc,
+#panel[aria-labelledby="tab-completion"] .cp3-bar,
+#panel[aria-labelledby="tab-completion"] .cp3-gain { grid-column: 1; }
+#panel[aria-labelledby="tab-completion"] .cp3-act {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  justify-content: flex-end;
+  text-align: end;
+}
+#panel[aria-labelledby="tab-completion"] .cp3-card details.cp3-lines { grid-column: 1 / -1; }
+#panel[aria-labelledby="tab-completion"] .cp3-card-head h3 {
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-size: var(--sg-text-h3);
+}
+
+/* ======== the experiments: flatten the dashed box, fold rows as a quiet hairline list ======== */
+#panel[aria-labelledby="tab-completion"] .cp3-exp {
+  gap: var(--sg-space-3);
+  margin: var(--sg-space-6) 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--sg-line-1);
+  padding-top: var(--sg-space-6);
+  border-radius: 0;
+  background: none;
+}
+#panel[aria-labelledby="tab-completion"] .cp3-exp-head h2,
+#panel[aria-labelledby="tab-completion"] .cp3-exp-head h3,
+#panel[aria-labelledby="tab-completion"] .cp3-rest > h3 {
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-size: var(--sg-text-h3);
+}
+#panel[aria-labelledby="tab-completion"] .cp3-rest { margin-top: var(--sg-space-6); }
+
+/* every fold row (categories' lines, experiments, "More you can do", trophies' "can't set"):
+   a hairline-separated row with a padded summary and a chevron, no card chrome */
+#panel[aria-labelledby="tab-completion"] .cp3-folds,
+#panel[aria-labelledby="tab-trophies"] .cp3-folds {
+  display: block;
+  gap: 0;
+}
+#panel[aria-labelledby="tab-completion"] details.cp3-fold,
+#panel[aria-labelledby="tab-trophies"] details.cp3-fold {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--sg-line-1);
+  border-radius: 0;
+  background: none;
+}
+#panel[aria-labelledby="tab-completion"] .cp3-folds > details.cp3-fold:first-child { border-top: 0; }
+#panel[aria-labelledby="tab-completion"] details.cp3-fold.is-picked,
+#panel[aria-labelledby="tab-trophies"] details.cp3-fold.is-picked {
+  background: color-mix(in oklab, var(--sg-coral) 6%, transparent);
+  border-radius: var(--sg-radius-md);
+}
+#panel[aria-labelledby="tab-completion"] details.cp3-fold > summary,
+#panel[aria-labelledby="tab-trophies"] details.cp3-fold > summary {
+  min-height: 3.25rem;
+  padding: var(--sg-space-4) var(--sg-space-1);
+  font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.3 var(--sg-font-text);
+}
+#panel[aria-labelledby="tab-completion"] .cp3-sum-t,
+#panel[aria-labelledby="tab-trophies"] .cp3-sum-t {
+  font-weight: var(--sg-text-weight-strong);
+  color: var(--sg-text-1);
+}
+
+/* one accent, used sparingly: the disclosure chevrons stay quiet (text-3), so coral is left for
+   the count badges, the active/picked states and the primary action (as on Money) */
+#panel[aria-labelledby="tab-completion"] details.cp3-fold > summary::before,
+#panel[aria-labelledby="tab-trophies"] details.cp3-fold > summary::before {
+  border-color: var(--sg-text-3);
+}
+#panel[aria-labelledby="tab-completion"] details.cp3-lines > summary .icon,
+#panel[aria-labelledby="tab-completion"] .sp-fold > summary .icon,
+#panel[aria-labelledby="tab-trophies"] details.cp3-details > summary::before {
+  color: var(--sg-text-3);
+}
+#panel[aria-labelledby="tab-completion"] .cp3-fold-body,
+#panel[aria-labelledby="tab-trophies"] .cp3-fold-body { padding: 0 var(--sg-space-1) var(--sg-space-5); }
+
+/* ======== the checklist lines inside an open category: denser padded rows ======== */
+#panel[aria-labelledby="tab-completion"] .cp3-line { padding-block: var(--sg-space-3); }
+
+/* ======== Trophies: the set-here list as a tidy hairline list, denser rows ======== */
+#panel[aria-labelledby="tab-trophies"] .cp3-trset { margin-bottom: var(--sg-space-6); }
+#panel[aria-labelledby="tab-trophies"] .cp3-trset > .section-head > h2,
+#panel[aria-labelledby="tab-trophies"] .cp3-awards .cp3-exp-head h2 {
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-size: var(--sg-text-h3);
+}
+#panel[aria-labelledby="tab-trophies"] .cp3-trset > .cp3-list > .cp3-line,
+#panel[aria-labelledby="tab-trophies"] .cp3-trgroup .cp3-list > .cp3-line { padding-block: var(--sg-space-3); }
+/* the risk notice and the awards block: quiet, flat, no heavy card */
+#panel[aria-labelledby="tab-trophies"] .cp3-riskbox {
+  margin-bottom: var(--sg-space-6);
+  padding: var(--sg-space-4) var(--sg-space-5);
+}
+#panel[aria-labelledby="tab-trophies"] .cp3-awards.cp3-exp {
+  margin: var(--sg-space-6) 0;
+  padding: var(--sg-space-6) 0 0;
+  border: 0;
+  border-top: 1px solid var(--sg-line-1);
+  border-radius: 0;
+  background: none;
+}
+
+/* ======== a clearly visible focus ring on every disclosure summary and segmented control ======== */
+#panel[aria-labelledby="tab-completion"] details.cp3-lines > summary:focus-visible,
+#panel[aria-labelledby="tab-completion"] details.cp3-fold > summary:focus-visible,
+#panel[aria-labelledby="tab-completion"] .sp-fold > summary:focus-visible,
+#panel[aria-labelledby="tab-trophies"] details.cp3-fold > summary:focus-visible,
+#panel[aria-labelledby="tab-trophies"] details.cp3-details > summary:focus-visible {
+  outline: 2px solid var(--sg-focus);
+  outline-offset: 2px;
+  border-radius: var(--sg-radius-sm);
+}
+
+/* ======== narrow screens: the category rows and fold rows fall back to one column ======== */
+@media (max-width: 560px) {
+  #panel[aria-labelledby="tab-completion"] .cp3-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #panel[aria-labelledby="tab-completion"] .cp3-card .cp3-act {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: flex-start;
+    text-align: start;
+  }
+}

@@ -1,0 +1,109 @@
+/* 1.67.0 clean redesign: Body sliders. Matches the approved Money page look on the app's own design tokens only,
+   so light mode, dark mode and the colour-vision palettes all keep working (no hardcoded colour). One centred
+   column, a calm sentence-case head, a compact character toggle, a flat "paste a body code" row, and the slider
+   card as the one elevated surface with a clean, aligned, scannable list.
+
+   Everything is scoped to `.bs-view` (panelBodySliders' wrapper) so the same character picker (.ns-who), gate
+   (.ns-exp) and sliders (.cl-sliders) that NPC swap and the Barber reuse keep their own look. CSS only: no id,
+   data-act, keep-key, i18n key, aria hook or engine call is touched. */
+
+/* ---- the page column, like Money's .mx-page ---- */
+.bs-view { max-width: 46rem; margin-inline: auto; padding-block: var(--sg-space-5) var(--sg-space-8); }
+.bs-view > * { min-width: 0; }
+
+/* ---- head: a display-font sentence-case title and one lead line ---- */
+.bs-view .bs-head { display: block; margin: 0 0 var(--sg-space-5); }
+.bs-view .bs-head > h2 {
+  margin: 0;
+  font-family: var(--sg-font-display); font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch); font-size: var(--sg-text-h2);
+  line-height: var(--sg-leading-heading); letter-spacing: var(--sg-tracking-display);
+  color: var(--sg-text-1);
+}
+.bs-view .bs-head .wd3-lead {
+  max-width: 56ch; margin: var(--sg-space-2) 0 0;
+  font-size: var(--sg-text-body); line-height: 1.5; color: var(--sg-text-2);
+}
+
+/* ---- the Experimental gate: a calm flat row, not a glowing box ---- */
+.bs-view .ns-exp {
+  margin: 0 0 var(--sg-space-4);
+  padding: var(--sg-space-3) var(--sg-space-4);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md);
+  box-shadow: none;
+}
+.bs-view .ns-exp.is-on { background: var(--sg-surface-1); border-color: var(--sg-line-2); box-shadow: none; }
+.bs-view .ns-exp .note { margin: var(--sg-space-2) 0 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+
+/* ---- "Who are you changing?": a compact pair of toggles, not two tall hero cards ---- */
+.bs-view .ns-step { margin: var(--sg-space-5) 0 var(--sg-space-4); }
+.bs-view .ns-step .wd3-step-h { margin: 0 0 var(--sg-space-2); font: var(--sg-text-weight-strong) var(--sg-text-body)/1.25 var(--sg-font-text); color: var(--sg-text-1); }
+.bs-view .ns-who { gap: var(--sg-space-2); }
+.bs-view .ns-who-card {
+  min-block-size: 0; align-items: center; gap: var(--sg-space-2);
+  padding: var(--sg-space-3); border-radius: var(--sg-radius-md);
+  border: 1px solid var(--sg-line-2); background: var(--sg-surface-1); box-shadow: none;
+}
+.bs-view .ns-who-av { inline-size: 2.5rem; block-size: 2.5rem; border-width: 2px; }
+.bs-view .ns-who-txt { gap: .1rem; }
+.bs-view .ns-who-nm { font: var(--sg-text-weight-strong) var(--sg-text-body)/1.2 var(--sg-font-display); }
+.bs-view .ns-who-now { font-size: var(--sg-text-label); }
+.bs-view .ns-who-card.is-on { background: var(--sg-surface-2); border-color: var(--ns-c); box-shadow: inset 0 0 0 1px var(--ns-c); }
+.bs-view .ns-who-card:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+
+/* ---- the section wrapper is just a container, not a card ---- */
+.bs-view .bs-sec { gap: var(--sg-space-4); margin: 0; }
+
+/* ---- "Paste a body code": a flat row, not a bordered box (one card only, the sliders) ---- */
+.bs-view .bs-code {
+  padding: 0; background: none; border: 0; border-radius: 0;
+}
+.bs-view .bs-code .cl-sl-share { margin: 0; align-items: flex-end; gap: var(--sg-space-2); }
+.bs-view .bs-code .cl-sl-share label { font-size: var(--sg-text-label); font-weight: var(--sg-text-weight-strong); color: var(--sg-text-2); }
+.bs-view .bs-code .cl-sl-code {
+  background: var(--sg-input-bg); border: 1px solid var(--sg-input-border);
+  border-radius: var(--sg-radius-sm); color: var(--sg-text-1);
+}
+.bs-view .bs-code .cl-sl-code:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 1px; border-color: var(--sg-input-border-focus); }
+.bs-view .bs-code .note { margin: var(--sg-space-2) 0 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+
+/* ---- the 3D preview entry: a quiet row ---- */
+.bs-view .bs-3d { margin: 0; gap: var(--sg-space-2); }
+
+/* ---- the slider card: the one elevated surface (surface-1 + shadow + large radius) ---- */
+.bs-view .cl-sliders {
+  margin: 0; padding: var(--sg-space-5);
+  background: var(--sg-surface-1); border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg); box-shadow: var(--sg-elev-1);
+}
+.bs-view .cl-sl-head { gap: var(--sg-space-2) var(--sg-space-3); align-items: center; }
+.bs-view .cl-sl-head h4 { margin: 0; font: var(--sg-text-weight-strong) var(--sg-text-h3)/1.2 var(--sg-font-display); color: var(--sg-text-1); }
+.bs-view .cl-sliders > .note { margin: var(--sg-space-2) 0 0; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.bs-view .cl-sl-tested { margin-top: var(--sg-space-1); }
+
+/* ---- the slider grid: the biggest declutter. Each row carried a full-width "what it changes" line that doubled the
+        list height into a wall. That line is already hidden under 600px and kept only for a screen reader
+        (aria-describedby) and on hover (title). Do the same at every width here: one short, aligned, scannable grid,
+        the help one hover or tap-focus away and unchanged for assistive tech. ---- */
+.bs-view .cl-sl-d {
+  position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+/* one aligned column: the range track stays wide enough to drag, and the labels line up down the card. The group
+   headers (Butt, Chest, Muscle, Weight) keep the long list scannable. */
+.bs-view .cl-sl-list { grid-template-columns: minmax(0, 1fr); gap: 0; margin-block: var(--sg-space-3); }
+.bs-view .cl-sl { padding-block: var(--sg-space-1); border-top: 1px solid var(--sg-line-1); }
+.bs-view .cl-sl-g { border: 0; }
+.bs-view .cl-sl-g + .cl-sl { border-top: 0; }
+.bs-view .cl-sl-g { margin-top: var(--sg-space-3); font: var(--sg-text-weight-strong) var(--sg-text-small)/1.2 var(--sg-font-text); color: var(--sg-text-2); }
+.bs-view .cl-sl { min-height: 2rem; gap: var(--sg-space-2); }
+.bs-view .cl-sl label { color: var(--sg-text-2); }
+.bs-view .cl-sl.is-on .cl-sl-v { color: var(--sg-text-1); }
+.bs-view .cl-sl input[type="range"]:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.bs-view .cl-sl-x:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+
+@media (max-width: 40rem) {
+  .bs-view .ns-who { grid-template-columns: minmax(0, 1fr); }
+}

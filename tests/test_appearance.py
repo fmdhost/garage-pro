@@ -157,7 +157,8 @@ def over(rgba, bg):
 class Wiring(unittest.TestCase):
     def test_loaded_early_and_after_the_colour_settings(self):
         scripts = re.findall(r'<script\b[^>]*\bsrc="([^"?]+\.js)"', INDEX)
-        self.assertEqual(scripts[:3], ['boot-check.js', 'colour-vision.js', 'appearance.js'], scripts)
+        # nav-choice.js (the redesign's data-nav picker) loads early too, right after boot-check and before the colours
+        self.assertEqual(scripts[:4], ['boot-check.js', 'nav-choice.js', 'colour-vision.js', 'appearance.js'], scripts)
         self.assertIn('<script src="appearance.js"></script>', INDEX)          # not deferred: before the first frame
         sheets = re.findall(r'<link rel="stylesheet" href="([^"?]+\.css)"', INDEX)
         # after colour-vision.css, so Light can give each colour-vision set its light colours

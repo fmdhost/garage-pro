@@ -1,0 +1,223 @@
+/* 1.67.0 Guns and ammo page. Restyled to the approved Money look, on the app's design tokens only
+   (so light mode, dark mode and the colour-vision themes all keep working, no hardcoded colour).
+   One centred page column, a calm head, one elevated focal surface (Fill all ammo), the ammo types as a
+   tidy hairline list (name and value on the left, the control on the right), and long help folded into the
+   page's own disclosures. One accent (coral) used sparingly: the main action, the active state, focus. */
+
+/* ---- page column: a centred, comfortably padded column, not a full-bleed sheet ---- */
+.mg3-guns {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-block: var(--sg-space-5) var(--sg-space-8);
+}
+
+/* ---- head: a small sentence-case status line, a display title, one calm description ---- */
+.mg3-guns > .section-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sg-space-2);
+  margin: 0 0 var(--sg-space-6);
+}
+.mg3-guns > .section-head > .risk {
+  order: 1;
+  margin: 0;
+  font-size: var(--sg-text-small);
+  font-weight: var(--sg-text-weight-strong);
+}
+.mg3-guns > .section-head > h2 {
+  order: 2;
+  margin: 0;
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h2);
+  line-height: var(--sg-leading-heading);
+  letter-spacing: var(--sg-tracking-display);
+  color: var(--sg-text-1);
+}
+.mg3-guns > .section-head > .mg3-lead {
+  order: 3;
+  margin: 0;
+  max-width: 56ch;
+  font-size: var(--sg-text-body);
+  line-height: 1.5;
+  color: var(--sg-text-2);
+}
+
+/* ---- the focal element: Fill all ammo on one elevated surface, comfortable padding ---- */
+.mg3-guns .mg3-hero {
+  gap: var(--sg-space-4);
+  padding: var(--sg-space-5);
+  margin: 0 0 var(--sg-space-6);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: var(--sg-elev-1);
+}
+.mg3-guns .btn.mg3-big {
+  min-height: var(--sg-control-h);
+  padding-inline: var(--sg-space-5);
+  font-size: var(--sg-text-body);
+}
+.mg3-guns .btn.mg3-big .icon { width: 1.2rem; height: 1.2rem; }
+.mg3-guns .mg3-status { gap: var(--sg-space-3) var(--sg-space-6); }
+.mg3-guns .mg3-hero .mg3-line { margin: 0; }
+
+/* ---- per-character groups: a quiet subheading with its refill action, close spacing ---- */
+.mg3-guns .mg3-who { margin-top: var(--sg-space-6); }
+.mg3-guns .mg3-who > .section-head { margin-bottom: var(--sg-space-3); align-items: center; }
+.mg3-guns .mg3-who > .section-head > h3 {
+  font: var(--sg-display-weight) var(--sg-text-h3) / var(--sg-leading-heading) var(--sg-font-display);
+  font-stretch: var(--sg-display-stretch);
+  color: var(--sg-text-1);
+}
+
+/* ---- ammo types: a tidy hairline list, name and value left, the box and Full right ---- */
+.mg3-guns .mg3-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sg-space-3);
+  grid-template-columns: none;
+}
+.mg3-guns .field.mg3-card.mg3-ammo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--sg-space-5);
+  row-gap: var(--sg-space-1);
+  padding: var(--sg-space-4) var(--sg-space-5);
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: none;
+}
+.mg3-guns .mg3-ammo .mg3-card-head { grid-column: 1; grid-row: 1; }
+.mg3-guns .mg3-ammo .mg3-name { font-size: var(--sg-text-body); line-height: 1.25; }
+.mg3-guns .mg3-ammo .mg3-now { grid-column: 1; grid-row: 2; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.mg3-guns .mg3-ammo .mg3-now .fig { font-size: var(--sg-text-body); font-weight: var(--sg-text-weight-strong); color: var(--sg-text-1); }
+.mg3-guns .mg3-ammo .inputs {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  flex-wrap: nowrap;
+  gap: var(--sg-space-2) var(--sg-space-3);
+}
+.mg3-guns .mg3-ammo .inputs .cell > label {
+  font-size: var(--sg-text-label);
+  color: var(--sg-text-2);
+}
+.mg3-guns .mg3-ammo .inputs .cell input[type="number"] {
+  border-radius: var(--sg-radius-sm);
+  flex: 0 1 6rem;
+}
+.mg3-guns .mg3-ammo .inputs .btn.small { border-radius: var(--sg-radius-sm); }
+.mg3-guns .mg3-ammo .help {
+  grid-column: 1 / -1;
+  margin-top: var(--sg-space-1);
+  font-size: var(--sg-text-label);
+  color: var(--sg-text-3);
+}
+.mg3-guns .mg3-ammo .mg3-wait { grid-column: 1 / -1; }
+
+/* changed ammo row: a quiet coral edge from the token, no coloured glow */
+.mg3-guns .mg3-card.mg3-ammo:has(.cell.changed) {
+  border-color: color-mix(in srgb, var(--sg-coral) 55%, var(--sg-line-2));
+  box-shadow: inset 2px 0 0 var(--sg-coral);
+}
+
+/* ---- page disclosures (weapons carried, missing ammo, how it works, more guns): quiet hairline rows,
+   chevron on the right, like the Money folds. Only the page-level folds, not the gun type groups. ---- */
+.mg3-guns > .exp-fold,
+.mg3-guns .mg3-carried,
+.mg3-guns .guns > .mg3-about,
+.mg3-guns .guns-exp,
+.mg3-guns .mg3-cant {
+  border-top: 1px solid var(--sg-line-1);
+  margin: var(--sg-space-3) 0 0;
+}
+.mg3-guns > .exp-fold > summary,
+.mg3-guns .mg3-carried > summary,
+.mg3-guns .guns-exp > summary,
+.mg3-guns .mg3-cant > summary {
+  gap: var(--sg-space-3);
+  min-height: 0;
+  padding: var(--sg-space-4) var(--sg-space-1);
+  color: var(--sg-text-1);
+  font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.3 var(--sg-font-text);
+}
+/* move the disclosure caret to the right end and quiet its colour */
+.mg3-guns > .exp-fold > summary .pm-text,
+.mg3-guns .mg3-carried > summary .pm-text,
+.mg3-guns .guns-exp > summary .pm-text,
+.mg3-guns .mg3-cant > summary .pm-text { order: 1; }
+.mg3-guns > .exp-fold > summary::before,
+.mg3-guns .mg3-carried > summary::before,
+.mg3-guns .guns-exp > summary::before,
+.mg3-guns .mg3-cant > summary::before {
+  order: 2;
+  margin-inline: auto 0;
+  border-color: var(--sg-text-3);
+}
+
+/* the "How adding guns works" fold under the Add guns head, same quiet row */
+.mg3-guns .guns > .mg3-about { margin: 0; }
+.mg3-guns .guns > .mg3-about > summary {
+  min-height: 0;
+  padding: var(--sg-space-4) var(--sg-space-1);
+  color: var(--sg-text-1);
+  font-weight: var(--sg-text-weight-strong);
+}
+.mg3-guns .guns > .mg3-about > summary .icon { order: 2; margin-inline-start: auto; color: var(--sg-text-3); }
+.mg3-guns .guns > .mg3-about > summary > span { order: 1; }
+
+/* count badges stay quiet and neutral (coral is saved for the action and the active state) */
+.mg3-guns .mg3-count {
+  background: var(--sg-surface-2);
+  color: var(--sg-text-2);
+}
+
+/* ---- Add guns: a secondary section, parted by a hairline, with a calm head ---- */
+.mg3-guns .group.guns {
+  margin-top: var(--sg-space-7);
+  padding-top: var(--sg-space-6);
+  border-top: 1px solid var(--sg-line-1);
+}
+.mg3-guns .guns > .section-head { align-items: flex-start; }
+.mg3-guns .guns > .section-head > h2 {
+  font: var(--sg-display-weight) var(--sg-text-h3) / var(--sg-leading-heading) var(--sg-font-display);
+  font-stretch: var(--sg-display-stretch);
+  color: var(--sg-text-1);
+}
+.mg3-guns .guns > .section-head .mg3-lead { color: var(--sg-text-2); font-size: var(--sg-text-body); }
+
+/* search box, start the real content sooner */
+.mg3-guns .guns-find { margin-block: var(--sg-space-4) var(--sg-space-3); }
+
+/* ---- gun tiles: flat token selection, no lift, no coloured glow ---- */
+.mg3-guns .weapons.guns li.on {
+  border-color: var(--sg-coral);
+  background: color-mix(in srgb, var(--sg-coral) 12%, var(--sg-surface-1));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sg-coral) 40%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mg3-guns .weapons.guns li:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--sg-line-2);
+    background: var(--sg-surface-2);
+  }
+}
+
+/* missing-ammo picker chips use the same flat token selection */
+.mg3-guns .cons li.on {
+  border-color: var(--sg-coral);
+  background: color-mix(in srgb, var(--sg-coral) 10%, var(--sg-surface-1));
+}
+.mg3-guns .cons li.on .n,
+.mg3-guns .cons li.on .was { color: var(--sg-coral); }
+
+/* ---- narrow screens: stack each ammo box under its name and value ---- */
+@media (max-width: 30rem) {
+  .mg3-guns .field.mg3-card.mg3-ammo { grid-template-columns: minmax(0, 1fr); }
+  .mg3-guns .mg3-ammo .inputs { grid-column: 1; grid-row: auto; flex-wrap: wrap; }
+}

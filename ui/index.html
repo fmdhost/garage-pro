@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#100f27">
+  <meta name="theme-color" content="#0a0a0e">
   <meta name="referrer" content="no-referrer">
   <title>Garage Pro</title>
   <link rel="icon" href="art/garagepro-icon.svg" type="image/svg+xml">
@@ -12,6 +12,19 @@
   <link rel="preload" href="fonts/archivo-display.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="redesign/money.css">
+  <link rel="stylesheet" href="redesign/guns.css">
+  <link rel="stylesheet" href="redesign/garage.css">
+  <link rel="stylesheet" href="redesign/completion.css">
+  <link rel="stylesheet" href="redesign/npcswap.css">
+  <link rel="stylesheet" href="redesign/body.css">
+  <link rel="stylesheet" href="redesign/world.css">
+  <link rel="stylesheet" href="redesign/stats.css">
+  <link rel="stylesheet" href="redesign/teleport.css">
+  <link rel="stylesheet" href="redesign/misc.css">
+  <link rel="stylesheet" href="redesign/wardrobe.css">
+  <link rel="stylesheet" href="redesign/send.css">
+  <link rel="stylesheet" href="redesign/system.css">
   <!-- colour-vision.css: optional interface colours for colour vision and high contrast (Colours in the top bar) -->
   <link rel="stylesheet" href="colour-vision.css">
   <!-- appearance.css: the optional light theme and larger text sizes (Display in the top bar) -->
@@ -28,6 +41,8 @@
   <script type="importmap">{"imports": {"three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/"}}</script>
   <!-- boot-check.js first, not deferred: stand-ins for older Safari, and the card that says why the page stayed empty -->
   <script src="boot-check.js"></script>
+  <!-- nav-choice.js next, not deferred: the chosen navigation treatment (data-nav) is on <html> before the page is drawn -->
+  <script src="nav-choice.js"></script>
   <!-- colour-vision.js next, not deferred: a chosen set of colours is on <html> before the page is drawn -->
   <script src="colour-vision.js"></script>
   <!-- appearance.js next, not deferred: a chosen theme and text size are on <html> before the page is drawn -->
@@ -169,40 +184,50 @@
   <!-- sprite:end -->
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast" id="mast">
-    <div class="mast-art" aria-hidden="true"><img class="mast-img" alt="" width="1600" height="900" decoding="async"><img class="mast-img" alt="" width="1600" height="900" decoding="async"></div>
-    <div class="mast-row">
+    <div class="mast-art" aria-hidden="true" hidden><img class="mast-img" alt="" width="1600" height="900" decoding="async"><img class="mast-img" alt="" width="1600" height="900" decoding="async"></div>
+    <div class="nav-top">
       <a class="brand" href="./">
         <img src="art/garagepro-wordmark.svg" alt="Garage Pro" width="192" height="30">
         <span class="brand-sub">Story saves for GTA VI on PS5</span>
       </a>
-      <div class="mast-side">
-        <div class="status" id="status" aria-live="polite"></div>
-        <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
-        <button class="mast-pill cv-pill" id="cv-pill" type="button" aria-haspopup="dialog" title="Colours"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="mast-pill-label">Colours</span></button>
-        <button class="mast-pill ap-pill" id="ap-pill" type="button" aria-haspopup="dialog" title="Display"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="mast-pill-label">Display</span></button>
-        <button class="mast-pill find-pill" id="find-pill" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Find a feature</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
+      <button class="mast-pill find-pill" id="find-pill" type="button" data-act="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="mast-pill-label">Find a feature</span><kbd class="find-kbd" aria-hidden="true" data-no-i18n>/</kbd></button>
+      <nav class="route" id="route" aria-label="Steps"><p class="route-eyebrow" aria-hidden="true">Steps</p><ol class="steps"></ol><span class="sun" aria-hidden="true"></span></nav>
+    </div>
+    <div class="nav-bottom">
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="nav-links">
         <button class="mast-pill" id="help-pill" type="button" data-act="go" data-view="help"><svg class="icon icon--flip" aria-hidden="true"><use href="#i-help"/></svg>Help</button>
         <button class="mast-pill" id="discord-pill" type="button" data-act="go" data-view="discord" title="Join Discord"><svg class="icon" aria-hidden="true"><use href="#i-discord"/></svg><span class="mast-pill-label">Join Discord</span></button>
         <button class="mast-pill" id="support-pill" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="mast-pill-label">Support</span></button>
         <a class="mast-pill" id="vip-pill" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip" aria-label="Get VIP on the Save Garage Discord" title="Get VIP on the Save Garage Discord"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg><span class="mast-pill-label" data-no-i18n>VIP</span></a>
+      </div>
+      <div class="nav-prefs">
+        <button class="mast-pill cv-pill" id="cv-pill" type="button" aria-haspopup="dialog" title="Colours"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="mast-pill-label">Colours</span></button>
+        <button class="mast-pill ap-pill" id="ap-pill" type="button" aria-haspopup="dialog" title="Display"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"/></svg><span class="mast-pill-label">Display</span></button>
         <label class="lang" data-no-i18n><svg class="icon" aria-hidden="true"><use href="#i-language"/></svg><select id="lang" aria-label="Language"></select></label>
       </div>
+      <div class="nav-foot">
+        <button class="mast-pill" id="update-pill" type="button" data-act="update-open" aria-haspopup="dialog" hidden></button>
+        <span id="version"></span>
+        <details class="foot-qr" id="foot-qr" hidden><summary>Open on another device</summary><div class="foot-qr-body"></div></details>
+        <button class="link" id="quit" type="button" hidden>Quit Save Garage</button>
+        <div class="update" id="update" role="group" aria-label="Updates" hidden><span class="upd-status" id="update-status" role="status"></span><span class="upd-actions" id="update-actions"></span></div>
+      </div>
     </div>
-    <nav class="route" id="route" aria-label="Steps"><ol class="steps"></ol><span class="sun" aria-hidden="true"></span></nav>
   </header>
-  <main id="main" tabindex="-1"><noscript>Garage Pro needs JavaScript.</noscript></main>
+  <div class="shell-main">
+    <main id="main" tabindex="-1"><noscript>Garage Pro needs JavaScript.</noscript></main>
+    <footer class="foot">
+        <p class="gp-credit" data-no-i18n><span><b>Garage Pro</b> by <span class="gp-by">Fahad</span></span><a class="link" href="packs.html">Packs and kits</a><a class="link" href="search.html">Search a save</a><a class="link" href="compare.html">Compare saves</a><a class="link" href="health.html">Save health check</a><a class="link gp-new" id="gp-whatsnew" href="whatsnew.html">What's new in Garage Pro</a></p>
+        <p class="credit fork-note" data-no-i18n><b>Garage Pro</b> is a modified version of Save Garage, not the official release. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</p>
+      <p class="credit">GTA VI artwork © Rockstar Games. Save Garage is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive. <button class="link" type="button" data-act="go" data-view="credits">Credits</button></p>
+      <div class="foot-row">
+        <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n data-keep-name>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty. <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and official releases</a> <button class="link support-link" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Support the project</button> <a class="support-link vip-link" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg>Get VIP</a></span></span>
+      </div>
+    </footer>
+  </div>
   <div class="pending" id="pending" role="region" aria-labelledby="pending-title" hidden></div>
   <div class="passed" id="passed" hidden role="status" aria-live="assertive"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <footer class="foot">
-    <p class="gp-credit" data-no-i18n><span><b>Garage Pro</b> by <span class="gp-by">Fahad</span></span><a class="link" href="packs.html">Packs and kits</a><a class="link" href="search.html">Search a save</a><a class="link" href="compare.html">Compare saves</a><a class="link" href="health.html">Save health check</a><a class="link gp-new" id="gp-whatsnew" href="whatsnew.html">What's new in Garage Pro</a></p>
-    <p class="credit fork-note" data-no-i18n><b>Garage Pro</b> is a modified version of Save Garage, not the official release. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</p>
-    <p class="credit">GTA VI artwork © Rockstar Games. Save Garage is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive. <button class="link" type="button" data-act="go" data-view="credits">Credits</button></p>
-    <div class="foot-row">
-      <span><span id="connection-note">Runs on your own computer. Your PS5 talks to it over your home network.</span><br><span class="legal"><span data-no-i18n data-keep-name>Save Garage © 2026 NotHGM.</span> Free software under the GNU GPL v3, with no warranty. <a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>Source and official releases</a> <button class="link support-link" type="button" data-act="support" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Support the project</button> <a class="support-link vip-link" href="https://savegarage.dev/vip" target="_blank" rel="noopener noreferrer" data-act="vip"><svg class="icon" aria-hidden="true"><use href="#i-gem"/></svg>Get VIP</a></span></span>
-      <span class="foot-actions"><details class="foot-qr" id="foot-qr" hidden><summary>Open on another device</summary><div class="foot-qr-body"></div></details><button class="link" type="button" data-act="go" data-view="help">Help</button><span id="version"></span><button class="link" id="quit" type="button" hidden>Quit Save Garage</button></span>
-      <div class="update" id="update" role="group" aria-label="Updates" hidden><span class="upd-status" id="update-status" role="status"></span><span class="upd-actions" id="update-actions"></span></div>
-    </div>
-  </footer>
 </body>
 </html>

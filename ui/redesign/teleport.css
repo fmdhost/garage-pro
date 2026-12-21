@@ -1,0 +1,133 @@
+/* 1.67.0 Teleport and Missions pages, rebuilt to the approved Money look. Tokens only, so light mode, dark mode and
+   the colour-vision palettes all adapt; no hardcoded colour, no gradient, no gamey theming. Both pages are calm centred
+   columns with a sentence-case head (shared .mx-head, styled by money.css). The self-contained 3D map widget
+   (.lm3, ui/map3d/map3d.css) is left untouched: only its .tp3d container is styled here. One coral accent, used
+   sparingly for the active floor, the chosen spot and the mission you are up to. */
+
+/* ======================= Teleport ======================= */
+
+.tp-page.mx-page { max-width: 64rem; }
+
+/* the map: one elevated surface, right-sized so the heading, the map and the controls read together instead of the
+   map swallowing the screen. The widget inside fills it; its internals are not touched. */
+.tp-page .tp3d {
+  height: clamp(20rem, 46vh, 30rem);
+  margin-top: var(--sg-space-4);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  box-shadow: var(--sg-elev-1);
+  background: var(--sg-surface-sunken);
+  overflow: hidden;
+}
+.tp-page .tp3d .lm3 { border-radius: 0; }
+@media (max-width: 52rem) { .tp-page .tp3d { height: clamp(18rem, 56vh, 26rem); } }
+
+/* the "only Jason/Lucia moves" warning: a quiet note, not a heavy band */
+.tp-page .st3-trap { margin-top: var(--sg-space-4); color: var(--sg-text-2); font-size: var(--sg-text-small); }
+
+/* the two columns under the map: the marker readout and the named spots, as tidy padded panels */
+.tp-page .tp3d-under { gap: var(--sg-space-4); align-items: start; margin-top: var(--sg-space-5); }
+.tp-page .st3-tp .tp-read,
+.tp-page .st3-tp .tp-spots {
+  padding: var(--sg-space-5);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  background: var(--sg-surface-1);
+  box-shadow: var(--sg-elev-1);
+}
+.tp-page .st3-tp .tp-read h3,
+.tp-page .st3-tp .tp-spots h3 { margin: 0 0 var(--sg-space-2); font-size: var(--sg-text-body); }
+.tp-page .st3-tp .tp-spots .note { margin-top: 0; }
+
+/* the floor picker: a calm segmented pill, coral (not the sunset gradient) on the active floor */
+.tp-page .st3-level { border: 1px solid var(--sg-line-2); }
+.tp-page .tp-level input:checked + span,
+.tp-page .st3-level input:checked + span {
+  background: var(--sg-accent-solid);
+  color: var(--sg-text-on-accent);
+}
+
+/* the named spots: a tidy padded list; the chosen one gets a quiet coral edge, not a gradient border */
+.tp-page .st3-tp .tp-list { max-height: 18rem; gap: var(--sg-space-1); }
+.tp-page .tp-spot { padding: var(--sg-space-2) var(--sg-space-3); border-radius: var(--sg-radius-sm); }
+.tp-page .tp-spot[aria-pressed="true"] { border-color: var(--sg-accent-solid); background: var(--sg-surface-2); }
+
+/* the help folds at the foot: pulled into one tight, quiet tail so the page ends cleanly */
+.tp-page .st3-tp + details.st3-fold { margin: var(--sg-space-4) 0 0; }
+.tp-page .tp-custom { margin-top: var(--sg-space-3); }
+.tp-page .st3-tp details.st3-fold.other-save { margin-bottom: 0; }
+
+/* flat, aligned focus everywhere on the page */
+.tp-page .tp-spot:focus-visible,
+.tp-page [data-tp]:focus-visible,
+.tp-page .tp-custom summary:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+
+/* ======================= Missions ======================= */
+
+.ms-page.mx-page { max-width: 64rem; }
+
+/* the hero is the focal element: ONE calm elevated surface. The gamey dusk sky, the horizon glow and the neon chapter
+   number are dropped; real loading-screen art (ms-hero-art img) still shows under a quiet scrim when it loads. */
+.ms-page .ms-hero {
+  min-height: clamp(11rem, 18vw, 15rem);
+  padding: var(--sg-space-5);
+  margin-block-end: var(--sg-space-5);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  background: var(--sg-surface-1);
+  box-shadow: var(--sg-elev-1);
+}
+/* no photo background behind the theme-flipping hero text (it can't stay readable in both light and dark); the chapter
+   identity is carried by the eyebrow and the progress ring. The loading-screen art stays on the mission cards below. */
+.ms-page .ms-hero-art { display: none; }
+.ms-page .ms-hero-b { text-shadow: none; }
+.ms-page .ms-dial { text-shadow: none; }
+.ms-page .ms-dial-l { background: none; padding: 0; color: var(--sg-text-3); }
+
+/* the chapter road: tidy text chips, no art thumbnails, no glow; a coral bar for progress and a coral edge for the
+   selected chapter */
+.ms-page .ms-road { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sg-space-3); margin-block-end: var(--sg-space-5); }
+.ms-page .ms-stop-art { display: none; }
+.ms-page .ms-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sg-space-1);
+  padding: var(--sg-space-3) var(--sg-space-4);
+  border-radius: var(--sg-radius-md);
+}
+.ms-page .ms-stop-t,
+.ms-page .ms-stop-c { padding-inline: 0; }
+.ms-page .ms-stop-c { font-size: 1.125rem; }
+.ms-page .ms-here,
+.ms-page .ms-ok { position: static; padding: .1rem .5rem; }
+.ms-page .ms-here { background: color-mix(in srgb, var(--sg-coral) 14%, transparent); color: var(--sg-coral); }
+.ms-page .ms-ok { background: color-mix(in srgb, var(--sg-ok) 16%, transparent); color: var(--sg-sign-green-text); }
+.ms-page .ms-stop-bar { width: 100%; margin: var(--sg-space-1) 0 0; }
+.ms-page .ms-stop-bar i { background: var(--sg-accent-solid); }
+.ms-page .ms-stop[aria-selected="true"] { border-color: var(--sg-accent-solid); box-shadow: var(--sg-elev-1); }
+
+.ms-page .ms-ch-head { margin-block-end: var(--sg-space-3); }
+.ms-page .ms-ch-head .ms-ch-t { font-size: 1.0625rem; }
+.ms-page .ms-tools { margin-block-end: var(--sg-space-4); gap: var(--sg-space-2) var(--sg-space-3); }
+
+/* the mission cards stay tidy cards, but the bands are calmed: a flat strip, a quiet chapter number, no neon glow.
+   A slim banner keeps real loading-screen art; the up-next card is marked with a single coral edge. */
+.ms-page .ms-grid { gap: var(--sg-space-4); }
+.ms-page .ms-band,
+.ms-page .ms-card.is-done .ms-band,
+.ms-page .ms-card.is-next .ms-band { background: var(--sg-surface-2); height: 3.5rem; }
+.ms-page .ms-band-n { -webkit-text-stroke-color: var(--sg-line-2); filter: none; font-size: 2.5rem; }
+.ms-page .ms-card.is-done .ms-band-n { -webkit-text-stroke-color: var(--sg-text-3); filter: none; }
+.ms-page .ms-card.is-next .ms-band-n { -webkit-text-stroke-color: var(--sg-accent-solid); }
+.ms-page .ms-band.has-pic { height: 5.25rem; aspect-ratio: auto; }
+.ms-page .ms-band.has-pic .ms-band-n { font-size: 2.25rem; }
+.ms-page .ms-card.is-next { border-color: var(--sg-accent-solid); box-shadow: var(--sg-elev-1); }
+.ms-page .ms-card-b { gap: var(--sg-space-2); padding: var(--sg-space-3) var(--sg-space-4) var(--sg-space-4); }
+.ms-page .ms-card-t { font-size: var(--sg-text-h3); }
+
+@media (min-width: 70rem) { .ms-page .ms-grid { grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); } }
+
+/* the tail: the how-it-reads fold and the credit, pulled in tight and quiet */
+.ms-page .ms-how { margin-block-start: var(--sg-space-5); }
+.ms-page .ms-credit { margin-block-start: var(--sg-space-4); }

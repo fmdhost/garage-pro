@@ -1,0 +1,177 @@
+/* 1.67.0 Send back / transfer screen. Match the approved Money look on the app's own tokens only
+   (light, dark and the colour-vision palettes all keep working, so never a hardcoded colour).
+   The live job box (the CI pipeline, the GarlicSaves -> Velocity -> Save Garage service rail, the
+   File X of Y progress, the waiting/queue explanation and the step strip) is the focal surface: one
+   calm elevated card, a big current status, then tidy details. One accent (coral) marks the active
+   thing and nothing else. Scoped to the Send back step (.st3-body) so it cannot leak to other pages. */
+
+/* ---- the pipeline's status palette, remapped onto adaptive tokens so every theme follows ----
+   coral is the one accent: it means "the thing happening now" (running badge, active rail node,
+   current pipeline step, the progress fill). Passed/waiting/failed keep the shared sign colours. */
+.st3-body .pl-job {
+  --pp-ok: var(--sg-ok);
+  --pp-run: var(--sg-accent-solid);
+  --pp-wait: var(--sg-wait);
+  --pp-fail: var(--sg-bad);
+  --pp-off: var(--sg-text-3);
+  gap: var(--sg-space-5);
+}
+
+/* the badge tints used hardcoded rgb: mix the token colour instead, so they adapt */
+.st3-body .pl-b-passed  { background: color-mix(in oklab, var(--sg-ok) 12%, transparent); }
+.st3-body .pl-b-running { background: color-mix(in oklab, var(--sg-accent-solid) 14%, transparent); }
+.st3-body .pl-b-pending { background: color-mix(in oklab, var(--sg-wait) 14%, transparent); }
+.st3-body .pl-b-failed  { background: color-mix(in oklab, var(--sg-bad) 12%, transparent); }
+
+/* ---- header: a quiet status row (badge, what it is, elapsed), then the big current-step title ---- */
+.st3-body .pl-job .pl-head {
+  align-items: center;
+  gap: var(--sg-space-2) var(--sg-space-3);
+  padding-bottom: var(--sg-space-3);
+  border-bottom: 1px solid var(--sg-line-1);
+}
+.st3-body .pl-job .pl-kind {
+  font-size: var(--sg-text-label);
+  font-weight: var(--sg-text-weight-strong);
+  letter-spacing: var(--sg-tracking-label);
+  color: var(--sg-text-2);
+}
+.st3-body .pl-job .pl-time {
+  font-size: var(--sg-text-small);
+  color: var(--sg-text-3);
+  font-variant-numeric: tabular-nums;
+}
+.st3-body .pl-job .pl-head .stage {
+  margin-top: var(--sg-space-2);
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h3);
+  line-height: var(--sg-leading-heading);
+  letter-spacing: var(--sg-tracking-display);
+  color: var(--sg-text-1);
+}
+.st3-body .pl-badge { border-radius: var(--sg-radius-pill); }
+
+/* the time hint under the head: a calm, muted line */
+.st3-body .pl-job .st3-time { color: var(--sg-text-3); font-size: var(--sg-text-small); margin: 0; }
+
+/* ---- the progress facts (File X of Y, time to go): a clean tabular line, no clutter ---- */
+.st3-body .pl-job > .detail {
+  font-size: var(--sg-text-small);
+  color: var(--sg-text-2);
+  max-width: none;
+}
+.st3-body .pl-job > .detail .m,
+.st3-body .pl-job .crypto .m { font-variant-numeric: tabular-nums; color: var(--sg-text-2); }
+.st3-body .pl-job > .detail.eta { color: var(--sg-text-2); font-weight: var(--sg-text-weight-strong); }
+.st3-body .pl-job > .detail.eta small { font-weight: 400; color: var(--sg-text-3); margin-inline-start: var(--sg-space-2); }
+
+/* ---- the crypt-service rail (GarlicSaves -> Velocity -> Save Garage): flat, one clear active node,
+   a tidy marker that slides on hand-off. Sits at the top of a calm "what the service is doing" card. ---- */
+.st3-body .pl-job .crypto {
+  margin: 0;
+  padding: var(--sg-space-4);
+  background: var(--sg-surface-2);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md);
+  color: var(--sg-text-2);
+  font-size: var(--sg-text-small);
+  line-height: 1.5;
+  max-width: none;
+}
+.st3-body .pl-job .crypto > span:first-of-type { color: var(--sg-text-1); font-weight: var(--sg-text-weight-strong); }
+.st3-body .pl-job .crypto > div { margin-top: var(--sg-space-2); color: var(--sg-text-3); }
+.st3-body .pl-job .crypto > div strong { color: var(--sg-text-2); }
+
+.st3-body .pl-svc { margin: 0 0 var(--sg-space-3); padding: var(--sg-space-2) var(--sg-space-1) 0; }
+.st3-body .pl-svc-track { top: var(--sg-space-2); height: 3px; border-radius: var(--sg-radius-pill); background: var(--sg-surface-sunken); box-shadow: inset 0 0 0 1px var(--sg-line-1); }
+.st3-body .pl-svc-fill { border-radius: var(--sg-radius-pill); background: var(--sg-accent-solid); }
+/* a crisp solid node that sits cleanly ON the rail line (a ring in the card colour so it reads as a
+   node on the track, not a floating glowing dot) */
+.st3-body .pl-svc-dot {
+  top: var(--sg-space-2);
+  width: .8rem; height: .8rem; margin: -.4rem 0 0 -.4rem;
+  border-radius: 50%;
+  background: var(--sg-accent-solid);
+  box-shadow: 0 0 0 3px var(--sg-surface-2);
+}
+.st3-body .pl-svc-n { padding-top: var(--sg-space-4); font-size: var(--sg-text-label); color: var(--sg-text-3); }
+.st3-body .pl-svc-n.is-done { color: var(--sg-text-2); }
+.st3-body .pl-svc-n.is-active { color: var(--sg-text-1); font-weight: var(--sg-text-weight-strong); }
+.st3-body .pl-svc-own { gap: var(--sg-space-2); }
+.st3-body .pl-svc-own .pl-svc-dot { box-shadow: 0 0 0 3px var(--sg-surface-2); background: var(--sg-ok); }
+
+/* ---- waiting / queue cards (free-queue wait, Save Garage line, key gate, the GarlicSaves queue):
+   calm token surfaces, clear hierarchy (a strong title, a tabular waited line, then the plain-words why) ---- */
+.st3-body .pl-job .callout.queue-wait {
+  --tint: var(--sg-surface-2);
+  border-color: var(--sg-line-2);
+  border-radius: var(--sg-radius-md);
+  padding: var(--sg-space-4);
+  padding-inline-start: 2.6rem;
+}
+.st3-body .pl-job .callout.queue-wait > strong { display: block; margin-bottom: var(--sg-space-2); color: var(--sg-text-1); }
+.st3-body .pl-job .callout .detail .m { font-variant-numeric: tabular-nums; }
+
+/* the Save Garage "it's your turn" / "you're next" moments: coral, the one place it earns attention */
+.st3-body .pl-job .callout.line-turn,
+.st3-body .pl-job .line-next {
+  --tint: color-mix(in oklab, var(--sg-accent-solid) 8%, transparent);
+  border-color: color-mix(in oklab, var(--sg-accent-solid) 45%, var(--sg-line-2));
+}
+
+/* ---- the progress bar: a flat calm fill, no neon glow ---- */
+.st3-body .pl-job .bar {
+  height: 8px;
+  background: var(--sg-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--sg-line-1);
+}
+.st3-body .pl-job .bar span {
+  background: var(--sg-accent-solid);
+  box-shadow: none;
+}
+.st3-body .pl-job .bar:not(.fixed) span { width: 32%; }
+
+/* ---- the step strip (CI pipeline): tidy, the current step coral, done steps linked in green ---- */
+.st3-body .pl-job .stages.pl-pipe {
+  border-top: 1px solid var(--sg-line-1);
+  padding-top: var(--sg-space-4);
+  margin-top: var(--sg-space-1);
+}
+.st3-body .pl-job .stages.pl-pipe li { color: var(--sg-text-3); }
+.st3-body .pl-job .stages.pl-pipe .pl-pi { background: var(--sg-surface-1); }
+.st3-body .pl-job .stages.pl-pipe li.pl-st-passed { color: var(--sg-text-2); }
+.st3-body .pl-job .stages.pl-pipe li[aria-current] { color: var(--sg-text-1); }
+.st3-body .pl-job .stages.pl-pipe li .m { color: var(--sg-text-3); }
+
+/* ---- the "press the power button" note: a calm caution surface, not a gamey yellow box ---- */
+.st3-body .pl-job .power {
+  background: color-mix(in oklab, var(--sg-wait) 8%, var(--sg-surface-2));
+  border-color: color-mix(in oklab, var(--sg-wait) 40%, var(--sg-line-2));
+  border-radius: var(--sg-radius-md);
+  padding: var(--sg-space-4);
+}
+
+/* ---- quiet supporting notes inside the job: the awake note, the queue note, the alerts switch ---- */
+.st3-body .pl-job .queue-note,
+.st3-body .pl-job .awake-note,
+.st3-body .pl-job .close-ok,
+.st3-body .pl-job .no-play { color: var(--sg-text-3); font-size: var(--sg-text-small); }
+.st3-body .pl-job .job-alerts { margin-top: var(--sg-space-1); }
+.st3-body .pl-job .row { margin-top: var(--sg-space-1); }
+
+/* ---- the send-prep step strip cards ("Preparing the transfer" / "Your save is ready to send"):
+   keep the clean callout, comfortable padding, consistent with the rest ---- */
+.st3-body .callout.send-prep {
+  border-radius: var(--sg-radius-md);
+  padding: var(--sg-space-4);
+  padding-inline-start: 2.6rem;
+}
+.st3-body .callout.send-prep > strong { display: block; color: var(--sg-text-1); }
+
+/* 390px and narrow: the pipeline step strip is already a vertical list under 640px; keep the head calm */
+@media (max-width: 420px) {
+  .st3-body .pl-job .pl-head .stage { font-size: var(--sg-text-h3); }
+  .st3-body .pl-job .crypto { padding: var(--sg-space-3); }
+}

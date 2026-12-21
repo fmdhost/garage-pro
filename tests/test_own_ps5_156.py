@@ -22,11 +22,11 @@ sys.path[:0] = [str(HERE), str(ROOT / 'engine')]
 import app  # noqa: E402
 import garlic  # noqa: E402
 import localworker  # noqa: E402
+import poolrouting  # noqa: E402
 import relayworker  # noqa: E402
 from fake_helper import HELLO, Helper, closed_port  # noqa: E402
 from test_backup_service import post  # noqa: E402
 from test_key_backup import LOCAL, REMOTE, FakeRelayKeys, ask, slow_garlic  # noqa: E402
-from appsource import app_source  # Garage Pro: app.py plus the sections moved out of it
 
 TOKEN = 'ab' * 32
 OWN = b'O' * 40
@@ -48,10 +48,7 @@ class AppCase(unittest.TestCase):
         saved = snapshot()
         self.patches = [patch.object(app, 'DATA', self.data), patch.dict(app.CFG, {}, clear=True),
                         patch.dict(app.RELAY, {'r': None}), patch.dict(app.OWN_CHECK, {'result': None, 'at': None, 'setting': None}),
-                        patch.dict(app.JOB, {'status': 'idle', 'log': []}), patch.dict(app.OWN_STATS),
-                        # Garage Pro: this file is the 1.56.0 order (own worker, GarlicSaves, backup); Velocity (default
-                        # on since 1.65.0) and the pool fold in behind it and have their own tests (test_velocityfail_165)
-                        patch.object(app, 'VELOCITY_CRYPT', None), patch.object(app, 'POOL_CRYPT', None)]
+                        patch.dict(app.JOB, {'status': 'idle', 'log': []}), patch.dict(app.OWN_STATS)]
         for p in self.patches:
             p.start()
         self.addCleanup(self.tmp.cleanup)
@@ -241,6 +238,7 @@ class Order(AppCase):
     """Who is asked, in order: the user's worker ("first"), GarlicSaves, then Save Garage's relay (backup switch on).
     With "busy" the worker takes the relay's place, as before 1.56.0; with none, nothing changes."""
 
+    @patch.object(app, 'VELOCITY_CRYPT', None)       # the byte-for-byte #200 shape: Velocity folds a chain in (below)
     def test_no_worker_builds_what_it_did_before(self):
         self.official()
         b = app.build_backends()
@@ -262,7 +260,11 @@ class Order(AppCase):
         self.use({'mode': 'local', 'host': '192.168.1.50', 'use': 'first'})
         self.assertIs(app.W.primary, app.OWN)
         side = app.W.fallback
-        self.assertTrue(isinstance(side, garlic.FailoverGarlic) and side.primary is app.G and side.fallback is app.BACKUP)
+        # behind GarlicSaves: the Velocity failover (velocityfail-165) then the maintainer backup, folded into one
+        # poolrouting.CryptChain, so the backup is the chain's last member (not the bare fallback it was before Velocity)
+        self.assertTrue(isinstance(side, garlic.FailoverGarlic) and side.primary is app.G)
+        self.assertIsInstance(side.fallback, poolrouting.CryptChain)
+        self.assertIs(side.fallback.members[-1].service, app.BACKUP)
         self.assertIsInstance(app.BACKUP, relayworker.RelayCrypto)
         self.assertIsInstance(app.LOCAL_WORKER, relayworker.RelayWorker)
         self.assertTrue(app.own_first_now())
@@ -274,7 +276,11 @@ class Order(AppCase):
         self.assertIsNone(app.BACKUP)
         self.assertIs(app.LOCAL_WORKER, app.OWN)
         side = app.W.fallback
-        self.assertTrue(side.primary is app.G and side.fallback is app.OWN and side.allowed is None)
+        # behind GarlicSaves: the user's own console first, then the Velocity failover, folded into one
+        # poolrouting.CryptChain (so the own console is the chain's first member, and the gate is the chain's own)
+        self.assertTrue(side.primary is app.G and isinstance(side.fallback, poolrouting.CryptChain))
+        self.assertIs(side.fallback.members[0].service, app.OWN)
+        self.assertIs(side.allowed.__self__, side.fallback)      # the gate is the chain's own any_allowed
         with patch.object(app.G, 'key', 'k' * 32):
             self.assertFalse(app.own_first_now())
         with patch.object(app.G, 'key', None):                 # without a sign-in nothing else could: asked first
@@ -519,7 +525,7 @@ class WithoutSignIn(AppCase):
             self.assertIs(app.enc_backend(), app._CRYPTO_FALLBACK)
             with patch.object(app, 'same_subnet', return_value=True):
                 self.assertTrue(app.public_state()['ownPs5']['alone'])
-        src = app_source()
+        src = (ROOT / 'engine' / 'app.py').read_text('utf-8')
         self.assertIn('path in NEEDS_SIGNIN and not G.key and not own_alone()', src)
         js = (ROOT / 'ui' / 'app.js').read_text('utf-8')
         self.assertIn('!st.garlic.signedIn && !st.ownPs5?.alone', js)

@@ -110,7 +110,7 @@ class Wiring(unittest.TestCase):
         sheets = re.findall(r'<link rel="stylesheet" href="([^"?]+\.css)"', INDEX)
         self.assertEqual(sheets[sheets.index('appearance.css') + 1], 'themes.css', sheets)
         # no script of its own: ui/appearance.js, already loaded before the first frame, sets the palette
-        self.assertEqual(re.findall(r'<script\b[^>]*\bsrc="([^"?]+\.js)"', INDEX)[:3], ['boot-check.js', 'colour-vision.js', 'appearance.js'])
+        self.assertEqual(re.findall(r'<script\b[^>]*\bsrc="([^"?]+\.js)"', INDEX)[:4], ['boot-check.js', 'nav-choice.js', 'colour-vision.js', 'appearance.js'])
 
     def test_the_choices_and_the_keys(self):
         self.assertIn("var PALETTE_KEY = 'save-garage-palette';", JS)
@@ -420,7 +420,7 @@ class Custom(unittest.TestCase):
     def test_choosing(self):
         R = self.R
         self.assertEqual(R['afterChoose']['palette'], 'custom')
-        self.assertEqual(json.loads(R['afterChoose']['stored']), {'bg': '#100f27', 'surface': '#1a1734', 'accent': '#22aa88'})
+        self.assertEqual(json.loads(R['afterChoose']['stored']), {'bg': '#0a0a0e', 'surface': '#131319', 'accent': '#22aa88'})
         self.assertEqual(R['afterChoose']['kept'], 'custom')
         self.assertEqual(R['afterChoose']['a1'], '#22aa88')
         self.assertEqual(R['afterBad'], R['afterChoose']['stored'])                     # values that aren't colours: refused
@@ -429,7 +429,7 @@ class Custom(unittest.TestCase):
         self.assertEqual(R['ocean'], {'palette': 'ocean', 'vars': 0})
         self.assertEqual(R['afterReset'], {'palette': None, 'store': []})
         for k in ('damaged', 'notJson'):
-            self.assertEqual(R[k]['current'], {'bg': '#100f27', 'surface': '#1a1734', 'accent': '#fa2889'}, k)
+            self.assertEqual(R[k]['current'], {'bg': '#0a0a0e', 'surface': '#131319', 'accent': '#fa2889'}, k)
             self.assertIsNone(R[k]['store'], k)                                         # removed, so it can't come back
 
 

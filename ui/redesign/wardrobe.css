@@ -1,0 +1,298 @@
+/* 1.67.0 Wardrobe / "Clothes and outfits": restyled to the owner-approved Money look, on the app's own
+   design tokens only (so light mode, dark mode and the colour-vision themes all keep working, no hardcoded
+   colour). A calm centred page column, a Money-style head (status chip eyebrow + display title + one lead),
+   the sub-tabs as a clean chip row, the garment catalogue flattened to image + name tiles (no card chrome),
+   the outfit editor and saved-outfit rows tidied, and long help folded into the page's own disclosures.
+   One accent (coral) used sparingly for the active state, picked counts and focus. Scoped to the wardrobe
+   panel by its aria-labelledby so nothing leaks. It loads after styles.css, so these rules win over the
+   shared "1.67.0 wardrobe declutter" block there. No gradients, no texture, no card around every section. */
+
+/* ======== the page column: a centred, comfortably padded column (as .mx-page is on Money) ======== */
+#panel[aria-labelledby="tab-wardrobe"] {
+  max-width: 70rem;
+  margin-inline: auto;
+  padding-block: var(--sg-space-5) var(--sg-space-8);
+}
+
+/* ======== the head: a small status-chip eyebrow, a display sentence-case title, one calm lead ======== */
+#panel[aria-labelledby="tab-wardrobe"] > .section-head.wd3-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sg-space-2);
+  margin: 0 0 var(--sg-space-6);
+}
+#panel[aria-labelledby="tab-wardrobe"] > .wd3-head > .risk { order: 1; margin: 0; }
+#panel[aria-labelledby="tab-wardrobe"] > .wd3-head > h2 {
+  order: 2;
+  margin: 0;
+  font-family: var(--sg-font-display);
+  font-weight: var(--sg-display-weight);
+  font-stretch: var(--sg-display-stretch);
+  font-size: var(--sg-text-h2);
+  line-height: var(--sg-leading-heading);
+  letter-spacing: var(--sg-tracking-display);
+  color: var(--sg-text-1);
+}
+#panel[aria-labelledby="tab-wardrobe"] > .wd3-head > .wd3-lead {
+  order: 3;
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--sg-text-body);
+  line-height: 1.5;
+  color: var(--sg-text-2);
+}
+#panel[aria-labelledby="tab-wardrobe"] > .wd3-head > .wd3-fold { order: 4; margin-top: var(--sg-space-1); }
+
+/* ======== quiet step subheadings: "What do you want to do?", "Who?", "Space in this save" ======== */
+#panel[aria-labelledby="tab-wardrobe"] .wd3-step-h {
+  margin: var(--sg-space-6) 0 var(--sg-space-3);
+  font: var(--sg-text-weight-strong) var(--sg-text-body) / 1.3 var(--sg-font-text);
+  color: var(--sg-text-1);
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-who-row .wd3-step-h { margin-top: 0; }
+#panel[aria-labelledby="tab-wardrobe"] .wd3-what-h { margin-top: var(--sg-space-6); }
+
+/* ======== Experimental options: a quiet hairline row, not a boxed callout, no gradient ======== */
+#panel[aria-labelledby="tab-wardrobe"] .ga-exp-top.wd-exp-top {
+  margin: 0 0 var(--sg-space-5);
+  padding: var(--sg-space-4);
+  border: 1px solid var(--sg-line-1);
+  border-radius: var(--sg-radius-md);
+  background: var(--sg-surface-1);
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .ga-exp-top.wd-exp-top.is-on {
+  border-color: color-mix(in srgb, var(--sg-coral) 40%, var(--sg-line-2));
+  background: color-mix(in oklab, var(--sg-coral) 5%, var(--sg-surface-1));
+  box-shadow: inset 3px 0 0 var(--sg-coral);
+}
+
+/* ======== sub-tabs: a clean chip row (the declutter block already makes them chips; tidy the active) ====== */
+#panel[aria-labelledby="tab-wardrobe"] .ga-tabs.wd3-tabs {
+  gap: var(--sg-space-2);
+  margin: var(--sg-space-2) 0 var(--sg-space-5);
+  padding: 0;
+  background: none;
+  border: 0;
+  grid-template-columns: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .ga-tab.wd3-tab {
+  border: 1px solid var(--sg-line-2);
+  background: var(--sg-surface-1);
+}
+#panel[aria-labelledby="tab-wardrobe"] .ga-tab.wd3-tab.is-on {
+  border-color: var(--sg-coral);
+  background: color-mix(in oklab, var(--sg-coral) 10%, var(--sg-surface-1));
+}
+#panel[aria-labelledby="tab-wardrobe"] .ga-tab.wd3-tab .ga-tab-dot {
+  background: var(--sg-accent-solid);
+  color: var(--sg-text-on-accent);
+}
+
+/* ======== Who: keep the two compact chips, token-driven active state (no hardcoded glow) ========
+   The base portrait card forces a dark palette onto .wd-who-card (appearance.css) because it holds a
+   character photo. The declutter block strips that photo and makes it a flat chip, so in light mode the
+   forced-dark tokens read wrong. Re-inherit the real page theme from the parent (which keeps the correct
+   light/dark/colour-vision values), so the chip adapts like the rest of the page. Tokens only, no hex. */
+#panel[aria-labelledby="tab-wardrobe"] .wd3-who .wd-who-card {
+  color-scheme: inherit;
+  --sg-surface-1: inherit; --sg-surface-2: inherit; --sg-surface-3: inherit; --sg-surface-sunken: inherit;
+  --sg-text-1: inherit; --sg-text-2: inherit; --sg-text-3: inherit;
+  --sg-text-accent: inherit; --sg-text-projected: inherit;
+  --sg-line-1: inherit; --sg-line-2: inherit; --sg-line-control: inherit;
+  --sg-accent-solid: inherit; --sg-focus: inherit; --sg-elev-1: inherit; --sg-elev-2: inherit;
+  --sg-input-bg: inherit;
+  border: 1px solid var(--sg-line-2);
+  background: var(--sg-surface-1);
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-who .wd-who-card.is-on {
+  border-color: var(--sg-coral);
+  background: color-mix(in oklab, var(--sg-coral) 10%, var(--sg-surface-1));
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-who .wd-who-card .m.fig {
+  color: var(--sg-text-on-accent);
+  background: var(--sg-accent-solid);
+}
+
+/* ======== the per-part intro: a calm lead + its action, not a heavy boxed card ======== */
+#panel[aria-labelledby="tab-wardrobe"] .wd3-intro {
+  gap: var(--sg-space-3) var(--sg-space-4);
+  margin-bottom: var(--sg-space-5);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-intro-ic {
+  width: 2.1rem;
+  height: 2.1rem;
+  background: var(--sg-surface-2);
+  border: 1px solid var(--sg-line-1);
+  color: var(--sg-text-2);
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-intro-t {
+  font-size: var(--sg-text-body);
+  line-height: 1.5;
+  color: var(--sg-text-2);
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-intro-more {
+  border-top: 1px solid var(--sg-line-1);
+  padding-top: var(--sg-space-3);
+}
+
+/* ======== the stage wrapper (Saved outfits, Outfit editor): one calm elevated surface ======== */
+#panel[aria-labelledby="tab-wardrobe"] .wd-stage-card {
+  padding: var(--sg-space-5);
+  border: 1px solid var(--sg-line-2);
+  border-radius: var(--sg-radius-lg);
+  background: var(--sg-surface-1);
+  box-shadow: var(--sg-elev-1);
+}
+
+/* ======== the clothing layout: a tidy category rail + the catalogue ======== */
+#panel[aria-labelledby="tab-wardrobe"] .wd-cat {
+  border: 1px solid transparent;
+  background: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd-cat .n b { color: var(--sg-coral); }
+#panel[aria-labelledby="tab-wardrobe"] .wd-cat[aria-pressed="true"] {
+  color: var(--sg-text-1);
+  border-color: color-mix(in srgb, var(--sg-coral) 45%, var(--sg-line-2));
+  background: color-mix(in oklab, var(--sg-coral) 10%, transparent);
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd-cat[aria-pressed="true"] .wd-cat-l .icon { color: var(--sg-coral); }
+
+/* the search + actions row: input gets the small radius, the primary action keeps coral */
+#panel[aria-labelledby="tab-wardrobe"] .finder.wd-tools .search {
+  border-radius: var(--sg-radius-sm);
+  background: var(--sg-input-bg);
+  border: 1px solid var(--sg-input-border);
+}
+
+/* ======== the garment catalogue grid: FLAT image + name tiles, no card chrome (the biggest offender) ====== */
+#panel[aria-labelledby="tab-wardrobe"] .gg3-wlist {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--sg-space-4) var(--sg-space-3);
+}
+#panel[aria-labelledby="tab-wardrobe"] .gg3-wtile {
+  gap: var(--sg-space-2);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .gg3-pic {
+  border-radius: var(--sg-radius-md);
+  border: 1px solid var(--sg-line-1);
+  background: var(--sg-surface-sunken);
+}
+/* a picked garment: a quiet coral ring on the thumbnail, nothing gamey */
+#panel[aria-labelledby="tab-wardrobe"] .gg3-wtile.has-picks .gg3-pic {
+  border-color: var(--sg-coral);
+  box-shadow: inset 0 0 0 1px var(--sg-coral);
+}
+#panel[aria-labelledby="tab-wardrobe"] .gg3-nm {
+  font-size: var(--sg-text-small);
+  color: var(--sg-text-1);
+}
+#panel[aria-labelledby="tab-wardrobe"] .gg3-wtile .gg3-wsws { padding-top: 0; }
+
+/* ======== the Weapons grid cards: flatten the lift + gradient, token-driven picked state ======== */
+#panel[aria-labelledby="tab-wardrobe"] .wd-wcard {
+  border: 1px solid var(--sg-line-1);
+  background: var(--sg-surface-1);
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd-wcard.on {
+  border-color: var(--sg-coral);
+  background: color-mix(in oklab, var(--sg-coral) 8%, var(--sg-surface-1));
+  box-shadow: inset 0 0 0 1px var(--sg-coral);
+}
+@media (hover: hover) and (pointer: fine) {
+  #panel[aria-labelledby="tab-wardrobe"] .wd-wcard:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--sg-line-2);
+  }
+}
+/* the gun picker strip + banner: token-driven selection, no coloured gradient glow */
+#panel[aria-labelledby="tab-wardrobe"] .wd-gun-card.is-on {
+  border-color: var(--sg-coral);
+  background: color-mix(in oklab, var(--sg-coral) 10%, var(--sg-surface-1));
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd-gun-card.has-picks:not(.is-on) {
+  border-color: color-mix(in srgb, var(--sg-coral) 45%, var(--sg-line-2));
+}
+@media (hover: hover) and (pointer: fine) {
+  #panel[aria-labelledby="tab-wardrobe"] .wd-gun-card:not(.is-on):hover {
+    transform: none;
+    background: var(--sg-surface-2);
+    border-color: var(--sg-line-2);
+  }
+}
+
+/* icon/art rows (clothing & parts list, tattoos): keep flat, token-driven picked edge */
+#panel[aria-labelledby="tab-wardrobe"] .wd-list > li.on {
+  border-color: color-mix(in srgb, var(--sg-coral) 50%, var(--sg-line-2));
+}
+
+/* ======== Saved outfits: tidy cards, token picked state, no coloured glow ======== */
+#panel[aria-labelledby="tab-wardrobe"] .of-list.wd3-of-list { gap: var(--sg-space-3); }
+#panel[aria-labelledby="tab-wardrobe"] .of-card {
+  border: 1px solid var(--sg-line-1);
+  background: var(--sg-surface-1);
+}
+#panel[aria-labelledby="tab-wardrobe"] .of-card.on {
+  border-color: var(--sg-coral);
+  background: color-mix(in oklab, var(--sg-coral) 10%, var(--sg-surface-1));
+}
+#panel[aria-labelledby="tab-wardrobe"] .of-card.on .of-note { color: var(--sg-coral); }
+@media (hover: hover) and (pointer: fine) {
+  #panel[aria-labelledby="tab-wardrobe"] .of-card:not(.off):not(.on):hover {
+    border-color: var(--sg-line-2);
+    background: var(--sg-surface-2);
+  }
+}
+/* the story / "not from your parlours" rows: token picked state */
+#panel[aria-labelledby="tab-wardrobe"] .of-srow.on {
+  border-color: var(--sg-coral);
+  background: color-mix(in oklab, var(--sg-coral) 10%, var(--sg-surface-1));
+}
+
+/* ======== Outfit editor: token-driven slot + tile selection (no coloured glow) ======== */
+#panel[aria-labelledby="tab-wardrobe"] .w3e-slot.is-on {
+  border-color: var(--sg-coral);
+  background: color-mix(in oklab, var(--sg-coral) 10%, var(--sg-surface-1));
+}
+
+/* ======== long help + advanced: quiet hairline disclosure rows (reuse the page's own folds) ======== */
+#panel[aria-labelledby="tab-wardrobe"] .wd3-fold > summary {
+  color: var(--sg-text-1);
+  font-weight: var(--sg-text-weight-strong);
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-fold > summary .icon { color: var(--sg-text-3); }
+
+/* ======== "Space in this save": a quiet hairline-topped footer, flat stat tiles ======== */
+#panel[aria-labelledby="tab-wardrobe"] .wd3-foot {
+  margin-top: var(--sg-space-8);
+  padding-top: var(--sg-space-5);
+  border-top: 1px solid var(--sg-line-1);
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-sum .ga-stat {
+  background: var(--sg-surface-1);
+  border: 1px solid var(--sg-line-1);
+  box-shadow: none;
+}
+#panel[aria-labelledby="tab-wardrobe"] .wd3-sum .ga-stat .fig { font-variant-numeric: tabular-nums; }
+
+/* ======== narrow screens: keep the column breathing, nothing touches an edge ======== */
+@media (max-width: 48rem) {
+  #panel[aria-labelledby="tab-wardrobe"] { padding-inline: var(--sg-space-1); }
+  #panel[aria-labelledby="tab-wardrobe"] .gg3-wlist {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+  }
+}
