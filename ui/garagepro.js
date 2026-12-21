@@ -101,10 +101,11 @@
     nav.innerHTML = `<span class="gp-tools-title">${ar() ? 'الأدوات' : 'Tools'}</span>` +
       TOOLS.map(([href, ic, en, a]) => `<a class="gp-tool${href === 'whatsnew.html' ? ' gp-new' : ''}" href="${href}"${href === 'whatsnew.html' ? ' id="gp-whatsnew-bar"' : ''}>${icon(ic)}<span>${ar() ? a : en}</span></a>`).join('') +
       `<span class="gp-tools-keys" title="${ar() ? 'اختصارات' : 'Shortcuts'}"><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>6</kbd> ${ar() ? 'الخطوات' : 'steps'} · <kbd>Alt</kbd>+<kbd>K</kbd> ${ar() ? 'الأدوات' : 'tools'}</span>`;
-    // the masthead's last row (Save Garage 1.67.0 lays its children out as one sticky bar, ordered; garagepro.css gives
-    // this row order 12 and the full width): in the bar, so a step change that scrolls the page never slides it under
-    const mast = document.getElementById('mast');
-    if (mast) mast.append(nav); else route.after(nav);
+    // above the footer (Save Garage 1.67.0's masthead is one sticky bar, already at its height limit on small screens):
+    // out of the sticky bar, so it never covers the page or slides under it; on a wide screen with the new look it
+    // stands in the side bar instead (garagepro.css)
+    const foot = document.querySelector('.shell-main > .foot') || document.querySelector('.foot');
+    if (foot) foot.before(nav); else route.after(nav);
     lookButton(nav);
   }
 

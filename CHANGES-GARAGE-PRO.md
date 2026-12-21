@@ -272,7 +272,8 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   masthead; kept, with Garage Pro's credit and fork note.
 - 1.67.0 fixed the same 1.66.0 problems we had (exact own-look restore, the refusal words, the backend-order test): its
   engine/charlooks.py, engine/eyecolour.py and tests are taken, and our duplicate ERR words and their translations dropped.
-- The new look on 1.67.0: Tools after the masthead (now one sticky bar), the hero above #main (not in the sticky bar), the
+- The new look on 1.67.0: Tools above the footer (1.67.0's masthead is one sticky bar at its height limit; in the new
+  look's side bar on wide screens), the hero above #main (not in the sticky bar), the
   side bar's steps as a column (.steps is flex now), and the picture band over each place's .mx-head too.
 - Phone fix for Save Garage 1.67.0 (its own tests/test_appearance.py fails at 390px: side scroll, and find-pill over
   help-pill in Vietnamese): under 700px #route takes the full row and scrolls inside itself (garagepro.css), and
@@ -280,5 +281,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - The Tools bar on the page's own surface (Light and colour themes read); the side bar in the masthead's colour.
 - Tests that fail in Save Garage 1.67.0 itself, fixed: test_themes custom_live (the Custom default surface is #131319 since
   the redesign), test_winannounce_160 (the Windows socket stand-in has no recvmsg, as on Windows, since pairing reads with
-  recvmsg where it can, GitHub #549). test_autosavebig_157 scrolls the save list under the masthead before clicking (the
-  Tools bar moved it under the unsaved-changes bar); themes_browser.mjs holds animations still for its pixel comparison.
+  recvmsg where it can, GitHub #549). test_autosavebig_157 opens the save list and picks the save in the page (the
+  unsaved-changes bar, still rising, covers most of the window); themes_browser.mjs holds animations still for its pixel comparison.

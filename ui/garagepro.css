@@ -174,9 +174,9 @@ html { scroll-behavior: smooth; }
 /* ---------------------------------------------------------------- the Tools bar under the steps */
 .gp-tools {
   display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; max-width: var(--sg-page-max);
-  margin: 0; box-sizing: border-box; padding: .35rem .5rem; border-radius: 999px; border: 1px solid var(--sg-line-2, var(--gp-line));
-  /* the masthead's last row since Save Garage 1.67.0 (its children are ordered; the steps are 10) */
-  order: 12; flex: 1 1 100%;
+  margin: var(--sg-space-6, 2rem) auto var(--sg-space-3, .75rem); width: calc(100% - 2 * var(--sg-gutter, 1.5rem)); box-sizing: border-box;
+  padding: .35rem .5rem; border-radius: 999px; border: 1px solid var(--sg-line-2, var(--gp-line));
+  /* above the footer since Save Garage 1.67.0 (garagepro.js toolsBar) */
   background: var(--sg-surface-1); color: var(--sg-text-1);
   box-shadow: var(--gp-shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }

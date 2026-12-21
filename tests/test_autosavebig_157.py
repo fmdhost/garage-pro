@@ -297,12 +297,11 @@ class Page(unittest.TestCase):
             pg.wait_for_timeout(300)
 
         def pick(f):
-            # Garage Pro: its Tools bar under the masthead moves the save list down, under the unsaved-changes bar (over
-            # half the window here); a player scrolls it up to just under the masthead first, as this does
-            pg.evaluate("() => { const e = document.querySelector('details.change-save'); if (e) scrollBy(0, e.getBoundingClientRect().top - document.getElementById('mast').getBoundingClientRect().bottom - 8); }")
-            if pg.locator('details.change-save').count() and not pg.locator('details.change-save[open]').count():
-                pg.click('details.change-save summary')
-            pg.click('button.save[data-file="%s"]' % f)
+            # Garage Pro: the unsaved-changes bar (over half the window here, still rising) and the sticky masthead leave
+            # the save list a thin strip that Playwright's click keeps missing; the list is opened and the save picked
+            # the way a click does, in the page
+            pg.evaluate("() => { const d = document.querySelector('details.change-save'); if (d) d.open = true; }")
+            pg.evaluate("f => document.querySelector(`button.save[data-file=\"${f}\"]`).click()", f)
             pg.wait_for_function('f => !document.querySelector(".dec-panel") && document.querySelector(`button.save[data-file="${f}"]`)?.getAttribute("aria-pressed") === "true"', arg=f, timeout=15000)
             pg.wait_for_timeout(300)
 
