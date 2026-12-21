@@ -30,13 +30,22 @@ import savehealth
 
 
 def health_view(query):
-    """GET /api/health?file=<file>: (status, body). 404 no_slot when it isn't an open, decrypted save of this session."""
+    """GET /api/health?file=<file>[&edited=1]: (status, body). 404 no_slot when it isn't an open, decrypted save of this
+    session. edited=1 (Garage Pro, the Send step): the save as it would be sent, with the edits it has."""
     name = (query.get('file') or [''])[0]
     slot = slot_by_file(name) if STATE.get('session') else None
     if not slot:
         return 404, {'error': 'no_slot', 'missing': [name]}
-    out = savehealth.check(slot_bytes(slot))
-    return 200, dict(out, file=name, title=slot.get('title'))
+    b, edited = slot_bytes(slot), False
+    if (query.get('edited') or [''])[0] == '1' and slot.get('applied'):
+        try:
+            b, _ = savedit.apply(b, slot['applied'])
+            edited = True
+        except Exception as e:                  # edits that don't apply are a finding of their own
+            return 200, {'status': 'fail', 'ok': False, 'edited': True, 'file': name, 'title': slot.get('title'),
+                         'checks': [{'id': 'edits', 'status': 'fail', 'detail': str(e)[:200]}], 'counts': {'fail': 1}}
+    out = savehealth.check(b)
+    return 200, dict(out, file=name, title=slot.get('title'), edited=edited)
 
 
 # ---------------- Search a save (Garage Pro; engine/savesearch.py, docs/API.md "GET /api/search") ----------------
@@ -119,9 +128,17 @@ def gp_kit_view(query):
 
 
 def gp_kit_post(body):
-    """POST /api/gp/kits {"action": "save", "file", "name", "parts": [...]} | {"action": "delete", "id"}."""
+    """POST /api/gp/kits {"action": "save", "file", "name", "parts": [...]} | {"action": "delete", "id"}
+    | {"action": "export", "id"} -> {"code"} | {"action": "import", "code", "name"?}: a kit shared as a code."""
     body = body if isinstance(body, dict) else {}
     try:
+        if body.get('action') == 'export':
+            return 200, {'code': gppacks.to_code(GP_KITS.get(body.get('id')))}
+        if body.get('action') == 'import':
+            name, parts = gppacks.from_code(body.get('code'))
+            name = str(body.get('name') or '').strip() or name or 'Shared kit'
+            kit = GP_KITS.save(name, parts, source='code')
+            return 200, {'kit': {'id': kit['id'], 'name': kit['name']}, 'kits': GP_KITS.list()}
         if body.get('action') == 'delete':
             GP_KITS.delete(body.get('id'))
             return 200, {'kits': GP_KITS.list()}

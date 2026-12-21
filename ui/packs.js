@@ -121,9 +121,21 @@
       del.addEventListener('click', async () => {
         try { drawKits((await window.GP.postJSON('/api/gp/kits', {action: 'delete', id: k.id})).kits); } catch (e) { status(err(e), true); }
       });
+      const share = el('button', {type: 'button', className: 'cmp-swap'}, t('kitShare'));
+      share.addEventListener('click', async () => {
+        try {
+          const {code} = await window.GP.postJSON('/api/gp/kits', {action: 'export', id: k.id});
+          let copied = false;
+          try { await navigator.clipboard.writeText(code); copied = true; } catch { /* no clipboard: shown to copy */ }
+          const box = el('textarea', {className: 'pk-code-out', readOnly: true, rows: 3, dir: 'ltr', value: code});
+          share.closest('.pk-card').append(el('p', {className: 'cmp-note'}, t(copied ? 'kitCopied' : 'kitCodeShown')), box);
+          box.select();
+          share.disabled = true;
+        } catch (e) { status(err(e), true); }
+      });
       const sizes = Object.entries(k.sizes || {}).filter(([, n]) => n).map(([p, n]) => `${t('part_' + (p === 'cars' ? 'garage' : p))} ${num(n)}`).join(' · ');
       return card({title: k.name, text: [k.from ? t('kitFrom', {s: k.from}) : '', sizes].filter(Boolean).join(' — '),
-        url: () => `/api/gp/kit?file=${encodeURIComponent(file())}&id=${k.id}`, extra: [del]});
+        url: () => `/api/gp/kit?file=${encodeURIComponent(file())}&id=${k.id}`, extra: [share, del]});
     }));
   }
 
@@ -138,8 +150,19 @@
     } catch (e) { status(err(e), true); }
   }
 
+  async function addKitCode(ev) {
+    ev.preventDefault();
+    try {
+      const r = await window.GP.postJSON('/api/gp/kits', {action: 'import', code: $('kitcode').value});
+      $('kitcode').value = '';
+      status(t('kitAdded'));
+      drawKits(r.kits);
+    } catch (e) { status(err(e), true); }
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
     $('kitform').addEventListener('submit', saveKit);
+    $('kitcodeform').addEventListener('submit', addKitCode);
     if (await loadSaves()) { drawPacks().catch(() => status(t('failed'), true)); }
     drawKits().catch(() => {});
     drawStarters();

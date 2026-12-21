@@ -296,3 +296,12 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - ui/ps5codes.js and the code box on ps5.html: the PS5 error codes Save Garage's own notes explain (NW-102248-7,
   NW-102264-5, NW-102265-6, NW-102254-4, CE-112025-1, CE-112069-9, CE-120064-3, CE-107174-0, CE-100028-1), typed any way,
   with what each means and what to do in English and Arabic, and the matching check marked. Unknown codes aren't guessed.
+
+## 2026-12-21 (kits as codes; the edited save's health before sending)
+
+- engine/gppacks.py to_code, from_code, clean_parts and POST /api/gp/kits export and import: a kit shared as a code
+  (GPK1.<base64url zlib JSON>). A code is never trusted: at most 64 KB pasted and 512 KB unpacked, and only the shapes
+  capture() makes (the two characters, ids, numbers in range) come through; its edits pass translate() like any kit's.
+  packs.html: Share on each kit, Add a kit from a code.
+- GET /api/health?edited=1: the save as it would be sent, with its edits (engine/app_compare.py health_view). The Send
+  step's check (garagepro.js sendCheck) runs it for each edited save and names one that fails.

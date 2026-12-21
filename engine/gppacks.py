@@ -23,10 +23,12 @@ KITS: {"id", "name", "created", "parts": {...}} in <data>/garagepro-kits/<id>.js
   money        [{"inv", "kind", "value"}]          the same account or wallet, at most what that save allows
   garage       {"models": [ids], "editions": [ids]} cars added to the first free spots, never a spot of the source
 """
+import base64
 import json
 import re
 import secrets
 import time
+import zlib
 from pathlib import Path
 
 import copyedits
@@ -330,6 +332,79 @@ class Kits:
     def delete(self, kid):
         self.get(kid)
         (self.dir / ('%s.json' % kid)).unlink()
+
+
+# ---------------------------------------------------------------- a kit as a code to share (Dec 2026)
+# GPK1.<base64url of the zlib of {"n": name, "p": parts}>. Nothing in it is trusted: a code is read only through
+# clean_parts, which keeps the shapes capture() makes (known parts, the two characters, ids and numbers in range) and
+# drops the rest; a kit's edits still pass translate()'s checks against each save, as any kit's do.
+CODE_PREFIX = 'GPK1.'
+CODE_MAX = 64 << 10                 # the code as pasted
+CODE_UNPACKED_MAX = 512 << 10
+_ID = re.compile(r'[A-Za-z0-9_.:-]{1,64}')
+
+
+def _ids(v, n=600):
+    return [x for x in v if isinstance(x, str) and _ID.fullmatch(x)][:n] if isinstance(v, list) else []
+
+
+def _num(v, hi):
+    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi
+
+
+def clean_parts(parts):
+    """A kit's parts as capture() makes them, from anything; PackError('bad_code') when nothing usable is left."""
+    if not isinstance(parts, dict):
+        raise PackError('bad_code')
+    out = {}
+    g = parts.get('guns')
+    if isinstance(g, dict):
+        out['guns'] = {who: {k: _ids(g[who].get(k)) for k in ('offered', 'experimental', 'legendary')}
+                       for who in WHO if isinstance(g.get(who), dict)}
+    if isinstance(parts.get('ammo'), list):
+        out['ammo'] = [{'inv': a['inv'], 'type': a['type'], 'value': a['value']} for a in parts['ammo'][:300]
+                       if isinstance(a, dict) and _num(a.get('inv'), 64) and isinstance(a.get('type'), str)
+                       and _ID.fullmatch(a['type']) and _num(a.get('value'), 10 ** 7)]
+    c = parts.get('consumables')
+    if isinstance(c, dict):
+        out['consumables'] = {who: {k: v for k, v in list(c[who].items())[:300] if _ID.fullmatch(str(k)) and _num(v, 10 ** 6)}
+                              for who in WHO if isinstance(c.get(who), dict)}
+    if isinstance(parts.get('money'), list):
+        out['money'] = [{'inv': m['inv'], 'kind': m['kind'], 'value': m['value']} for m in parts['money'][:64]
+                        if isinstance(m, dict) and _num(m.get('inv'), 64) and isinstance(m.get('kind'), str)
+                        and _ID.fullmatch(m['kind']) and _num(m.get('value'), 10 ** 10)]
+    ga = parts.get('garage')
+    if isinstance(ga, dict):
+        out['garage'] = {'models': _ids(ga.get('models'), 3000), 'editions': _ids(ga.get('editions'), 3000)}
+    if not any(_sizes(out).values()):
+        raise PackError('bad_code')
+    return out
+
+
+def to_code(kit):
+    data = json.dumps({'n': kit.get('name') or '', 'p': kit.get('parts') or {}}, separators=(',', ':')).encode('utf-8')
+    return CODE_PREFIX + base64.urlsafe_b64encode(zlib.compress(data, 9)).decode('ascii').rstrip('=')
+
+
+def from_code(code):
+    """(name, parts) from a shared code; PackError('bad_code') for anything else."""
+    code = re.sub(r'\s+', '', str(code or ''))
+    if not code.startswith(CODE_PREFIX) or len(code) > CODE_MAX:
+        raise PackError('bad_code')
+    body = code[len(CODE_PREFIX):]
+    try:
+        raw = base64.urlsafe_b64decode(body + '=' * (-len(body) % 4))
+        d = zlib.decompressobj()
+        data = d.decompress(raw, CODE_UNPACKED_MAX)
+        if d.unconsumed_tail:
+            raise PackError('bad_code')
+        k = json.loads(data.decode('utf-8'))
+    except (ValueError, zlib.error, UnicodeDecodeError, TypeError):
+        raise PackError('bad_code')
+    if not isinstance(k, dict):
+        raise PackError('bad_code')
+    name = re.sub(r'[\x00-\x1f\x7f]', '', str(k.get('n') or '')).strip()[:NAME_MAX]
+    return name, clean_parts(k.get('p'))
 
 
 def _sizes(parts):

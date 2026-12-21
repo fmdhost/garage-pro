@@ -130,3 +130,9 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 .ps5-code-out ol { margin: .25rem 0 0; padding-inline-start: 1.4rem; line-height: 1.7; }
 .ps5-code-none { opacity: .9; }
 .ps5-check.is-code { outline: 2px solid var(--gp-fuchsia, #ff2d8a); outline-offset: 3px; border-radius: 12px; }
+
+/* a kit as a code (packs.html) */
+.pk-codeform { margin-top: 1rem; }
+.pk-codeform textarea, .pk-code-out { width: 100%; box-sizing: border-box; padding: .6rem .75rem; border-radius: 12px; resize: vertical;
+  font: 500 .85rem/1.4 ui-monospace, monospace; color: inherit; background: rgb(0 0 0 / .3); border: 1px solid var(--gp-line-hi, rgb(255 255 255 / .2)); word-break: break-all; }
+.pk-code-out { margin-top: .5rem; }

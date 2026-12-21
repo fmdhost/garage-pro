@@ -1,6 +1,25 @@
 [
  {
   "when": "2026-12-21",
+  "en": "Share a kit as a code, and a check of the edited save before sending",
+  "ar": "شارك طقمك بكود، وفحص للحفظ المعدّل قبل الإرسال",
+  "items": [
+   {
+    "en": "Packs and kits: Share turns a kit into a code to send a friend; Add a kit from a code takes one in. A code is checked first, and like every kit it shows a preview before anything is applied.",
+    "ar": "الباكات والأطقم: زر «شارك» يحوّل الطقم لكود ترسله لربعك، و«أضف طقم من كود» يضيفه عندك. الكود ينفحص أول، ومثل أي طقم يعرض معاينة قبل ما يتطبّق شي."
+   },
+   {
+    "en": "Before you send: the Send step also runs the save health check on each edited save as it would be sent, and says so if one fails.",
+    "ar": "قبل ما ترسل: خطوة الإرسال صارت تفحص سلامة كل حفظ معدّل بالشكل اللي بينرسل فيه، وتنبّهك لو واحد فيه مشكلة."
+   },
+   {
+    "en": "The save health check can now check the edited copy, not only the download.",
+    "ar": "فحص سلامة الحفظ صار يقدر يفحص النسخة المعدّلة، مو بس اللي نزّلته."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-21",
   "en": "Windows updates itself, and a calmer send to the PS5",
   "ar": "الويندوز يتحدث لحاله، وإرسال أسهل للـPS5",
   "items": [

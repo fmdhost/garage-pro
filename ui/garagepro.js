@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-21.2';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-21.3';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -325,10 +325,12 @@
   const SEND_WORDS = {
     en: {head: 'Before you send: fix this first', fw: 'Windows Firewall blocks the PS5', fwD: 'Press Fix it: Windows asks for permission, then Garage Pro adds its rules for your home network.',
       vpn: 'A VPN or proxy is on', vpnD: n => `Turn it off while you send${n ? ' (' + n + ')' : ''}: it carries the PS5's connection away from this computer.`,
-      fix: 'Fix it', fixing: 'Fixing…', fixed: 'Fixed', more: 'Open the PS5 check', code: 'A code on the PS5? Look it up'},
+      fix: 'Fix it', fixing: 'Fixing…', fixed: 'Fixed', more: 'Open the PS5 check', code: 'A code on the PS5? Look it up',
+      hl: t => `The edited copy of “${t}” fails a save health check`, hlD: 'The PS5 or the game may refuse it. Look at what failed before you send it.', hlGo: 'Open the save health check'},
     ar: {head: 'قبل ما ترسل: صلّح هذا أول', fw: 'جدار حماية الويندوز يمنع الـPS5', fwD: 'اضغط «صلّحها»: الويندوز يطلب الإذن، وبعدها Garage Pro يضيف قواعده لشبكة بيتك.',
       vpn: 'فيه VPN أو بروكسي شغّال', vpnD: n => `طفّه وأنت ترسل${n ? ' (' + n + ')' : ''}: ياخذ اتصال الـPS5 بعيد عن الكمبيوتر.`,
-      fix: 'صلّحها', fixing: 'يصلّح…', fixed: 'تم', more: 'افتح فحص الـPS5', code: 'طلع لك كود في الـPS5؟ اعرف معناه'}};
+      fix: 'صلّحها', fixing: 'يصلّح…', fixed: 'تم', more: 'افتح فحص الـPS5', code: 'طلع لك كود في الـPS5؟ اعرف معناه',
+      hl: t => `النسخة المعدّلة من «${t}» ما نجحت في فحص سلامة الحفظ`, hlD: 'ممكن الـPS5 أو اللعبة يرفضونها. شوف وش اللي فشل قبل ما ترسل.', hlGo: 'افتح فحص سلامة الحفظ'}};
   async function sendCheck(force) {
     const onSend = currentView() === 'send';
     const box = document.getElementById('gp-sendcheck');
@@ -340,6 +342,14 @@
     if (currentView() !== 'send') return;
     const W = SEND_WORDS[ar() ? 'ar' : 'en'];
     const issues = (r && r.checks || []).filter(c => (c.id === 'firewall' && c.status === 'fail') || (c.id === 'vpn' && c.status !== 'ok' && c.status !== 'skip'));
+    // and each edited save as it would be sent (GET /api/health?edited=1, engine/savehealth.py): a failed check is said too
+    try {
+      const st = await (await fetch('/api/state', {credentials: 'same-origin'})).json();
+      for (const sl of (st && st.slots || []).filter(x => x.modified).slice(0, 6)) {
+        const h = await (await fetch('/api/health?edited=1&file=' + encodeURIComponent(sl.file), {credentials: 'same-origin'})).json();
+        if (h && h.status === 'fail') issues.push({id: 'health', title: h.title || sl.subtitle || sl.file});
+      }
+    } catch { /* the health check is a help, never a stop */ }
     let b = document.getElementById('gp-sendcheck');
     if (!issues.length) { if (b) b.hidden = true; return; }
     const main = document.getElementById('main');
@@ -352,6 +362,7 @@
     const names = c => esc(((c.data || {}).adapters || []).join(', ') || ((c.data || {}).proxy ? 'proxy' : ''));
     b.innerHTML = `<p class="gp-nw-head">${esc(W.head)}</p>` + issues.map(c => c.id === 'firewall'
       ? `<p><b>${esc(W.fw)}</b><br>${esc(W.fwD)} <button type="button" class="gp-upd-btn" data-gp-fixfw>${esc(W.fix)}</button></p>`
+      : c.id === 'health' ? `<p><b>${esc(W.hl(c.title))}</b><br>${esc(W.hlD)} <a href="health.html">${esc(W.hlGo)}</a></p>`
       : `<p><b>${esc(W.vpn)}</b><br>${W.vpnD(names(c))}</p>`).join('') +
       `<p><a href="ps5.html">${esc(W.more)} ←</a> · <a href="ps5.html#code-title">${esc(W.code)}</a></p>`.replace(' ←', ar() ? ' ←' : ' →');
     b.hidden = false;
