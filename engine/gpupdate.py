@@ -1,5 +1,5 @@
 # Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""Garage Pro's own updates, for the packaged Mac app (GaragePro.app). Save Garage's updater (updater.py) installs only
+"""Garage Pro's own updates, for the packaged Mac app (GaragePro.app) and, since Dec 2026, the Windows app. Save Garage's updater (updater.py) installs only
 NotHGM's signed releases and is off in this fork; this one installs only Garage Pro's.
 
 Where updates come from: the public repository fmdhost/garage-pro-releases, which CI (.github/workflows/tests.yml,
@@ -18,6 +18,15 @@ Info.plist version checked. It then installs when Garage Pro quits, or straight 
 script waits for this process to end, moves the new app into place (the old one is put back if that fails) and, for
 a restart, opens it. Nothing is installed from a source checkout, from an app macOS runs from a temporary copy (App
 Translocation: move it to Applications first), or from a folder Garage Pro can't write to.
+
+Windows (the GaragePro folder the zip unpacks to, with GaragePro.exe and _internal): the signed latest.json lists the
+Windows zip under "downloads" with its SHA-256 and size. A newer one is downloaded and checked the same way, unpacked
+(no path may leave the folder) into <data>/gp-update/staged/GaragePro and checked for GaragePro.exe and _internal. When
+Garage Pro quits, or with Restart to update, install.cmd waits for this process to end, copies the installed folder to
+<data>/gp-update/previous, mirrors the new one over it with robocopy (put back from the copy if that fails) and, for a
+restart, starts it. The saves, sign-ins and settings are in %LOCALAPPDATA%/GaragePro, never in the app's folder, so an
+update leaves them as they are; the folder keeps its path, so the Windows Firewall rule for GaragePro.exe still fits.
+A folder Garage Pro can't write to (Program Files, a protected folder) only shows that an update is out.
 """
 import hashlib
 import json
@@ -47,6 +56,8 @@ MANIFEST_LIMIT = 64 << 10
 SIZE_LIMIT = 200 << 20
 USER_AGENT = 'GaragePro-update-check (+https://github.com/%s)' % REPO
 NAME_RE = re.compile(r'GaragePro-(\d{1,6}\.\d{1,6}\.\d{1,9})-macos-(arm64|x86_64)\.zip')
+WIN_NAME_RE = re.compile(r'GaragePro-(\d{1,6}\.\d{1,6}\.\d{1,9})-windows-x64\.zip')
+SYSTEM = 'windows' if os.name == 'nt' else 'mac' if sys.platform == 'darwin' else 'other'   # tests set it
 
 
 class UpdateError(Exception):
@@ -79,9 +90,33 @@ def app_bundle(executable=None):
     return None
 
 
+def app_dir(executable=None):
+    """Windows: the GaragePro folder this process runs from (GaragePro.exe and _internal), or None."""
+    if not getattr(sys, 'frozen', False) and executable is None:
+        return None
+    exe = Path(executable or sys.executable).resolve()
+    return exe.parent if exe.name.lower() == 'garagepro.exe' and (exe.parent / '_internal').is_dir() else None
+
+
+def _can_write(d):
+    """Whether files can be made in folder d. Tried, as Save Garage's updater does: on Windows os.access says yes for
+    Program Files and for folders Controlled Folder Access guards."""
+    try:
+        fd, p = tempfile.mkstemp(prefix='.gp-write-test-', dir=str(d))
+        os.close(fd)
+        os.unlink(p)
+        return True
+    except OSError:
+        return False
+
+
 def why_not(bundle):
     """Why this copy can't install updates (None when it can)."""
-    if sys.platform != 'darwin' or bundle is None:
+    if SYSTEM == 'windows':
+        if bundle is None:
+            return 'source'
+        return None if _can_write(bundle) and _can_write(bundle / '_internal') else 'read_only'
+    if SYSTEM != 'mac' or bundle is None:
         return 'source'
     if '/AppTranslocation/' in str(bundle):
         return 'translocated'           # opened from Downloads without being moved: macOS runs a read-only copy
@@ -106,6 +141,13 @@ def parse_manifest(data, sig, key=None):
                 or not re.fullmatch(r'[0-9a-f]{64}', str(f.get('sha256', ''))) \
                 or not isinstance(f.get('size'), int) or not 0 < f['size'] <= SIZE_LIMIT:
             raise UpdateError('bad_manifest', k)
+    # the Windows zip: kept only when its entry is well formed (a bad one never stops the Mac's own update)
+    dl = m.get('downloads') if isinstance(m.get('downloads'), dict) else {}
+    w = dl.get('windows-x64')
+    n = WIN_NAME_RE.fullmatch(w.get('name', '')) if isinstance(w, dict) and isinstance(w.get('name'), str) else None
+    ok = n and n.group(1) == m['version'] and re.fullmatch(r'[0-9a-f]{64}', str(w.get('sha256', ''))) \
+        and isinstance(w.get('size'), int) and 0 < w['size'] <= SIZE_LIMIT
+    m['downloads'] = dict(dl, **{'windows-x64': w}) if ok else {k: v for k, v in dl.items() if k != 'windows-x64'}
     notes = m.get('notes') if isinstance(m.get('notes'), list) else []
     m['notes'] = [re.sub(r'[\x00-\x1f\x7f‎‏‪-‮⁦-⁩]', '', str(x))[:300] for x in notes[:30]]
     return m
@@ -169,7 +211,7 @@ class Updater:
     def __init__(self, data_dir, current=None, bundle=None, base=None, key=None):
         self.dir = Path(data_dir) / 'gp-update'
         self.current = current or gpversion.VERSION
-        self.bundle = bundle if bundle is not None else app_bundle()
+        self.bundle = bundle if bundle is not None else (app_dir() if SYSTEM == 'windows' else app_bundle())
         self.base = base or os.environ.get('GARAGE_PRO_UPDATE_BASE') or BASE
         self.key = key
         self.flavour = flavour()
@@ -223,7 +265,8 @@ class Updater:
         if self.staged_version() == m['version']:
             self._set(status='ready')
             return self.public()
-        f = m['files'].get(self.flavour or '')
+        f = (m['downloads'].get('windows-x64') if SYSTEM == 'windows' and self.flavour == 'windows-x64'
+             else m['files'].get(self.flavour or ''))
         if why_not(self.bundle) or not f:
             self._set(status='available')
             return self.public()
@@ -245,6 +288,8 @@ class Updater:
                 raise UpdateError('bad_hash')
             unpacked = work / 'unpacked'
             unpacked.mkdir()
+            if SYSTEM == 'windows':
+                return self._stage_windows(version, z, unpacked)
             r = subprocess.run(['/usr/bin/ditto', '-x', '-k', str(z), str(unpacked)], capture_output=True, timeout=300)
             if r.returncode != 0:
                 raise UpdateError('unpack_failed', r.stderr.decode('utf-8', 'replace')[-200:])
@@ -267,11 +312,34 @@ class Updater:
             shutil.rmtree(work, ignore_errors=True)
         return self.public()
 
+    def _stage_windows(self, version, z, unpacked):
+        """Unpack the checked Windows zip and stage its GaragePro folder (called inside download's try)."""
+        import zipfile
+        root = unpacked.resolve()
+        with zipfile.ZipFile(z) as zf:
+            for info in zf.infolist():
+                target = (unpacked / info.filename).resolve()
+                if info.filename.startswith(('/', '\\')) or (target != root and root not in target.parents):
+                    raise UpdateError('bad_package', info.filename[:80])
+            zf.extractall(unpacked)
+        app = unpacked / 'GaragePro'
+        if not (app / 'GaragePro.exe').is_file() or not (app / '_internal').is_dir():
+            raise UpdateError('bad_package')
+        staged = self.dir / 'staged'
+        shutil.rmtree(staged, ignore_errors=True)
+        staged.mkdir(parents=True)
+        shutil.move(str(app), str(staged / 'GaragePro'))
+        (staged / 'version.txt').write_text(version, 'utf-8')
+        self._set(status='ready')
+        return self.public()
+
     def staged_version(self):
         try:
             v = (self.dir / 'staged' / 'version.txt').read_text('utf-8').strip()
         except OSError:
             return None
+        if SYSTEM == 'windows':
+            return v if (self.dir / 'staged' / 'GaragePro' / 'GaragePro.exe').is_file() else None
         return v if (self.dir / 'staged' / 'GaragePro.app' / 'Contents' / 'Info.plist').is_file() else None
 
     # -- installing
@@ -280,12 +348,29 @@ class Updater:
         v = self.staged_version()
         if not v or not gpversion.newer(v, self.current) or why_not(self.bundle):
             return False
+        if SYSTEM == 'windows':
+            return self._install_windows(relaunch)
         new, app = self.dir / 'staged' / 'GaragePro.app', self.bundle
         script = self.dir / 'install.sh'
         script.write_text(INSTALL_SH, 'utf-8')
         log = open(self.dir / 'install.log', 'ab')
         subprocess.Popen(['/bin/bash', str(script), str(os.getpid()), str(app), str(new), '1' if relaunch else '0'],
                          stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True, close_fds=True)
+        return True
+
+    def _install_windows(self, relaunch):
+        """Start install.cmd, which waits for this process to end and mirrors the staged folder over this one."""
+        script = self.dir / 'install.cmd'
+        script.write_bytes(INSTALL_CMD.replace('\n', '\r\n').encode('ascii'))     # cmd wants CRLF; bytes: no second CR
+        log = open(self.dir / 'install.log', 'ab')
+        args = ['cmd.exe', '/d', '/c', str(script), str(os.getpid()), str(self.bundle), str(self.dir / 'staged' / 'GaragePro'),
+                str(self.dir / 'previous'), '1' if relaunch else '0']
+        flags = 0x08000000 | 0x00000200          # CREATE_NO_WINDOW, CREATE_NEW_PROCESS_GROUP: no window, not Ctrl+C'd with us
+        try:
+            subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True,
+                             creationflags=flags | 0x01000000)       # CREATE_BREAKAWAY_FROM_JOB: outlives a job we're in
+        except OSError:
+            subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=log, stderr=log, close_fds=True, creationflags=flags)
         return True
 
     # -- the background check
@@ -327,3 +412,46 @@ fi
 [ "$relaunch" = 1 ] && open "$app"
 exit 0
 '''
+
+
+# %1 the pid to wait for, %2 the installed GaragePro folder, %3 the new one, %4 a folder for a copy of the installed one,
+# %5 1 to start it afterwards. robocopy (in every Windows since Vista) mirrors folders on any drive and retries files
+# antivirus holds for a moment; exit codes 8 and up are failures. ping is the wait: timeout needs a console's input.
+INSTALL_CMD = r"""@echo off
+setlocal
+set "PID=%~1"
+set "APP=%~2"
+set "NEW=%~3"
+set "OLD=%~4"
+set "RELAUNCH=%~5"
+set /a N=0
+:wait
+tasklist /FI "PID eq %PID%" /NH 2>nul | find "%PID%" >nul
+if errorlevel 1 goto gone
+set /a N+=1
+if %N% geq 300 goto gone
+ping -n 2 127.0.0.1 >nul
+goto wait
+:gone
+ping -n 2 127.0.0.1 >nul
+echo %DATE% %TIME% installing "%NEW%" over "%APP%"
+robocopy "%APP%" "%OLD%" /MIR /R:3 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 goto nobackup
+robocopy "%NEW%" "%APP%" /MIR /R:20 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 goto restore
+echo %DATE% %TIME% installed
+rmdir /s /q "%NEW%" 2>nul
+del /q "%NEW%\..\version.txt" 2>nul
+rmdir /s /q "%OLD%" 2>nul
+goto launch
+:restore
+echo %DATE% %TIME% could not copy the new version in; putting the installed one back
+robocopy "%OLD%" "%APP%" /MIR /R:20 /W:1 /NFL /NDL /NJH /NJS /NP >nul
+rmdir /s /q "%OLD%" 2>nul
+goto launch
+:nobackup
+echo %DATE% %TIME% could not copy the installed version aside; nothing changed
+:launch
+if "%RELAUNCH%"=="1" start "" "%APP%\GaragePro.exe"
+exit /b 0
+"""

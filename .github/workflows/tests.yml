@@ -134,6 +134,34 @@ jobs:
           kill %1 || true
           cat build_out/window-start.log
           [ -n "$ok" ] && grep -q "Garage Pro window: opening" build_out/window-start.log
+      - name: Its own update installs (Windows)
+        # engine/gpupdate.py's install.cmd for real: on a copy of this build, with a process that has already ended, the
+        # new folder is mirrored over the installed one and the copies are cleared; and the running build can update
+        # itself (why is null: its folder is writable)
+        if: matrix.name == 'Windows'
+        shell: bash
+        run: |
+          python -c "import json; w = json.load(open('build_out/gp.json'))['why']; print('why', w); assert w is None, w"
+          python - <<'PY'
+          import shutil, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, 'engine')
+          import gpupdate
+          t = Path('build_out/t').resolve(); shutil.rmtree(t, ignore_errors=True)
+          app, new, old, data = t / 'Garage Pro app' / 'GaragePro', t / 'staged' / 'GaragePro', t / 'previous', t / 'staged'
+          shutil.copytree('build_out/dist/GaragePro', app); (app / 'old.txt').write_text('old')
+          shutil.copytree('build_out/dist/GaragePro', new); (new / 'new.txt').write_text('new')
+          (data / 'version.txt').write_text('9.9.9')
+          script = t / 'install.cmd'; script.write_bytes(gpupdate.INSTALL_CMD.replace('\n', '\r\n').encode('ascii'))
+          done = subprocess.Popen(['cmd.exe', '/c', 'exit']); done.wait()
+          r = subprocess.run(['cmd.exe', '/d', '/c', str(script), str(done.pid), str(app), str(new), str(old), '0'],
+                             capture_output=True, text=True, timeout=300)
+          print(r.stdout, r.stderr)
+          assert (app / 'new.txt').is_file() and not (app / 'old.txt').exists(), sorted(p.name for p in app.iterdir())
+          assert (app / 'GaragePro.exe').is_file() and (app / '_internal').is_dir()
+          assert not new.exists() and not old.exists() and not (data / 'version.txt').exists()
+          print('install.cmd: installed, copies cleared')
+          PY
       - name: Keep the app
         uses: actions/upload-artifact@v5
         with:

@@ -54,7 +54,9 @@ class Release(unittest.TestCase):
         zips.mkdir()
         for arch in ('arm64', 'x86_64'):
             app_zip(zips / ('GaragePro-macos-%s.zip' % arch), '1.0.9')
-        (zips / 'GaragePro-windows-x64.zip').write_bytes(b'windows build')
+        with zipfile.ZipFile(zips / 'GaragePro-windows-x64.zip', 'w') as z:      # like build_windows.bat's
+            z.writestr('GaragePro/GaragePro.exe', b'MZ new')
+            z.writestr('GaragePro/_internal/ui/index.html', b'<!doctype html>')
         (zips / 'GaragePro-linux-x64.tar.gz').write_bytes(b'linux build')
         cls.out = cls.tmp / 'release'
         with patch.dict(os.environ, {'GP_SIGNING_KEY': SEED.hex()}), patch.object(U, 'PUBLIC_KEY', KEY), \
@@ -221,3 +223,79 @@ class Wiring(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Windows(unittest.TestCase):
+    """The Windows app updates itself too (Dec 2026): the signed "downloads" entry, unpacked safely, installed by
+    install.cmd once Garage Pro has ended. The same release and server as Release, not its Mac tests."""
+    setUpClass = classmethod(Release.setUpClass.__func__)
+    tearDownClass = classmethod(Release.tearDownClass.__func__)
+    updater = Release.updater
+
+    def setUp(self):
+        p = patch.object(U, 'SYSTEM', 'windows')
+        p.start()
+        self.addCleanup(p.stop)
+
+    def folder(self):
+        d = Path(tempfile.mkdtemp(dir=self.tmp)) / 'GaragePro'
+        (d / '_internal').mkdir(parents=True)
+        (d / 'GaragePro.exe').write_bytes(b'MZ old')
+        (d / 'old.txt').write_text('old')
+        return d
+
+    def test_download_and_stage(self):
+        u = self.updater('1.0.0', flavour='windows-x64', bundle=self.folder())
+        self.assertIsNone(U.why_not(u.bundle))                                    # a folder it can write to
+        r = u.check()
+        self.assertEqual((r['status'], r['latest'], r['why']), ('ready', '1.0.9', None), r)
+        self.assertEqual(u.staged_version(), '1.0.9')
+        self.assertEqual((u.dir / 'staged' / 'GaragePro' / 'GaragePro.exe').read_bytes(), b'MZ new')
+        self.assertEqual(u.check()['status'], 'ready')                             # not downloaded twice
+
+    def test_not_installable(self):
+        self.assertEqual(U.why_not(None), 'source')
+        r = self.updater('1.0.0', flavour='windows-x64').check()
+        self.assertEqual((r['status'], r['why']), ('available', 'source'))         # the download page, as before
+
+    def test_install_command(self):
+        u = self.updater('1.0.0', flavour='windows-x64', bundle=self.folder())
+        u.check()
+        calls = []
+        with patch.object(U.subprocess, 'Popen', lambda *a, **k: calls.append((a, k))):
+            self.assertTrue(u.install(relaunch=True))
+        args, kw = calls[0]
+        self.assertEqual(args[0][:4], ['cmd.exe', '/d', '/c', str(u.dir / 'install.cmd')])
+        self.assertEqual(args[0][5:], [str(u.bundle), str(u.dir / 'staged' / 'GaragePro'), str(u.dir / 'previous'), '1'])
+        self.assertTrue(kw['creationflags'] & 0x08000000)                          # no window
+        raw = (u.dir / 'install.cmd').read_bytes()
+        self.assertIn(b'\r\n', raw)
+        self.assertNotIn(b'\r\r', raw)
+        for word in (b'robocopy "%NEW%" "%APP%" /MIR', b'robocopy "%OLD%" "%APP%" /MIR', b'GaragePro.exe'):
+            self.assertIn(word, raw)
+        # nothing staged: nothing to install
+        shutil.rmtree(u.dir / 'staged')
+        self.assertFalse(u.install(relaunch=False))
+
+    def test_a_zip_that_leaves_its_folder_is_refused(self):
+        u = self.updater('1.0.0', flavour='windows-x64', bundle=self.folder())
+        work = Path(tempfile.mkdtemp(dir=self.tmp))
+        bad = work / 'bad.zip'
+        with zipfile.ZipFile(bad, 'w') as z:
+            z.writestr('GaragePro/GaragePro.exe', b'MZ')
+            z.writestr('../../escape.txt', b'x')
+        (work / 'out').mkdir()
+        with self.assertRaises(U.UpdateError) as e:
+            u._stage_windows('1.0.9', bad, work / 'out')
+        self.assertEqual(e.exception.code, 'bad_package')
+        self.assertFalse((work.parent / 'escape.txt').exists())
+        self.assertIsNone(u.staged_version())
+
+    def test_a_bad_windows_entry_never_stops_the_mac(self):
+        m = json.loads((self.out / 'latest.json').read_text())
+        m['downloads']['windows-x64']['name'] = 'evil.exe'
+        data = json.dumps(m).encode()
+        got = U.parse_manifest(data, ed25519.sign(SEED, data), KEY)
+        self.assertNotIn('windows-x64', got['downloads'])
+        self.assertEqual(set(got['files']), {'macos-arm64', 'macos-x86_64'})
+
