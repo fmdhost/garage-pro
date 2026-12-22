@@ -1,6 +1,25 @@
 [
  {
   "when": "2026-12-22",
+  "en": "Car Editor Studio: full screen, smooth scrolling, a clear way back",
+  "ar": "استوديو تعديل السيارات: ملء الشاشة، تمرير سلس، وزر رجوع واضح",
+  "items": [
+   {
+    "en": "The studio no longer runs off the bottom of the screen and freezes the page: it fills the window, and each list (cars, parts) scrolls on its own with the mouse wheel.",
+    "ar": "الاستوديو ما عاد ينزل تحت الشاشة ويعلّق الصفحة: صار يملأ النافذة، وكل قائمة فيه (السيارات، القطع) تنزل وتطلع بعجلة الفارة لحالها."
+   },
+   {
+    "en": "A labelled Back button at the top (it was a small x), and Back on every part list.",
+    "ar": "زر «رجوع» واضح فوق (كان علامة x صغيرة)، و«رجوع» في كل قائمة قطع."
+   },
+   {
+    "en": "Esc always gets you out: first the open list, then the studio.",
+    "ar": "زر Esc يطلّعك دايمًا: أول يقفل القائمة المفتوحة، وبعدها الاستوديو."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-22",
   "en": "A history of every change, and a phone notification for every update",
   "ar": "سجل بكل تعديل، وإشعار على جوالك مع كل تحديث",
   "items": [

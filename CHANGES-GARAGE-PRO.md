@@ -326,3 +326,15 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - tests.yml: after publishing, the update is also a GitHub Release of fmdhost/garage-pro (What's new's newest entry in
   English and Arabic, the download page's link): watching Releases in the GitHub app gives a phone notification.
 - The download page (scripts/site): Windows updates itself; unpack it in an ordinary folder, not Program Files.
+
+## 2026-12-22 (Car Editor Studio: stuck off screen)
+
+- The studio (app.js stEditor, position:fixed) was laid out inside its .panel, not the window: the panel's entry
+  animation (gp-rise, fill-mode both, kept a transform) and its glass backdrop-filter both make an element the box of
+  its fixed descendants. It ran past the bottom of the screen with body scroll locked (body.st-open), so the way out
+  (st-exit, at its top) could not be reached. gp-enter now fills backwards only, .panel has no backdrop-filter, and
+  while the studio is open nothing above it may have a transform, filter, backdrop-filter or contain (:has(.st)).
+- Its lists keep the wheel (overscroll-behavior: contain) and scroll smoothly; the Tools bar and preflight hide under it.
+- garagepro.js studioBack(): the top x reads Back (رجوع), each part list's Back button has the word too; Escape leaves
+  the studio when no part list is open (the studio's own Escape closes the list first). App.js is not changed.
+- Checked in a browser on every tab in both looks at 1920x1080: no fixed element is held by an ancestor any more.

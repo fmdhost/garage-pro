@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-22.2';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-22.3';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -31,6 +31,36 @@
     s.append(img, p);
     document.body.append(s);
     setTimeout(() => s.remove(), 2400);
+  }
+
+  // Car Editor Studio: put a word on its way out (the bare x becomes "Back"), and on the Back buttons of its part lists
+  function studioBack() {
+    const main = document.getElementById('main');
+    if (!main || !window.MutationObserver) return;
+    const word = () => lang() === 'ar' ? 'رجوع' : 'Back';
+    const set = () => {
+      if (!document.body.classList.contains('st-open')) return;
+      for (const b of main.querySelectorAll('.st .st-top .st-icon[data-act="st-exit"], .st .st-back')) {
+        const cls = b.matches('.st-back') ? 'st-back-t' : 'st-exit-t';
+        let t = b.querySelector('.' + cls);
+        if (!t) { t = document.createElement('span'); t.className = cls; t.setAttribute('data-no-i18n', ''); b.append(t); }
+        if (t.textContent !== word()) t.textContent = word();
+      }
+    };
+    new MutationObserver(set).observe(main, {childList: true, subtree: true});
+    new MutationObserver(set).observe(document.body, {attributes: true, attributeFilter: ['class']});
+    set();
+    // Escape always gets you out: it first closes an open part list (the studio's own handler), and with none open it
+    // leaves the studio, as its Back button does. Looked at before the studio's handler runs (capture on window).
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !document.body.classList.contains('st-open')) return;
+      const t = e.target;
+      if (t && (t.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && t.value))) return;   // Escape clears a search first
+      if (document.querySelector('dialog[open], .modal.is-open, [role="dialog"]:not(.st)')) return;
+      if (main.querySelector('.st .st-ph .st-back')) return;            // a list is open: the studio closes it
+      const out = main.querySelector('.st .st-top .st-icon[data-act="st-exit"]');
+      if (out) { e.preventDefault(); out.click(); }
+    }, true);
   }
 
   function rises() {
@@ -446,7 +476,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    splash(); rises(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates(); watchThemes(); watchNetwork(); watchHero();
+    splash(); rises(); studioBack(); toolsBar(); badge(); keys(); watchSteps(); statusTitles(); watchUpdates(); watchThemes(); watchNetwork(); watchHero();
     // the language menu: i18n.js saves the choice first, then Garage Pro's own words follow it
     document.getElementById('lang')?.addEventListener('change', ev => setTimeout(() => {
       chosen = ev.target.value || null;

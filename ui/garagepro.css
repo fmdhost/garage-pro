@@ -41,7 +41,7 @@
 }
 
 /* ------------------------------------------------------------------ views come in from below */
-.gp-enter { animation: gp-rise .45s var(--sg-ease-out, cubic-bezier(.2, .8, .2, 1)) both; }
+.gp-enter { animation: gp-rise .45s var(--sg-ease-out, cubic-bezier(.2, .8, .2, 1)) backwards; }   /* backwards, not both: a kept transform would trap fixed overlays (the Car Editor Studio) inside the panel */
 .gp-enter:nth-child(2) { animation-delay: .05s; }
 .gp-enter:nth-child(3) { animation-delay: .1s; }
 .gp-enter:nth-child(n+4) { animation-delay: .14s; }
@@ -228,7 +228,7 @@ html { scroll-behavior: smooth; }
 .panel, .callout, details.panel, .card, .ga-card, .st-card {
   border-radius: var(--gp-radius) !important; border-color: var(--gp-line) !important; box-shadow: var(--gp-shadow);
 }
-.panel { background: linear-gradient(180deg, rgb(33 26 67 / .7), rgb(23 18 51 / .7)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.panel { background: linear-gradient(180deg, rgb(33 26 67 / .86), rgb(23 18 51 / .86)); }   /* no backdrop-filter: it would make every panel the box of the fixed overlays in it (the Car Editor Studio ran off the screen) */
 .btn { transition: transform .16s var(--gp-ease), box-shadow .2s var(--gp-ease), background-color .2s, border-color .2s, filter .2s; }
 @media (hover: hover) { .btn:hover:not(:disabled) { transform: translateY(-1px); } }
 .btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
@@ -483,3 +483,27 @@ html[data-motion="reduce"] .gp-tools, html[data-motion="reduce"] .gp-preflight {
      (where it covered the page's first lines after a step change scrolled to them) */
   .mast { position: relative; }
 }
+
+/* ------------------------------------------------------------------ Car Editor Studio: full screen, scrolls, a clear way back
+   The studio is position:fixed over the whole window, but any ancestor with a transform, filter, backdrop-filter or
+   contain becomes its box instead (the panel's entry animation and its glass blur did), so it ran past the bottom of the
+   screen and the page could not scroll to it. While it is open, nothing above it may do that. */
+body.st-open :has(> .st), body.st-open :has(.st) { animation: none !important; transform: none !important; filter: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; contain: none !important; will-change: auto !important; }
+body.st-open .st { z-index: 1000; }
+body.st-open #gp-tools, body.st-open .gp-tools, body.st-open #gp-preflight, body.st-open .gp-splash { display: none !important; }
+body.st-open .toast { z-index: 1100; }
+/* every list in it scrolls smoothly on its own, and the wheel stays in the list under the pointer */
+.st-cars, .st-list, .st-panel [data-st-scroll], .st-panel .st-body { overscroll-behavior: contain; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .22) transparent; }
+.st-list { padding-bottom: var(--sg-space-5, 1.5rem); }
+@media (prefers-reduced-motion: reduce) { .st-cars, .st-list { scroll-behavior: auto; } }
+html[data-motion="reduce"] .st-cars, html[data-motion="reduce"] .st-list { scroll-behavior: auto; }
+/* the way out: a labelled Back pill in place of a bare x, and bigger Back buttons in the part lists */
+.st-top .st-icon[data-act="st-exit"] { width: auto; min-width: var(--sg-control-h-sm); gap: .4rem; padding: 0 .85rem 0 .6rem; display: inline-flex; align-items: center;
+  border: 1px solid var(--sg-line-control, rgb(255 255 255 / .2)); background: rgb(255 255 255 / .05); color: var(--sg-text-1); font-weight: 650; }
+.st-top .st-icon[data-act="st-exit"]:hover { background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .3); }
+.st-exit-t { white-space: nowrap; font-size: var(--sg-text-small, .875rem); }
+.st .st-ph .st-back { width: auto; min-width: 2.4rem; height: 2.4rem; gap: .35rem; padding: 0 .7rem; display: inline-flex; align-items: center; border-radius: 999px; font-weight: 650; }
+.st-back-t { white-space: nowrap; font-size: .8rem; }
+@media (max-width: 900px) { .st-exit-t, .st-back-t { display: none; } .st-top .st-icon[data-act="st-exit"] { padding: 0; justify-content: center; } }
