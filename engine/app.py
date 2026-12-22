@@ -10774,6 +10774,12 @@ class H(BaseHTTPRequestHandler):
         if path in ('/api/gp/pack', '/api/gp/kit'):     # Garage Pro's packs and kits: edits worked out, nothing written
             status, body = (gp_pack_view if path == '/api/gp/pack' else gp_kit_view)(parse_qs(url.query))
             return self._send(status, body)
+        if path == '/api/gp/gallery':                   # Garage Pro: community kits (ui/gallery.json, checked)
+            status, body = gp_gallery_view()
+            return self._send(status, body)
+        if path == '/api/gp/profile':                   # Garage Pro: a save's numbers for its card (profile.html)
+            status, body = gp_profile_view(parse_qs(url.query))
+            return self._send(status, body)
         if path == '/api/gp/ps5check':                  # Garage Pro: every PS5 connection check at once (engine/gpps5check.py)
             status, body = ps5check_view()
             return self._send(status, body)

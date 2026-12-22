@@ -1,0 +1,30 @@
+{
+ "version": 1,
+ "note": "Garage Pro community kits. Each code is checked by the app (engine/gppacks.py from_code) before it is shown. Add a kit: open a pull request at github.com/fmdhost/garage-pro.",
+ "kits": [
+  {
+   "id": "arsenal-100",
+   "en": "The 100% arsenal",
+   "ar": "ترسانة الـ100%",
+   "den": "Every gun Lucia and Jason carry in a 100% save, with its ammo.",
+   "dar": "كل الأسلحة اللي مع لوسيا وجيسون في حفظ 100%، مع ذخيرتها.",
+   "code": "GPK1.eNrtVstuI0cM_JXFALn50GS__R25BcaC3c22lUgzwkhWsjD87yF7A6y8q7W0yCEIkpOJRvFRVaRHL9M83U8_P_EHMOanD7QeeKbtdDftp_uX6fF5Pujf7XPdkAZL77xym-5_mbhiaORIsKXkxJmyhKkFSL5XCYONBlIMEuZeqaXgJHSmYuklSUiueiBixTJLGmmapdhdY5AQ2RmIWV8dEkIe3XJJMXqjAM8U2KMWSxA7Yi6aJs9srKZVdFK49OnhbuI_9rxudjwfhaAQ8K15DqEJzEBx2JoSaGiqBaejQm3NgtX5MKfm2BolayOU7LVng5QQnZWwo3DyXdMyBeNLUt4RwDewOjV07rYW7UbJB5e9vlrjrE-sr5x9TA20BZkeWqA4GnNJwkYbu9Addx3HBqzWRg19IrGBcITRF9-UdzHZyURagXJoDpwZjmRjOKhyiVwMeWgU0IIH1NFbw9DJfiZkUwiggGirZI3ReyCXa9JXhCR0or7G1GMqNFi0RlC6qoMOqniqk9mCRiTTUNRIrcY8inWT7Fib6jiLwFrBtmJsDDoD9oQilLLgkDxb7NotmmT6sKV2a3M1Q9Ra5C2NrQjZFQdBTd_yI8-N1k_qeMzso_VlZLILMPaJSvCxDvMZm7VA2gWjdRkzjTGgZsc6hsiHGYtX2UyjnsacomsljGOnTSmmk5ovw9v210ogVZuHM02MhV40LUdGrINTdSm2zzsTehcJhknsWPY3qmxCP7SYeAzJxnivWFMLUPXDL6kpNrbp4fVu-pUOy_zVvYaSMzKPCtdO92wB_6Er_lfd6_9H-jeO9Lv_r_-Lpyu3S7vdIoxfps18mu7N3XT8tGf5Rh-elqN8jwV_ou2zvMgH-_XuW9ju8QvEXoScI_AiYkvPc33i9vFxlZ8Djc-a4qWe80ZO9QsoXaq5bvqWr4223xyOy_Yqx_2yHjfzVRorn5bt6Xyyy_V2tP522NG5tviuLOv-rLe_gDw-rcvv87fyvYMty65cAsKNY8JtmwI3qnNWbs-0flXvIuw9U-D6gsLVBYWbnYBbdhN-bN_hpi2FH_f1-rLALVd0pt9m3rwxzH7PWPlZv_14OL4xF9-B9i2tZ-3DpebLdjkup5soS7nDU6H5jYcPr69_AsP3dwc"
+  },
+  {
+   "id": "garage-100",
+   "en": "The 100% garage",
+   "ar": "كراج الـ100%",
+   "den": "The cars a 100% save owns.",
+   "dar": "السيارات اللي يملكها حفظ 100%.",
+   "code": "GPK1.eNotjrsOwjAMRX-lssTWIU3jxOl3sKEOedilEhQEbFX_HQexHVvX93iHDSY4X7kbjDl1S3qlhaGHJ0w7_Cel-6Py7Q3TBQwRWkLUTLFRSFyLm-oYxVVF562wDUGxjlm3pihaForsfDsTieQ5Kw7GuWi9KOaE4-hSywY1RIxNQUWwJB5aWcBQY6gw98B1_ayP7feQzaohbZ6P4_gCXkQ3IA"
+  },
+  {
+   "id": "ready",
+   "en": "Ready for anything",
+   "ar": "جاهز لكل شي",
+   "den": "Supplies and money from a 100% save, up to what your save allows.",
+   "dar": "الإمدادات والفلوس من حفظ 100%، لين أقصى حد يسمح فيه حفظك.",
+   "code": "GPK1.eNqlkc9qwzAMh1-l_M4-2EltYj_GrqMH-U_XrKlS6iYQQt69zjYotNsYTCcLffok2zMYDi-J4rTZ95cN8XQ9tPwGgTPcjNBzHk7ku5TXtBtCS-tBKa-rvdRwSqCK0hhTJTgtUAcbaq0U3FaWUrDbWnsDVwtEnwI1QX4ktglWNiYWg1wE3in3vJr_Lyu2U89pgnud0fIIV3qPLZcq8pXyoVxupG4oIypZYhFPWPgT5YmPd8paK-UPZKaxPGp-UH6LnhPHzw_4Qu-Q-nW_3bLcAIkbgxA"
+  }
+ ]
+}

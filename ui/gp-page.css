@@ -136,3 +136,6 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 .pk-codeform textarea, .pk-code-out { width: 100%; box-sizing: border-box; padding: .6rem .75rem; border-radius: 12px; resize: vertical;
   font: 500 .85rem/1.4 ui-monospace, monospace; color: inherit; background: rgb(0 0 0 / .3); border: 1px solid var(--gp-line-hi, rgb(255 255 255 / .2)); word-break: break-all; }
 .pk-code-out { margin-top: .5rem; }
+
+/* the save card (profile.html) */
+.pr-card { display: block; width: 100%; max-width: 1200px; height: auto; aspect-ratio: 1200 / 630; margin: 1rem 0; border-radius: 18px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .9); }

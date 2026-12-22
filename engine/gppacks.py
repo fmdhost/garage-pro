@@ -25,6 +25,7 @@ KITS: {"id", "name", "created", "parts": {...}} in <data>/garagepro-kits/<id>.js
 """
 import base64
 import json
+import random
 import re
 import secrets
 import time
@@ -41,7 +42,9 @@ PACKS = [
     {'id': 'wallet', 'group': 'money', 'experimental': False},
     {'id': 'editions', 'group': 'cars', 'experimental': False},
     {'id': 'experimental', 'group': 'experimental', 'experimental': True},
+    {'id': 'chaos', 'group': 'fun', 'experimental': False},     # Garage Pro, Dec 2026: a new random mix each preview
 ]
+CHAOS_NO_CLASS = ('Aircraft', 'Military')
 PACK_IDS = {p['id'] for p in PACKS}
 KIT_PARTS = ('guns', 'ammo', 'consumables', 'money', 'garage')
 KIT_LIMIT = 50
@@ -103,6 +106,30 @@ def pack_edits(pack, b):
         r = _garage(b)
         e['garage'] = {'add': [{'model': x['model'], 'edition': True} for x in r['editionCars']
                                if not x['owned'] and not x.get('experimental')]}
+    elif pack == 'chaos':
+        # a random mix to play with: some guns each, full ammo, a few cars, and money somewhere up to the save's most.
+        # Only what the save offers (guns offered, cars it can garage and call; no aircraft, military or crash-prone
+        # ones); edits wait unsent like any pack's, so undoing them puts the save back
+        rnd = random.SystemRandom()
+        g = _guns(b)
+        pick = {}
+        for who in WHO:
+            ids = [x['id'] for x in (g.get(who) or {}).get('offered') or [] if x.get('id')]
+            if ids:
+                pick[who] = rnd.sample(ids, min(len(ids), rnd.randint(4, 10)))
+        if pick:
+            e['guns'] = pick
+        e['ammo'] = _full_ammo(b)
+        try:
+            cars = [x['model'] for x in _garage(b)['catalogue'] if not x['owned'] and (x.get('callable') or x.get('slotCar'))
+                    and not x.get('crashWarn') and not x.get('special') and not x.get('edition') and x.get('class') not in CHAOS_NO_CLASS]
+            if cars:
+                e['garage'] = {'add': [{'model': m} for m in rnd.sample(cars, min(len(cars), rnd.randint(3, 6)))]}
+        except PackError:
+            pass
+        e['money'] = [_money_edit(it, rnd.randint(max(it['value'], it['max'] // 5), it['max'])) for it in money.scan(b)['items']
+                      if it.get('kind') in ('cash', 'bank') and not it.get('experimental') and isinstance(it.get('max'), int)
+                      and isinstance(it.get('value'), int) and it['value'] < it['max']]
     elif pack == 'experimental':
         e['guns'] = {'experimental': {'lucia': 'all', 'jason': 'all'}, 'legendary': {'lucia': 'all', 'jason': 'all'}}
         try:

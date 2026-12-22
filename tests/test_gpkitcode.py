@@ -59,3 +59,40 @@ class KitCode(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Gallery(unittest.TestCase):
+    """ui/gallery.json, the community kits shipped with the app (and read fresh from GitHub): every code checks out."""
+
+    def test_every_kit(self):
+        from pathlib import Path
+        doc = json.loads((Path(__file__).resolve().parents[1] / 'ui' / 'gallery.json').read_text('utf-8'))
+        self.assertTrue(doc['kits'])
+        ids = set()
+        for k in doc['kits']:
+            for key in ('id', 'en', 'ar', 'den', 'dar', 'code'):
+                self.assertTrue(isinstance(k.get(key), str) and k[key], (k.get('id'), key))
+            self.assertNotIn(k['id'], ids)
+            ids.add(k['id'])
+            name, parts = P.from_code(k['code'])
+            self.assertTrue(any(P._sizes(parts).values()), k['id'])
+
+
+class Chaos(unittest.TestCase):
+    """The chaos pack: a different random mix each time, only from what the save offers."""
+
+    def test_random_and_safe(self):
+        import gpstarter
+        try:
+            b = gpstarter.read('end-of-the-road')
+        except gpstarter.StarterError:
+            self.skipTest('no ready-made save here')
+        a, c = P.pack_edits('chaos', b), P.pack_edits('chaos', b)
+        self.assertNotEqual(json.dumps(a, sort_keys=True), json.dumps(c, sort_keys=True))
+        offered = {who: {x['id'] for x in (P._guns(b).get(who) or {}).get('offered') or []} for who in P.WHO}
+        for who, ids in a.get('guns', {}).items():
+            self.assertTrue(set(ids) <= offered[who])
+        cat = {x['model']: x for x in P._garage(b)['catalogue']}
+        for add in a.get('garage', {}).get('add', []):
+            self.assertNotIn(cat[add['model']]['class'], P.CHAOS_NO_CLASS)
+            self.assertFalse(cat[add['model']]['owned'])

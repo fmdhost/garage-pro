@@ -183,3 +183,94 @@ def ps5check_view():
         console, route_ip, probe_host, discover,
         (lambda: winfirewall.status(FW_PROGRAM)) if winfirewall.supported() else (lambda: None),
         v6, bool(getattr(G, 'proxy', None)), gpps5check.vpn_adapters)
+
+
+# ---------------- Save profile card (Garage Pro, Dec 2026; ui/profile.html draws it) ----------------
+def gp_profile_view(query):
+    """GET /api/gp/profile?file=<file>: a save's numbers for its card, as it is now (its edits included). Read only."""
+    name = (query.get('file') or [''])[0]
+    slot = slot_by_file(name) if STATE.get('session') else None
+    if not slot:
+        return 404, {'error': 'no_slot', 'missing': [name]}
+    b = slot_bytes(slot)
+    if slot.get('applied'):
+        try:
+            b, _ = savedit.apply(b, slot['applied'])
+        except Exception:
+            pass
+    out = {'file': name, 'title': slot.get('title'), 'subtitle': slot.get('subtitle')}
+
+    def part(key, fn):
+        try:
+            out[key] = fn()
+        except Exception:                       # an early save lacks some records: the card shows what it has
+            out[key] = None
+    import checklist
+    import guns
+    import garage
+    ck = {}
+    part('_ck', lambda: ck.setdefault('r', checklist.read(b, items=False)))
+    out.pop('_ck', None)
+    r = ck.get('r')
+    if r:
+        out['percent'] = round(float(r['overall'].get('stored') or r['overall'].get('computed') or 0), 1)
+        story = next((ln for ln in r['lines'] if ln['key'] == 'story'), None)
+        out['story'] = round(float(story['percent']), 1) if story and story.get('percent') is not None else None
+        out['lines'] = {'done': sum(1 for ln in r['lines'] if ln.get('done')), 'of': len(r['lines'])}
+    part('money', lambda: {
+        'bank': sum(it.get('spendable', it['value']) for it in money.scan(b)['items'] if it['kind'] == 'bank' and isinstance(it.get('value'), int)),
+        'cash': sum(it['value'] for it in money.scan(b)['items'] if it['kind'] == 'cash' and isinstance(it.get('value'), int))})
+    part('guns', lambda: {c['key']: len(c.get('owned') or []) + len(c.get('experimentalOwned') or []) + len(c.get('legendaryOwned') or [])
+                          for c in guns.read(b).get('characters') or [] if not c.get('problem')})
+
+    def cars():
+        g = garage.read(b)
+        if g.get('problem'):
+            return None
+        return {'owned': sum(1 for x in g['catalogue'] if x['owned']) + sum(1 for x in g['editionCars'] if x['owned']),
+                'names': [x['label'] for x in g['catalogue'] if x['owned'] and x.get('label')][:6]}
+    part('cars', cars)
+    return 200, out
+
+
+# ---------------- Community kits (Garage Pro, Dec 2026; packs.html) ----------------
+# gallery.json in the Garage Pro repo, read fresh (an hour's cache) so kits can be added without a release; the copy in
+# ui/gallery.json when GitHub can't be reached. Every kit's code passes gppacks.from_code before it is listed, and
+# "Add to my kits" stores it as any shared code (POST /api/gp/kits import): nothing in the file runs or is trusted.
+GP_GALLERY_URL = 'https://raw.githubusercontent.com/fmdhost/garage-pro/main/ui/gallery.json'
+_GP_GALLERY = {'at': 0, 'doc': None}
+
+
+def _gallery_doc():
+    import gpupdate
+    if _GP_GALLERY['doc'] and time.time() - _GP_GALLERY['at'] < 3600:
+        return _GP_GALLERY['doc'], 'github'
+    try:
+        doc = json.loads(gpupdate.fetch(GP_GALLERY_URL, limit=1 << 20).decode('utf-8'))
+        if isinstance(doc, dict) and isinstance(doc.get('kits'), list):
+            _GP_GALLERY.update(at=time.time(), doc=doc)
+            return doc, 'github'
+    except Exception:
+        pass
+    try:
+        return json.loads((ROOT / 'ui' / 'gallery.json').read_text('utf-8')), 'bundled'
+    except Exception:
+        return {'kits': []}, 'none'
+
+
+def gp_gallery_view():
+    """GET /api/gp/gallery: {kits: [{id, en, ar, den, dar, code, sizes}], source}: only kits whose code checks out."""
+    doc, source = _gallery_doc()
+    out = []
+    for k in doc.get('kits')[:60] if isinstance(doc.get('kits'), list) else []:
+        if not isinstance(k, dict):
+            continue
+        try:
+            _, parts = gppacks.from_code(k.get('code'))
+        except gppacks.PackError:
+            continue
+        word = lambda key, n: re.sub(r'[\x00-\x1f\x7f]', '', str(k.get(key) or ''))[:n]
+        out.append({'id': word('id', 40), 'en': word('en', 60), 'ar': word('ar', 60), 'den': word('den', 240), 'dar': word('dar', 240),
+                    'code': k['code'], 'sizes': gppacks._sizes(parts)})
+    return 200, {'kits': out, 'source': source}
+

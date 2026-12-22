@@ -305,3 +305,15 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   packs.html: Share on each kit, Add a kit from a code.
 - GET /api/health?edited=1: the save as it would be sent, with its edits (engine/app_compare.py health_view). The Send
   step's check (garagepro.js sendCheck) runs it for each edited save and names one that fails.
+
+## 2026-12-22 (chaos mode, the save card, community kits)
+
+- engine/gppacks.py pack 'chaos': a random mix (some guns each from those offered, full ammo, 3 to 6 cars the save can
+  garage and call, no aircraft, military or crash-prone ones, money up to each row's most); a new one each preview.
+- GET /api/gp/profile and ui/profile.html (Tools: Save card): a save's numbers as it is now (completion, story, bank,
+  cash, cars, guns, 100% lines done) drawn on a 1200x630 canvas with ui/art; download or share. Nothing personal on it.
+- GET /api/gp/gallery and the Community kits on packs.html: ui/gallery.json read fresh from the repo's main branch (an
+  hour's cache; the bundled copy offline); only kits whose code passes from_code are listed; Add stores it as a code.
+- Not added, already in Save Garage: every download is kept and can be opened again (the downloads list), and the
+  Completion tab shows the 100% checklist line by line (checklist.py). A nightly download can't be automatic: the PS5
+  has to be put in Data Transfer by hand.

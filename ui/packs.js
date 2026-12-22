@@ -150,6 +150,27 @@
     } catch (e) { status(err(e), true); }
   }
 
+  // community kits (GET /api/gp/gallery: only kits whose code checks out); Add stores one as a shared code
+  async function drawGallery() {
+    let r;
+    try { r = await window.GP.getJSON('/api/gp/gallery'); } catch { return; }
+    const ar = window.GP.lang() === 'ar';
+    if (!r.kits.length) { $('gallery').replaceChildren(el('p', {className: 'empty'}, t('galNone'))); return; }
+    $('gallery').replaceChildren(...r.kits.map(k => {
+      const add = el('button', {type: 'button', className: 'cmp-go'}, t('galAdd'));
+      add.addEventListener('click', async () => {
+        add.disabled = true;
+        try {
+          const res = await window.GP.postJSON('/api/gp/kits', {action: 'import', code: k.code, name: (ar ? k.ar : k.en) || k.en});
+          status(t('galAdded')); add.textContent = t('galAdded'); drawKits(res.kits);
+        } catch (e) { add.disabled = false; status(err(e), true); }
+      });
+      const sizes = Object.entries(k.sizes || {}).filter(([, n]) => n).map(([p, n]) => `${t('part_' + (p === 'cars' ? 'garage' : p))} ${num(n)}`).join(' · ');
+      return el('article', {className: 'pk-card'}, el('h3', {}, (ar ? k.ar : k.en) || k.en), el('p', {}, (ar ? k.dar : k.den) || k.den),
+        el('p', {className: 'cmp-note'}, sizes), el('div', {className: 'pk-actions'}, add));
+    }));
+  }
+
   async function addKitCode(ev) {
     ev.preventDefault();
     try {
@@ -165,6 +186,7 @@
     $('kitcodeform').addEventListener('submit', addKitCode);
     if (await loadSaves()) { drawPacks().catch(() => status(t('failed'), true)); }
     drawKits().catch(() => {});
+    drawGallery();
     drawStarters();
   });
 })();

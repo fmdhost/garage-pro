@@ -1,5 +1,24 @@
 [
  {
+  "when": "2026-12-22",
+  "en": "Chaos mode, a save card to share, and community kits",
+  "ar": "وضع الفوضى، وبطاقة حفظ تشاركها، وأطقم المجتمع",
+  "items": [
+   {
+    "en": "Chaos mode (Packs and kits): a random mix of guns, full ammo, cars and money to play with. Each preview rolls a new one; undo the edits to put the save back.",
+    "ar": "وضع الفوضى (الباكات والأطقم): تشكيلة عشوائية من الأسلحة والذخيرة الكاملة والسيارات والفلوس. كل معاينة تطلّع وحدة جديدة، وتراجع عن التعديلات يرجّع الحفظ مثل ما كان."
+   },
+   {
+    "en": "Save card (Tools): your save in one picture, completion, bank, cash, cars and guns, with Lucia and Jason. Download it or share it.",
+    "ar": "بطاقة الحفظ (الأدوات): حفظك في صورة وحدة، الإنجاز والبنك والكاش والسيارات والأسلحة، مع لوسيا وجيسون. نزّلها أو شاركها."
+   },
+   {
+    "en": "Community kits (Packs and kits): ready kits others made, checked before they are listed, added to your kits in one click. New ones arrive without an update.",
+    "ar": "أطقم المجتمع (الباكات والأطقم): أطقم جاهزة سوّاها غيرك، تنفحص قبل ما تنعرض، وتنضاف لأطقمك بضغطة. الجديدة توصل بدون تحديث."
+   }
+  ]
+ },
+ {
   "when": "2026-12-21",
   "en": "Share a kit as a code, and a check of the edited save before sending",
   "ar": "شارك طقمك بكود، وفحص للحفظ المعدّل قبل الإرسال",
