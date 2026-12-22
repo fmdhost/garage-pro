@@ -234,6 +234,8 @@ jobs:
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     needs: [python, browser, macos-app, desktop-app]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write          # the GitHub Release below (its tag and notes); the update itself goes to garage-pro-releases
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
@@ -259,4 +261,24 @@ jobs:
           git -c user.name="Garage Pro" -c user.email="fahad@fahadceo.com" add -A
           git -c user.name="Garage Pro" -c user.email="fahad@fahadceo.com" commit -qm "Garage Pro $(python3 -c "import json; print(json.load(open('latest.json'))['version'])")"
           GIT_SSH_COMMAND="ssh -i ~/.ssh/releases -o IdentitiesOnly=yes" git push -f git@github.com:fmdhost/garage-pro-releases.git main
+      - name: Announce it as a GitHub Release
+        # Watch this repository (Custom > Releases) in the GitHub app to get a phone notification for every update. The
+        # notes are What's new's newest entry in English and Arabic; the download is the page, never a file here.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(python3 -c "import json; print(json.load(open('release/latest.json'))['version'])")"
+          python3 - "$v" > notes.md <<'PY'
+          import json, sys
+          w = json.load(open('ui/whatsnew.json'))[0]
+          print('**Download:** https://fmdhost.github.io/garage-pro-releases/  ·  the Mac and Windows apps update themselves.\n')
+          print('### ' + w['en'])
+          print('\n'.join('- ' + i['en'] for i in w.get('items', [])))
+          print('\n<div dir="rtl">\n\n### ' + w['ar'])
+          print('\n'.join('- ' + i['ar'] for i in w.get('items', [])))
+          print('\n</div>')
+          PY
+          gh release create "v$v" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Garage Pro $v" \
+            --notes-file notes.md --latest || echo "::warning::the GitHub Release for $v was not made"
+
 

@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-22.1';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-22.2';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -64,8 +64,8 @@
 
   // the footer's Garage Pro line in the page's language
   const CREDIT = {
-    en: {by: [' by '], links: {'packs.html': 'Packs and kits', 'search.html': 'Search a save', 'compare.html': 'Compare saves', 'health.html': 'Save health check', 'ps5.html': 'PS5 connection check', 'profile.html': 'Save card', 'whatsnew.html': 'What\'s new in Garage Pro'}},
-    ar: {by: [' من تطوير '], links: {'packs.html': 'الباكات والأطقم', 'search.html': 'البحث في الحفظ', 'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'ps5.html': 'فحص الاتصال بالـPS5', 'profile.html': 'بطاقة الحفظ', 'whatsnew.html': 'وش الجديد في Garage Pro'}},
+    en: {by: [' by '], links: {'packs.html': 'Packs and kits', 'search.html': 'Search a save', 'compare.html': 'Compare saves', 'health.html': 'Save health check', 'ps5.html': 'PS5 connection check', 'profile.html': 'Save card', 'history.html': 'History of changes', 'whatsnew.html': 'What\'s new in Garage Pro'}},
+    ar: {by: [' من تطوير '], links: {'packs.html': 'الباكات والأطقم', 'search.html': 'البحث في الحفظ', 'compare.html': 'مقارنة حفظين', 'health.html': 'فحص سلامة الحفظ', 'ps5.html': 'فحص الاتصال بالـPS5', 'profile.html': 'بطاقة الحفظ', 'history.html': 'سجل التعديلات', 'whatsnew.html': 'وش الجديد في Garage Pro'}},
   };
   function credit() {
     const c = CREDIT[lang() === 'ar' ? 'ar' : 'en'];
@@ -84,6 +84,7 @@
     ['health.html', 'i-health', 'Health check', 'فحص السلامة'],
     ['ps5.html', 'i-pair', 'PS5 check', 'فحص الـPS5'],
     ['profile.html', 'i-cash', 'Save card', 'بطاقة الحفظ'],
+    ['history.html', 'i-check', 'History', 'السجل'],
     ['whatsnew.html', 'i-sparkles', 'What\'s new', 'وش الجديد'],
   ];
   const icon = id => {

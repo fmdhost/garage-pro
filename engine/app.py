@@ -6486,6 +6486,7 @@ def patch_prepare(slot_file, edits):
         with LOCK:
             slot.update(modified=True, applied=edits, changes=summarize(plog))
             enc_refresh()                       # an encrypted export made before this is out of date now
+        gphistory.note(DATA, 'edit', slot, slot['changes'])  # Garage Pro: the history of changes (engine/gphistory.py)
         stage('local_saved')
         return None
     mod = sess / 'mod' / Path(slot['dir']).name
@@ -6589,6 +6590,7 @@ def patch_finish(ready):
     swap_in(ready['mod'], saved_edit_files(sess, slot, edits, changes, edited_at), encrypt_pending_path(sess, slot['file']))
     with LOCK:
         slot['modified'] = True; slot['applied'] = edits; slot['changes'] = changes
+        gphistory.note(DATA, 'edit', slot, changes)         # Garage Pro: the history of changes (engine/gphistory.py)
         # the time the edited save now carries (date_edited), as the game's Load Game lists it: the Done screen names it
         slot['editedAt'] = edited_at
         slot['cloudRisk'] = False               # known once it is encrypted, at the send-back
@@ -9097,6 +9099,7 @@ def job_upload(target=None, ipv4=False, global_ipv6=False, overwrite=False):
     time.sleep(3)
     remember_recovery(None)
     (source_snapshot(sess) / 'uploaded').touch()                 # a download that was sent back is not picked up again
+    gphistory.note(DATA, 'sent', [x for x in STATE.get('slots') or [] if x.get('modified')])   # Garage Pro: history
     stage('uploaded')
     with LOCK:
         STATE['readyToUpload'] = False
@@ -10774,6 +10777,8 @@ class H(BaseHTTPRequestHandler):
         if path in ('/api/gp/pack', '/api/gp/kit'):     # Garage Pro's packs and kits: edits worked out, nothing written
             status, body = (gp_pack_view if path == '/api/gp/pack' else gp_kit_view)(parse_qs(url.query))
             return self._send(status, body)
+        if path == '/api/gp/history':                   # Garage Pro: the history of changes (engine/gphistory.py)
+            return self._send(200, {'history': gphistory.read(DATA)})
         if path == '/api/gp/gallery':                   # Garage Pro: community kits (ui/gallery.json, checked)
             status, body = gp_gallery_view()
             return self._send(status, body)
@@ -11346,6 +11351,11 @@ class H(BaseHTTPRequestHandler):
                 if not isinstance(ids, list) or not ids or len(ids) > 64 or not all(isinstance(i, str) and 0 < len(i) <= 1024 for i in ids):
                     raise Fail('bad_request')
                 return self._send(200, winfirewall.disable_blocks(ids, FW_PROGRAM))
+            if path == '/api/gp/history':               # Garage Pro: empty the history of changes
+                if (body or {}).get('action') != 'clear':
+                    return self._send(400, {'error': 'bad_request'})
+                gphistory.clear(DATA)
+                return self._send(200, {'history': []})
             if path == '/api/gp/kits':                  # Garage Pro's kits: save one from a save, or delete one (nothing in a save changes)
                 status, out = gp_kit_post(body)
                 return self._send(status, out)
@@ -11978,6 +11988,7 @@ def say_log(msg):
 
 # ---------------- Garage Pro's own updates (engine/gpupdate.py): the packaged Mac app only
 import gpupdate
+import gphistory
 import gpversion
 GP_UPDATER = gpupdate.Updater(DATA)
 

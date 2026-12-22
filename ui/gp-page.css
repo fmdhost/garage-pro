@@ -139,3 +139,18 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 
 /* the save card (profile.html) */
 .pr-card { display: block; width: 100%; max-width: 1200px; height: auto; aspect-ratio: 1200 / 630; margin: 1rem 0; border-radius: 18px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .9); }
+
+/* the history of changes (history.html) */
+.hi-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.hi-day { margin-top: 1rem; font-weight: 800; font-size: 1.05rem; color: var(--gp-orange, #ff9f43); }
+.hi-item { padding: .9rem 1rem; border-radius: 16px; border: 1px solid var(--gp-line-hi, rgb(255 255 255 / .16)); background: rgb(255 255 255 / .03); }
+.hi-item.sent { border-color: rgb(34 211 197 / .45); }
+.hi-head { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.hi-badge { padding: .15rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 800; background: rgb(255 45 138 / .18); color: #ff8cbd; }
+.hi-badge.sent { background: rgb(34 211 197 / .16); color: #5eead4; }
+.hi-head time { opacity: .8; font-variant-numeric: tabular-nums; }
+.hi-save { font-weight: 700; }
+.hi-changes { margin: .55rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .2rem; line-height: 1.5; }
+.hi-val { font-variant-numeric: tabular-nums; opacity: .9; }
+.hi-changes li { unicode-bidi: plaintext; }
+.hi-line { font-variant-numeric: tabular-nums; }

@@ -1,6 +1,25 @@
 [
  {
   "when": "2026-12-22",
+  "en": "A history of every change, and a phone notification for every update",
+  "ar": "سجل بكل تعديل، وإشعار على جوالك مع كل تحديث",
+  "items": [
+   {
+    "en": "History (Tools): every time edits went into a save, and every send back, with what changed (money from → to, ammo, cars added...). Kept on this computer; clear it any time.",
+    "ar": "السجل (الأدوات): كل مرة انحفظت فيها تعديلات في حفظ، وكل إرسال للجهاز، مع وش تغيّر (الفلوس من كم لكم، الذخيرة، السيارات المضافة...). ينحفظ على كمبيوترك، وتقدر تمسحه متى ما بغيت."
+   },
+   {
+    "en": "Every update is now also a GitHub Release: watch fmdhost/garage-pro (Custom › Releases) in the GitHub app to get a phone notification.",
+    "ar": "كل تحديث صار له «Release» في GitHub: تابع fmdhost/garage-pro (Custom › Releases) في تطبيق GitHub ويوصلك إشعار على جوالك."
+   },
+   {
+    "en": "The download page says Windows updates itself now, and to unpack it in an ordinary folder.",
+    "ar": "صفحة التحميل صارت تقول إن الويندوز يحدّث نفسه، وإنك تفك الضغط في مجلد عادي."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-22",
   "en": "Chaos mode, a save card to share, and community kits",
   "ar": "وضع الفوضى، وبطاقة حفظ تشاركها، وأطقم المجتمع",
   "items": [

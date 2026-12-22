@@ -9,9 +9,9 @@
     mac1: 'افتح ملف zip واسحب <b>GaragePro.app</b> لمجلد <b>Applications</b>. لازم يكون فيه عشان يحدّث نفسه.',
     mac2: 'أول مرة، الماك يقول ما يقدر يتحقق من التطبيق. افتح <b>إعدادات النظام › الخصوصية والأمان</b> واضغط <b>فتح على أي حال</b>.',
     mac3: 'Apple Silicon (M1 إلى M5) ولا Intel؟ من قائمة Apple › حول هذا الماك يطلع لك نوع الشريحة.',
-    win1: 'اضغط بالزر اليمين على ملف zip واختر <b>استخراج الكل</b>، وبعدها افتح <b>GaragePro.exe</b> داخل المجلد.',
+    win1: 'اضغط بالزر اليمين على ملف zip واختر <b>استخراج الكل</b> في مجلد عادي مثل المستندات (مو Program Files، عشان يقدر يحدّث نفسه)، وبعدها افتح <b>GaragePro.exe</b> داخل المجلد.',
     win2: 'لو طلع لك SmartScreen، اضغط <b>مزيد من المعلومات</b> وبعدها <b>تشغيل على أي حال</b>.',
-    win3: 'Garage Pro يفتح في المتصفح. خلّه شغّال وأنت تستخدمه.',
+    win3: 'Garage Pro يفتح في المتصفح. خلّه شغّال وأنت تستخدمه. ويحدّث نفسه: اضغط «أعد التشغيل للتحديث» لما يطلع تحديث.',
     byline: 'من تطوير', modified: 'Garage Pro نسخة معدّلة من Save Garage، مو الإصدار الرسمي.',
     legal: 'برنامج حر تحت رخصة GNU GPL v3 مع الشروط الإضافية في NOTICE، وبدون أي ضمان. GTA VI علامة تجارية لـ Take-Two Interactive؛ Garage Pro أداة من صنع المعجبين، ما صنعتها ولا وافقت عليها ولا تدعمها Rockstar Games أو Take-Two Interactive. خذ نسخة احتياطية من حفظاتك.',
   };
@@ -65,7 +65,7 @@
     const all = [
       ['macos-arm64', w.mac_arm, (m.files || {})['macos-arm64'], true],
       ['macos-x86_64', w.mac_intel, (m.files || {})['macos-x86_64'], true],
-      ['windows-x64', w.win, (m.downloads || {})['windows-x64'], false],
+      ['windows-x64', w.win, (m.downloads || {})['windows-x64'], true],        // updates itself since 1.0.63
       ['linux-x64', w.linux, (m.downloads || {})['linux-x64'], false],
     ].filter(x => x[2]);
     const date = (m.date || '').slice(0, 10);

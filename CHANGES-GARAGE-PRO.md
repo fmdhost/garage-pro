@@ -317,3 +317,12 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - Not added, already in Save Garage: every download is kept and can be opened again (the downloads list), and the
   Completion tab shows the 100% checklist line by line (checklist.py). A nightly download can't be automatic: the PS5
   has to be put in Data Transfer by hand.
+
+## 2026-12-22 (the history of changes; phone notifications)
+
+- engine/gphistory.py, GET /api/gp/history and ui/history.html (Tools: History): each save of edits (patch_finish and
+  the local-save path) and each send back, with Save Garage's own summary of the changes, in
+  <data>/garagepro-history.jsonl (400 records at most). POST {"action": "clear"} empties it. Never stops an edit or send.
+- tests.yml: after publishing, the update is also a GitHub Release of fmdhost/garage-pro (What's new's newest entry in
+  English and Arabic, the download page's link): watching Releases in the GitHub app gives a phone notification.
+- The download page (scripts/site): Windows updates itself; unpack it in an ordinary folder, not Program Files.
