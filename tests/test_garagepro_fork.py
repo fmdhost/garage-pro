@@ -146,7 +146,7 @@ class GaragePro2(unittest.TestCase):
             self.assertIn(piece, mac)
         nw = self.read('engine', 'nativewindow.py')
         self.assertIn("GARAGE_PRO_WINDOW", nw)
-        self.assertIn("sys.platform != 'darwin'", nw)
+        self.assertIn("sys.platform not in ('darwin', 'win32')", nw)   # the packaged Mac and Windows apps only
 
     def test_native_window_is_off_here(self):
         code = 'import sys; sys.path.insert(0, sys.argv[1]); import nativewindow; print(nativewindow.wanted())'
