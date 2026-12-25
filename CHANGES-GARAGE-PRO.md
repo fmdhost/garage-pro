@@ -338,3 +338,15 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 - garagepro.js studioBack(): the top x reads Back (رجوع), each part list's Back button has the word too; Escape leaves
   the studio when no part list is open (the studio's own Escape closes the list first). App.js is not changed.
 - Checked in a browser on every tab in both looks at 1920x1080: no fixed element is held by an ancestor any more.
+
+## 2026-12-25 (Windows: choosing a PS5 failed with Bad file descriptor)
+
+- Report (photo): typing the PS5's address answered "internal / POST /api/console: OSError in write_text
+  (pathlib.py:1047): OSError(9, 'Bad file descriptor')". The write was last_console.json in app._select_console, which
+  only offers the PS5 used last next time. app.remember_last_console() now writes it whole (write_private), tries
+  again twice, and logs a write that still fails instead of failing the request.
+- stdfds.repair() runs on Windows too: GaragePro.exe is a windowed build that starts with descriptors 0, 1 and 2
+  closed, so files it opened could land on them (write_private's comment, GitHub #374) and reach whatever still used
+  those numbers as standard streams. They are os.devnull from the start now.
+- gpupdate INSTALL_CMD starts the new version with <nul >nul 2>nul, not with the update script's log as its output.
+- tests/test_gpebadf.py.

@@ -452,6 +452,7 @@ goto launch
 :nobackup
 echo %DATE% %TIME% could not copy the installed version aside; nothing changed
 :launch
-if "%RELAUNCH%"=="1" start "" "%APP%\GaragePro.exe"
+rem gp-ebadf: the new version starts with no handle of this script's log as its output (<nul >nul)
+if "%RELAUNCH%"=="1" start "" "%APP%\GaragePro.exe" <nul >nul 2>nul
 exit /b 0
 """

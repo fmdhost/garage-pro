@@ -3454,7 +3454,23 @@ def _select_console(c):
             log('restore skipped: %r' % e)
         if JOB['status'] != 'running':      # what a recovery cut short by closing Save Garage left
             sweep_recoveries(console_dir() / 'sessions')
-        (DATA / 'last_console.json').write_text(json.dumps({'host': c['host']}), 'utf-8')
+        remember_last_console(c['host'])
+
+
+def remember_last_console(host):
+    """Garage Pro (gp-ebadf): last_console.json only offers the PS5 used last next time, so it never stops the console
+    being chosen. The Windows app answered POST /api/console with internal / OSError(9, 'Bad file descriptor') from this
+    write alone; it is written whole (write_private), tried again a moment later, and a write that still fails is
+    logged and passed over."""
+    for attempt in range(3):
+        try:
+            write_private(DATA / 'last_console.json', json.dumps({'host': host}))
+            return True
+        except OSError as e:
+            if attempt == 2:
+                log('last_console.json not written: %r' % (e,))
+                return False
+            time.sleep(0.15 * (attempt + 1))
 
 
 def refused_key_request(t0, upload=False):

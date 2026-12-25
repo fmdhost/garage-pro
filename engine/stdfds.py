@@ -12,7 +12,12 @@ pipe or os.devnull. And repair() below, run when Save Garage starts (main.py) an
 version (bootstrap.py, updater.py), points each of descriptors 0, 1 and 2 that is closed or answers EBADF at os.devnull,
 so what a child inherits on purpose (the new version's output in the Terminal) is always a descriptor it can use.
 
-Windows: nothing to do. Its children get handles, not these descriptors, and subprocess gives them working ones."""
+Windows: its children get handles, not these descriptors, and subprocess gives them working ones. Garage Pro repairs
+there too (gp-ebadf, Dec 2026: "POST /api/console: OSError in write_text ... OSError(9, 'Bad file descriptor')" on the
+Windows app). GaragePro.exe is a windowed build, so it starts with descriptors 0, 1 and 2 closed; the files it opens
+then land on them (main._fix_stdio's os.devnull stand-ins first), the case write_private's comment describes, and
+anything that still uses one of those numbers as standard input, output or error reaches someone else's file. With
+0, 1 and 2 on os.devnull from the start, no file the app opens is ever given one of them."""
 import os
 
 STD_FDS = (0, 1, 2)
@@ -31,8 +36,6 @@ def broken(fd):
 def repair(fds=STD_FDS):
     """Point each of `fds` that is broken() at os.devnull, inheritable, so a child started afterwards can use it.
     Returns the descriptors repaired; never raises (nothing to repair with is left as it was)."""
-    if os.name == 'nt':
-        return []
     fixed = []
     for fd in fds:
         try:
