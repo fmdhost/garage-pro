@@ -1,6 +1,21 @@
 [
  {
   "when": "2026-12-25",
+  "en": "Windows: a setup that installs Garage Pro",
+  "ar": "ويندوز: ملف تثبيت يثبّت Garage Pro",
+  "items": [
+   {
+    "en": "Download GaragePro-…-windows-x64-setup.exe and run it: it installs Garage Pro for you (no administrator), with Start menu and desktop shortcuts, and an uninstaller in Apps & features.",
+    "ar": "نزّل GaragePro-…-windows-x64-setup.exe وشغّله: يثبّت Garage Pro لحسابك (بدون صلاحية مسؤول)، مع اختصار في قائمة ابدأ وسطح المكتب، وإزالة من «التطبيقات والميزات»."
+   },
+   {
+    "en": "The setup speaks Arabic and English, and uninstalling keeps your saves unless you tick the box to delete them.",
+    "ar": "التثبيت بالعربي والإنجليزي، والإزالة تخلي حفظاتك إلا إذا اخترت حذفها."
+   }
+  ]
+ },
+ {
+  "when": "2026-12-25",
   "en": "Windows: Garage Pro opens in its own window, and choosing a PS5 works again",
   "ar": "ويندوز: Garage Pro صار برنامج بنافذته الخاصة، واختيار جهاز PS5 رجع يشتغل",
   "items": [

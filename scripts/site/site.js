@@ -9,16 +9,16 @@
     mac1: 'افتح ملف zip واسحب <b>GaragePro.app</b> لمجلد <b>Applications</b>. لازم يكون فيه عشان يحدّث نفسه.',
     mac2: 'أول مرة، الماك يقول ما يقدر يتحقق من التطبيق. افتح <b>إعدادات النظام › الخصوصية والأمان</b> واضغط <b>فتح على أي حال</b>.',
     mac3: 'Apple Silicon (M1 إلى M5) ولا Intel؟ من قائمة Apple › حول هذا الماك يطلع لك نوع الشريحة.',
-    win1: 'اضغط بالزر اليمين على ملف zip واختر <b>استخراج الكل</b> في مجلد عادي مثل المستندات (مو Program Files، عشان يقدر يحدّث نفسه)، وبعدها افتح <b>GaragePro.exe</b> داخل المجلد.',
+    win1: 'شغّل <b>GaragePro-…-windows-x64-setup.exe</b> اللي نزّلته، واضغط «التالي» لين يخلص التثبيت. ما يطلب صلاحية مسؤول.',
     win2: 'لو طلع لك SmartScreen، اضغط <b>مزيد من المعلومات</b> وبعدها <b>تشغيل على أي حال</b>.',
-    win3: 'Garage Pro يفتح في المتصفح. خلّه شغّال وأنت تستخدمه. ويحدّث نفسه: اضغط «أعد التشغيل للتحديث» لما يطلع تحديث.',
+    win3: 'افتحه من قائمة ابدأ أو سطح المكتب: يفتح في نافذته الخاصة. ويحدّث نفسه: اضغط «أعد التشغيل للتحديث» لما يطلع تحديث. تقدر تشيله من «التطبيقات والميزات».',
     byline: 'من تطوير', modified: 'Garage Pro نسخة معدّلة من Save Garage، مو الإصدار الرسمي.',
     legal: 'برنامج حر تحت رخصة GNU GPL v3 مع الشروط الإضافية في NOTICE، وبدون أي ضمان. GTA VI علامة تجارية لـ Take-Two Interactive؛ Garage Pro أداة من صنع المعجبين، ما صنعتها ولا وافقت عليها ولا تدعمها Rockstar Games أو Take-Two Interactive. خذ نسخة احتياطية من حفظاتك.',
   };
   const W = {
-    en: {mac_arm: 'Mac (Apple silicon)', mac_intel: 'Mac (Intel)', win: 'Windows 10 / 11', linux: 'Linux', forYou: 'For your computer', ver: (v, d) => `Version ${v} · ${d}`,
+    en: {mac_arm: 'Mac (Apple silicon)', mac_intel: 'Mac (Intel)', win: 'Windows 10 / 11', winZip: 'Windows (zip, no setup)', linux: 'Linux', forYou: 'For your computer', ver: (v, d) => `Version ${v} · ${d}`,
       lang: 'العربية', none: 'No release yet.', mb: 'MB', updates: 'updates itself', manual: 'download new versions here'},
-    ar: {mac_arm: 'ماك (Apple Silicon)', mac_intel: 'ماك (Intel)', win: 'ويندوز 10 / 11', linux: 'لينكس', forYou: 'لجهازك', ver: (v, d) => `الإصدار ${v} · ${d}`,
+    ar: {mac_arm: 'ماك (Apple Silicon)', mac_intel: 'ماك (Intel)', win: 'ويندوز 10 / 11', winZip: 'ويندوز (zip بدون تثبيت)', linux: 'لينكس', forYou: 'لجهازك', ver: (v, d) => `الإصدار ${v} · ${d}`,
       lang: 'English', none: 'ما فيه إصدار للحين.', mb: 'ميجابايت', updates: 'يحدّث نفسه', manual: 'نزّل التحديثات من هنا'},
   };
   let lang = (localStorage.getItem('gp-site-lang') || (navigator.language || '').slice(0, 2)) === 'ar' ? 'ar' : 'en';
@@ -65,7 +65,9 @@
     const all = [
       ['macos-arm64', w.mac_arm, (m.files || {})['macos-arm64'], true],
       ['macos-x86_64', w.mac_intel, (m.files || {})['macos-x86_64'], true],
-      ['windows-x64', w.win, (m.downloads || {})['windows-x64'], true],        // updates itself since 1.0.63
+      // Windows: the setup when there is one (installer/GaragePro.nsi), the zip below it for those who'd rather unzip
+      ['windows-x64', w.win, (m.downloads || {})['windows-x64-setup'] || (m.downloads || {})['windows-x64'], true],
+      ['windows-x64-zip', w.winZip, (m.downloads || {})['windows-x64-setup'] && (m.downloads || {})['windows-x64'], true],
       ['linux-x64', w.linux, (m.downloads || {})['linux-x64'], false],
     ].filter(x => x[2]);
     const date = (m.date || '').slice(0, 10);

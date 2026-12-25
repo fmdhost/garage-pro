@@ -361,3 +361,17 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   the WebView2 runtime (registry check), --no-browser / SAVEGARAGE_NO_BROWSER, GARAGE_PRO_WINDOW=0, or a window that
   fails to open keeps the browser. build_windows.bat bundles pywebview and pythonnet; CI checks the parts are in the
   zip and loads them in the frozen app (GaragePro.exe --mod gpwincheck <file>).
+
+## 2026-12-25 (Windows setup)
+
+- installer/GaragePro.nsi (NSIS, MUI2, English and Arabic): GaragePro-<version>-windows-x64-setup.exe installs the
+  PyInstaller folder for this user in %LOCALAPPDATA%\Programs\Garage Pro (no administrator, as Save Garage's own setup;
+  the app can still update itself there), with Start menu and desktop shortcuts, a run-now box, an Apps & features entry
+  and an uninstaller that removes only what setup put there and keeps %LOCALAPPDATA%\GaragePro unless asked (a box, or
+  /DELETEDATA when silent). It closes a running Garage Pro first (asking) and offers Microsoft's WebView2 page when
+  the runtime is missing. Art: installer/side.bmp, header.bmp from the app icon.
+- CI (desktop-app, Windows): makes the setup, installs it silently, checks files, the Apps & features entry and the Start
+  menu shortcut, runs the installed app's window check, uninstalls silently and checks it's gone. publish_release.py
+  publishes it as downloads.windows-x64-setup; the download page offers it first (the zip below it); the GitHub Release
+  attaches it.
+- gpupdate.sync_installed_version(): after an in-place update, Apps & features shows the new version.

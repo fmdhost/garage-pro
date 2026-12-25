@@ -129,3 +129,33 @@ class WindowsWindow(unittest.TestCase):
         bat = (Path(__file__).resolve().parents[1] / 'scripts' / 'build_windows.bat').read_text('utf-8')
         for part in ('--hidden-import nativewindow', 'webview.platforms.edgechromium', '--collect-all webview', 'garagepro.ico'):
             self.assertIn(part, bat)
+
+
+class WindowsSetup(unittest.TestCase):
+    """Fahad, 25 Dec 2026: an exe that installs Garage Pro, like Save Garage's own setup (installer/GaragePro.nsi)."""
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_setup_script(self):
+        nsi = (self.ROOT / 'installer' / 'GaragePro.nsi').read_text('utf-8')
+        for part in ('RequestExecutionLevel user', '$LOCALAPPDATA\\Programs\\${APP}', 'MUI_LANGUAGE "Arabic"', 'WriteUninstaller',
+                     '"${UNINST_KEY}" "InstallLocation"', 'CreateShortCut "$SMPROGRAMS', 'MUI_FINISHPAGE_RUN', '/DELETEDATA'):
+            self.assertIn(part, nsi)
+        self.assertNotIn('RMDir /r "$INSTDIR"\n', nsi)               # never the whole chosen folder, only what setup put there
+        for art in ('side.bmp', 'header.bmp'):
+            self.assertTrue((self.ROOT / 'installer' / art).is_file(), art)
+
+    def test_published_and_offered(self):
+        pub = (self.ROOT / 'scripts' / 'publish_release.py').read_text('utf-8')
+        self.assertIn("'windows-x64-setup', 'GaragePro-windows-x64-setup.exe', 'exe'", pub)
+        site = (self.ROOT / 'scripts' / 'site' / 'site.js').read_text('utf-8')
+        self.assertIn("['windows-x64-setup']", site)
+        ci = (self.ROOT / '.github' / 'workflows' / 'tests.yml').read_text('utf-8')
+        self.assertIn('installer\\GaragePro.nsi', ci)
+        self.assertIn("'_?=$dir'".replace("'", '"'), ci)            # the silent uninstall is tried too
+
+    def test_installed_version_follows_updates(self):
+        import gpupdate
+        with mock.patch.object(gpupdate, 'SYSTEM', 'mac'):
+            self.assertFalse(gpupdate.sync_installed_version('1.0.99'))
+        with mock.patch.object(gpupdate, 'SYSTEM', 'windows'), mock.patch.object(gpupdate, 'app_dir', return_value=None):
+            self.assertFalse(gpupdate.sync_installed_version('1.0.99'))   # not the packaged app: nothing to do, no error

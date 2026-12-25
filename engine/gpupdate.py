@@ -98,6 +98,36 @@ def app_dir(executable=None):
     return exe.parent if exe.name.lower() == 'garagepro.exe' and (exe.parent / '_internal').is_dir() else None
 
 
+
+UNINST_KEY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\GaragePro'      # installer/GaragePro.nsi
+
+
+def sync_installed_version(version=None, executable=None):
+    """Windows, installed with the setup: after the app updated itself in place, Apps & features still showed the setup's
+    version. When the setup's entry points at the folder this copy runs from, its DisplayVersion becomes this version.
+    True when it was changed; never raises."""
+    if SYSTEM != 'windows':
+        return False
+    try:
+        import winreg
+        here = app_dir(executable)
+        if here is None:
+            return False
+        version = version or gpversion.VERSION
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNINST_KEY, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as k:
+            where = winreg.QueryValueEx(k, 'InstallLocation')[0]
+            if os.path.normcase(os.path.abspath(where)) != os.path.normcase(str(here)):
+                return False
+            try:
+                if winreg.QueryValueEx(k, 'DisplayVersion')[0] == version:
+                    return False
+            except OSError:
+                pass
+            winreg.SetValueEx(k, 'DisplayVersion', 0, winreg.REG_SZ, version)
+            return True
+    except Exception:
+        return False
+
 def _can_write(d):
     """Whether files can be made in folder d. Tried, as Save Garage's updater does: on Windows os.access says yes for
     Program Files and for folders Controlled Folder Access guards."""

@@ -87,7 +87,8 @@ def main(argv=None):
     if not files:
         sys.exit('no app zips in %s' % a.zips)
     downloads = {}
-    for key, src_name, ext in (('windows-x64', 'GaragePro-windows-x64.zip', 'zip'), ('linux-x64', 'GaragePro-linux-x64.tar.gz', 'tar.gz')):
+    for key, src_name, ext in (('windows-x64', 'GaragePro-windows-x64.zip', 'zip'), ('linux-x64', 'GaragePro-linux-x64.tar.gz', 'tar.gz'),
+                               ('windows-x64-setup', 'GaragePro-windows-x64-setup.exe', 'exe')):   # the Windows setup
         src = Path(a.zips) / src_name
         if src.is_file():
             name = 'GaragePro-%s-%s.%s' % (a.version, key, ext)

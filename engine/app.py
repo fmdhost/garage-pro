@@ -12315,6 +12315,7 @@ import gpupdate
 import gphistory
 import gpversion
 GP_UPDATER = gpupdate.Updater(DATA)
+gpupdate.sync_installed_version()           # Garage Pro: Apps & features shows the version updated to (Windows setup)
 
 
 def gp_install_on_quit():
