@@ -10,6 +10,9 @@ fuel, dirt and damage. Checked here:
 - condition() and restore() on a street-form record laid out as the game lays them out: the repaired form is the game's
   own (tag 2 the empty deformation list, the others an empty count), fuel and dirt kept on a repair, refuel 1.0, clean
   0.0, every other byte kept, the length word set again, nothing for the garage form, and restoring twice the same;
+- the fuel LEVEL control (1.68.0, experimental): restore(fuel=) writes a 0..1 level into tag 5's first float and reads
+  back, clamps out of range, wins over refuel, and is nothing to set on the garage form; garage.apply validates it
+  (a number in 0..1, no NaN/inf/bool/out of range), Experimental only, read_only on a parked car;
 - read(): perf on every car with a record, condition and conditionEdit on a street-form car, 'parked' on a garage-form
   one, repairCost only when RepairCosts is a price;
 - apply(): Experimental only, the request's shape, read_only on a parked car, stale_item, the record and its CRC written,
@@ -169,6 +172,29 @@ class Condition(unittest.TestCase):
         fresh = street_record(damaged=False, dirt_form=False)
         self.assertEqual(vs.restore(fresh, self.tl(fresh), clean=True), fresh)   # no dirt form: left alone
 
+    def test_fuel_level(self):
+        # a fuel LEVEL (0..1) is written into tag 5's first float and reads back; values exact in float32 round-trip
+        raw = street_record(fuel=0.3, dirt=0.2)
+        for want in (0.0, 0.125, 0.5, 0.75, 1.0):
+            out = vs.restore(raw, self.tl(raw), fuel=want)
+            self.assertEqual(vs.condition(out, self.tl(out))['fuel'], want)
+            self.assertEqual(len(out), len(raw))
+        # only tag 5's first float changed; every other byte is kept and the length word is set again
+        out = vs.restore(raw, self.tl(raw), fuel=0.5)
+        t5 = {tag: off for tag, off, _n, _f in self.tl(raw)}[5]
+        self.assertEqual([i for i in range(len(raw)) if raw[i] != out[i]], [i for i in range(t5, t5 + 4) if raw[i] != out[i]])
+        self.assertEqual(out[t5 + 4:t5 + 16], raw[t5 + 4:t5 + 16])   # the ownership words after the fuel
+        self.assertEqual(struct.unpack_from('<I', out, 0)[0], len(out))
+        # restore clamps a level outside 0..1 (the garage/app layer rejects such a request before this; see GarageCondition)
+        self.assertEqual(vs.condition(vs.restore(raw, self.tl(raw), fuel=2.0), self.tl(raw))['fuel'], 1.0)
+        self.assertEqual(vs.condition(vs.restore(raw, self.tl(raw), fuel=-1.0), self.tl(raw))['fuel'], 0.0)
+        # an explicit fuel wins over refuel=True; refuel=True alone still means a full tank (1.0), as before
+        self.assertEqual(vs.condition(vs.restore(raw, self.tl(raw), refuel=True, fuel=0.25), self.tl(raw))['fuel'], 0.25)
+        self.assertEqual(vs.condition(vs.restore(raw, self.tl(raw), refuel=True), self.tl(raw))['fuel'], 1.0)
+        # the garage form carries no fuel, so a fuel level is nothing to set: restore stays None
+        parked = gp.record()
+        self.assertIsNone(vs.restore(parked, self.tl(parked), fuel=0.5))
+
     def test_repair_cost(self):
         self.assertEqual(vs.repair_cost(785), 785)
         for x in (0, -1, 289560590, None, True):
@@ -236,6 +262,35 @@ class GarageCondition(unittest.TestCase):
         a = {v['key']: v for v in garage.read(out)['vehicles']}['00003001']
         self.assertEqual(a['condition'], {'fuel': 1.0, 'dirt': 0.5, 'damaged': True})
         self.assertEqual(a['repairCost'], 785)
+
+    def test_fuel_level(self):
+        # a fuel LEVEL of 0.5 on the street car writes 0.5 and reads back; only the fuel changes, the cost stays
+        out, log = garage.apply(self.b, {'experimental': True, 'condition': [{'key': '00003001', 'fuel': 0.5}]})
+        a = {v['key']: v for v in garage.read(out)['vehicles']}['00003001']
+        self.assertEqual(a['condition'], {'fuel': 0.5, 'dirt': 0.5, 'damaged': True})
+        self.assertEqual(a['repairCost'], 785)
+        self.assertEqual([x['step'] for x in log], ['condition'])
+        self.assertTrue(log[0]['experimental'])
+        # 0.0 and 1.0 round-trip through the save
+        for want in (0.0, 1.0):
+            o2, _ = garage.apply(self.b, {'experimental': True, 'condition': [{'key': '00003001', 'fuel': want}]})
+            self.assertEqual({v['key']: v for v in garage.read(o2)['vehicles']}['00003001']['condition']['fuel'], want)
+        # an explicit fuel wins over refuel in the same entry
+        o3, _ = garage.apply(self.b, {'experimental': True, 'condition': [{'key': '00003001', 'refuel': True, 'fuel': 0.25}]})
+        self.assertEqual({v['key']: v for v in garage.read(o3)['vehicles']}['00003001']['condition']['fuel'], 0.25)
+
+    def test_fuel_refusals(self):
+        def code(ch):
+            with self.assertRaises(fl.FeatureError) as e:
+                garage.apply(self.b, ch)
+            return str(e.exception)
+        # out of range, non-numeric, NaN, inf and a bool are refused and nothing is written
+        for bad in (2.0, -0.1, 1.0000001, 'x', float('nan'), float('inf'), True):
+            self.assertEqual(code({'experimental': True, 'condition': [{'key': '00003001', 'fuel': bad}]}), 'bad_request', bad)
+        # fuel without Experimental is refused like the rest of the condition edit
+        self.assertEqual(code({'condition': [{'key': '00003001', 'fuel': 0.5}]}), 'experimental_only')
+        # a parked car's record carries no fuel: read_only, exactly as today (no invented fuel field for it)
+        self.assertEqual(code({'experimental': True, 'condition': [{'key': '00003002', 'fuel': 0.5}]}), 'read_only')
 
     def test_refusals(self):
         def code(ch):
@@ -328,22 +383,31 @@ html = gaStatsCtl('f', {key: 'k1', model: 'a3', perf: {engine: 0, transmission: 
 assert.ok(html.startsWith('<div class="ga-mod-sec vs-card">') && html.includes('Engine stage 4') && html.includes('Turbo'));
 assert.equal(gaStatsCtl('f', {key: 'k2', model: 'a3', perf: null}), '');
 
-// condition: read only without Experimental, ticks with it, and a parked car says why there is nothing
+// condition: read only without Experimental, ticks with it, a fuel LEVEL slider for a car that carries fuel, and a
+// parked car says why there is nothing. Off without Experimental: the two boxes, the slider and the Fill up button
+// (four disabled). On: nothing disabled while there is something to do, and only the two boxes disabled on a whole car
+// (the fuel slider stays live, so any level can be set).
 const v = {key: 'k3', model: 'a3', condition: {fuel: 0.4, dirt: 0.5, damaged: true}, conditionEdit: true, repairCost: 785};
 html = gaCondCtl('f', v);
 assert.ok(html.includes('40%') && html.includes('50%') && html.includes('Damaged') && html.includes('$785'));
-assert.equal((html.match(/disabled/g) || []).length, 3);
-assert.ok(html.includes('Turn on Experimental to repair, refuel and clean this car.'));
+assert.equal((html.match(/disabled/g) || []).length, 4);
+assert.ok(html.includes('Turn on Experimental to repair, set the fuel level and clean this car.'));
 EXP = true;
 html = gaCondCtl('f', v);
 assert.equal((html.match(/ disabled/g) || []).length, 0);
 assert.ok(html.includes('data-ga-cond="k3" data-ga-cond-f="repair"'));
+assert.ok(html.includes('data-ga-fuel="k3"') && html.includes('data-act="ga-fuel-fill"') && html.includes('value="40"'));
+assert.ok(html.includes('Fuel level') && html.includes('Fill up') && html.includes('there is no unlimited fuel'));
 html = gaCondCtl('f', {...v, condition: {fuel: 1, dirt: 0, damaged: false}, repairCost: null});
-assert.equal((html.match(/ disabled/g) || []).length, 3);                          // nothing to do on a clean, full, whole car
+assert.equal((html.match(/ disabled/g) || []).length, 2);                          // nothing to do on a whole car, but fuel stays live
+assert.ok(html.includes('data-ga-fuel="k3"') && html.includes('value="100"'));     // the slider shows the full tank
+// a car with no fuel in its record (none carried): no slider or Fill up, but repair and clean still offered
+html = gaCondCtl('f', {...v, condition: {fuel: null, dirt: 0.5, damaged: true}});
+assert.ok(!html.includes('data-ga-fuel') && !html.includes('ga-fuel-fill') && html.includes('data-ga-cond-f="repair"'));
 html = gaCondCtl('f', {key: 'k4', condition: null, conditionWhy: 'parked', repairCost: 410});
-assert.ok(html.includes(GA_COND_WHY.parked) && html.includes('$410') && !html.includes('data-ga-cond'));
+assert.ok(html.includes(GA_COND_WHY.parked) && html.includes('$410') && !html.includes('data-ga-cond') && !html.includes('data-ga-fuel'));
 assert.equal(gaCondCtl('f', {key: 'k5', condition: null, conditionWhy: 'no_record'}), '');
-assert.ok(gaCondOk({repair: true}) && !gaCondOk({repair: false}) && !gaCondOk(null));
+assert.ok(gaCondOk({repair: true}) && gaCondOk({fuel: 0.5}) && gaCondOk({fuel: 0}) && !gaCondOk({repair: false}) && !gaCondOk({fuel: 2}) && !gaCondOk({fuel: -0.1}) && !gaCondOk(null));
 console.log('ok');
 """
 
@@ -367,7 +431,9 @@ class PageWiring(unittest.TestCase):
         self.assertIn("if (Object.keys(g.condition || {}).length) return true;", app)      # gaNeedsExp
         self.assertIn('g.condition ||= {}', app)
         self.assertIn('+ Object.keys(g?.condition || {}).length', app)                     # gaCount
-        self.assertIn('(e.condition || []).map(c => [c.key, !!c.repair, !!c.refuel, !!c.clean]).sort()', app)   # gaSig
+        self.assertIn('(e.condition || []).map(c => [c.key, !!c.repair, !!c.refuel, !!c.clean, typeof c.fuel === \'number\' ? c.fuel : null]).sort()', app)   # gaSig (fuel level rounds-trips)
+        self.assertIn("el.dataset.gaFuel !== undefined", app)                               # the fuel slider reaches onGarage
+        self.assertIn("if (a === 'ga-fuel-fill')", app)                                     # the Fill up button
         self.assertIn('const statsHtml = gaStatsCtl(file, v);', app)
         self.assertIn('const condHtml = gaCondCtl(file, v);', app)
         self.assertIn("if (a === 'ga-lmore')", app)
@@ -386,11 +452,13 @@ class PageWiring(unittest.TestCase):
                'Rear wheels', 'Front wheels', 'All four wheels', 'No performance upgrades fitted.',
                'A boost is a short burst, not on the bars.', 'Engine stage {0}', 'Transmission level {0}', 'Supercharger',
                'Nitrous boost', 'KERS boost', *why, 'Condition', 'Repair bill on this car:', 'Fuel', 'Damaged', 'No damage',
-               'Repair bill', 'Repair', 'Refuel', 'Clean', 'Nothing to do', 'Will do', 'Do it', 'Repair, refuel and clean',
-               'Repair, refuel and clean write the car’s record the way the game’s own repair does, the fuel full and the dirt '
-               'off. Experimental, not tested on a PS5.',
-               'Turn on Experimental to repair, refuel and clean this car. Not tested on a PS5.', 'Condition and performance',
-               'Looking up this car’s handling…', 'As it is', 'Repaired', 'Fuel full']
+               'Repair bill', 'Repair', 'Clean', 'Nothing to do', 'Will do', 'Do it', 'Fuel level', 'Fill up',
+               'Repair and clean write the car’s record the way the game’s own repair does, the dirt off. The fuel level sets '
+               'how full the tank is. Fuel can only be set on a car that is out in the world, not one parked in a garage or one '
+               'you just added, and the game uses it up as you drive, so there is no unlimited fuel. Experimental, not tested on '
+               'a console.',
+               'Turn on Experimental to repair, set the fuel level and clean this car. Not tested on a console.',
+               'Condition and performance', 'Looking up this car’s handling…', 'As it is', 'Repaired', 'Fuel full']
         for s in new:
             self.assertIn(s.replace('{0}', '${'), app.replace('${L.engine}', '${').replace('${L.transmission}', '${')
                           if '{0}' in s else app)

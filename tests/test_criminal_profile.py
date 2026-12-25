@@ -1,5 +1,5 @@
 """The criminal profile on the World tab (engine/player.py). The shown profile depends on two fields in a character's
-attribute set: the score $0x177caa16 (a float, -100 to +4) and the breaking-point level $0x5a5b3473 (an int, 0 to 3).
+attribute set: the score $0x177caa16 (a float, -100 to +10) and the breaking-point level $0x5a5b3473 (an int, 0 to 3).
 The page offers all six profile states as presets and lets the level be set on its own. Professional (+4) and Hardened
 (-25) are PS5-confirmed; Violent, Psycho, the breaking-point stages and Irredeemable are experimental presets whose
 scores still need PS5/Xbox confirmation. Everything here runs on a minimal synthetic save, not a real one."""
@@ -69,7 +69,7 @@ class CriminalProfile(unittest.TestCase):
         r = player.read(save_bytes())
         self.assertEqual([(p['key'], p['value'], p['level']) for p in r['profiles']], PRESETS)
         self.assertEqual([p['tested'] for p in r['profiles']], [True, True, False, False, False, False])
-        self.assertEqual((r['profileMin'], r['profileMax']), (-100.0, 4.0))
+        self.assertEqual((r['profileMin'], r['profileMax']), (-100.0, 10.0))
         self.assertEqual((r['profileLevelMin'], r['profileLevelMax']), (0, 3))
         self.assertEqual(r['risk']['profileLevel'], 'experimental')
 
@@ -129,11 +129,16 @@ class CriminalProfile(unittest.TestCase):
 
     def test_the_score_range_is_clamped(self):
         b = save_bytes()
-        for v in (4.01, 9.0, -100.5):
+        for v in (10.01, 25.0, -100.5):
             with self.subTest(score=v), self.assertRaises(fl.FeatureError) as e:
                 player.apply(b, {'jason': {'profile': v}})
             self.assertEqual(str(e.exception), 'out_of_range')
         self.assertEqual(len(player.apply(b, {'jason': {'profile': -100.0}})[1]), 1)
+        # 10 is the highest score the game writes, and still Professional
+        out, log = player.apply(b, {'jason': {'profile': 10.0}})
+        self.assertEqual([(x['label'], x['to']) for x in log], [('Criminal profile (Jason)', 10.0)])
+        self.assertEqual(chars(out)['jason']['profile'], 10.0)
+        self.assertEqual(chars(save_bytes(lucia=10.0))['lucia']['profileTier'], 'professional')
 
     def test_professional_leaves_a_level_0_character_alone(self):
         b = save_bytes()
@@ -164,7 +169,7 @@ class CriminalProfile(unittest.TestCase):
         # the owner's PS5 (5 Dec 2026): Jason set to Professional showed Professional, Lucia still showed Irredeemable
         self.assertEqual(player.read(save_bytes())['risk']['profile'], {'jason': 'tested', 'lucia': 'experimental'})
         js = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        self.assertIn("worldField('Criminal profile', P.risk?.profile?.[c.key] || 'experimental', help,", js)
+        self.assertIn("worldField('Criminal profile', dc.profile > 4 ? 'experimental' : P.risk?.profile?.[c.key] || 'experimental', help,", js)
         en = ['Tested on a PS5 for Jason: set to Professional, he showed as Professional.',
               'On a PS5, Lucia set to Professional still showed as Irredeemable: like the relationship, her profile may stay where the story holds it.']
         for s in en:

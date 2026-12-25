@@ -101,10 +101,11 @@ class ProblemButton(unittest.TestCase):
         js = self.js
         offs = re.findall(r"cp3Problem\(esc\('This is an experiment, and experiments are off\.'\), "
                           r"esc\('Turn on Experimental at the top of this tab\.'\)\)( \+ compExpBtn\(\))?", js)
-        self.assertEqual(len(offs), 11)             # Hideout repair, gangs, optional tasks, collectibles, watches,
+        self.assertEqual(len(offs), 13)             # Hideout repair, gangs, optional tasks, collectibles, watches,
                                                     # Monty's intel (1.56.0), mod shop intros, range rewards, stunt
                                                     # challenges on the map (#231), magazine styles (1.57.0), street
-                                                    # encounters (1.58.0, #193)
+                                                    # encounters (1.58.0, #193), heist prep's vault time (1.69.0, #123),
+                                                    # Moses' car list (1.69.0, #699)
         self.assertTrue(all(offs), 'each "experiments are off" card is followed by the button')
 
     @unittest.skipUnless(shutil.which('node'), 'Node is not on this computer')

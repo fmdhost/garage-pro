@@ -82,6 +82,53 @@ class Tiers(unittest.TestCase):
         self.assertEqual(bank(set_bank(save(4, {0: [1000]}), 999999999))['value'], 2000000)
 
 
+class HigherTier(unittest.TestCase):
+    """1.69.0 (GitHub #774, #499): a bank change with 'tier' adds the boxes missing up to that tier."""
+
+    def test_the_tiers_above_the_saves_own_are_offered(self):
+        self.assertEqual(bank(save(1, {0: [1000]}))['tiers'],
+                         [{'tier': 'silver', 'max': 100000}, {'tier': 'gold', 'max': 500000}, {'tier': 'black', 'max': 2000000}])
+        self.assertEqual(bank(save(3, {0: [1000]}))['tiers'], [{'tier': 'black', 'max': 2000000}])
+        self.assertEqual(bank(save(4, {0: [1000]}))['tiers'], [])
+
+    def test_boxes_are_added_empty_and_the_money_stays(self):
+        b = save(2, {0: [15000], 1: [20000]})
+        x = bank(b)
+        out, log = M.patch(b, [{'inv': 0, 'idx': x['idx'], 'value': 35000, 'newValue': 35000, 'tier': 'black'}])
+        self.assertEqual([(e['kind'], e['from'], e['to'], e['boxes']) for e in log], [('bank_tier', 100000, 2000000, 2)])
+        self.assertEqual(box_rows(out), {0: [15000], 1: [20000], 2: [], 3: []})
+        y = bank(out)
+        self.assertEqual((y['tier'], y['max'], y['value'], y['tiers']), ('black', 2000000, 35000, []))
+        old, new = (M._inventory(synth.sections(z)[M.SEC_INV], 0) for z in (b, out))
+        n = len(old['guid'])
+        for k in ('guid', 'parent', 'item', 'slot', 'qty'):
+            self.assertEqual(new[k][:n], old[k], k)
+        self.assertEqual(new['qty'][n:], [1, 1])
+        self.assertEqual({new['parents'][p] for p in new['parent'][n:]}, {101})          # under the checking account
+        self.assertEqual(new['items_n'], old['items_n'] + 2)
+        self.assertEqual(synth.sections(out)[M.SEC_STAT], synth.sections(b)[M.SEC_STAT])
+
+    def test_the_amount_can_go_up_to_the_new_limit(self):
+        b = save(1, {0: [1000]})
+        self.assertEqual(box_rows(set_bank(b, 1000000, tier='black')), {0: [15000], 1: [85000], 2: [400000], 3: [500000]})
+        self.assertEqual(box_rows(set_bank(b, 5000000, tier='gold')), {0: [15000], 1: [85000], 2: [400000]})      # cut at Gold
+        self.assertEqual(box_rows(set_bank(b, 5000000)), {0: [15000]})                                           # without it
+
+    def test_a_tier_the_save_has_changes_nothing(self):
+        b = save(3, {0: [1000]})
+        self.assertEqual(set_bank(b, 1000, tier='silver'), b)
+        self.assertEqual(set_bank(b, 1000, tier='gold'), b)
+        once = set_bank(b, 1000, tier='black')
+        self.assertEqual(set_bank(once, 1000, tier='black'), once)
+
+    def test_bad_requests(self):
+        b = save(1, {0: [1000]})
+        for tier in ('premium', 3, True, ''):
+            with self.subTest(tier=tier), self.assertRaises(M.SaveError) as e:
+                set_bank(b, 1000, tier=tier)
+            self.assertEqual(str(e.exception), 'bad_request')
+
+
 class ExtraRows(unittest.TestCase):
     def setUp(self):
         # what the third-party saves hold: the fourth box's first row full and hundreds of rows after it
@@ -114,6 +161,50 @@ class ExtraRows(unittest.TestCase):
         back = set_bank(out, 2000000)                    # without stacks: back to the own boxes, the big rows emptied
         self.assertEqual(sum(box_rows(back)[3]), 1500000)
         self.assertEqual(bank(back)['value'], 2000000)
+
+class PastTheCeiling(unittest.TestCase):
+    """squated (Discord, 1.68.0): $4,002,082,972 in the bank, "insufficient funds" in the game, and every new amount
+    refused as out of range, 0 included."""
+    HUGE = 4002082972
+
+    def check(self, b, value, own):
+        x = bank(b)
+        self.assertEqual(x['value'], value)
+        self.assertEqual((x['max'], x['value'] > x['max']), (2000000, True))    # the page offers Make it spendable
+        self.assertLess(x['maxStacks'], 2 ** 31)
+        for target in (2000000, 1234567, 100, 0):
+            y = bank(set_bank(b, target))
+            self.assertEqual((y['value'], y['spendable'], y['max']), (target, target, 2000000), own)
+
+    def test_a_huge_first_row_does_not_raise_the_limit(self):
+        for i in range(4):
+            self.check(save(4, {0: [1000], i: [self.HUGE]}), self.HUGE + (1000 if i else 0), i)
+
+    def unknown(self, amount):
+        """The same save with the fourth box, holding amount, under an id that isn't in the table."""
+        return save(4, {0: [1000], 3: [amount]}).replace(b'%d' % BOXES[3], b'%d' % (BOXES[3] + 1))
+
+    def other(self, b):
+        v = M._inventory(synth.sections(b)[M.SEC_INV], 0)
+        return sum(x['qty'] for x in M._account(v, 'bank') if x['cap'] is None)
+
+    def test_a_huge_amount_in_an_unknown_box(self):
+        b = self.unknown(self.HUGE)
+        self.assertEqual((bank(b)['value'], bank(b)['max']), (self.HUGE + 1000, 500000))
+        for target in (500000, 100, 0):
+            out = set_bank(b, target)
+            self.assertEqual((bank(out)['value'], bank(out)['max'], self.other(out)), (target, 500000, 0))
+
+    def test_an_unknown_box_keeps_its_money_while_it_can(self):
+        b = self.unknown(3000000)
+        self.assertEqual(bank(b)['max'], 3500000)
+        for target, stays in ((3200000, 3000000), (3000000, 3000000), (2900000, 2400000), (400000, 0)):
+            out = set_bank(b, target)
+            self.assertEqual((bank(out)['value'], self.other(out)), (target, stays))
+
+    def test_a_box_that_holds_a_little_more_still_counts_as_that_much(self):
+        self.assertEqual(bank(save(2, {1: [90000]}))['max'], 105000)
+
 
 if __name__ == '__main__':
     unittest.main()

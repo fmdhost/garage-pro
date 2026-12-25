@@ -90,6 +90,23 @@ if __name__ == '__main__':
         stack_dump_later()
         import bootstrap                # installs an update downloaded earlier, before the app's modules load
         bootstrap.run(BASE)
+        # Packaged macOS app: show the UI in a native WKWebView window (pywebview) instead of the default browser.
+        # Strictly gated to the frozen darwin build; Windows, Linux, the macOS web zip and the dev checkout keep
+        # app.main()'s browser behaviour. --no-browser or SAVEGARAGE_NO_NATIVE=1 force the old behaviour; if the
+        # native window cannot start we fall back to it too.
+        # Garage Pro: its Mac app has its own window already (nativewindow, below), built per CPU without pywebview, so
+        # Save Garage 1.68's macwindow stays off unless GP_MACWINDOW=1 asks for it.
+        if FROZEN and sys.platform == 'darwin' and os.environ.get('GP_MACWINDOW') == '1' \
+                and not os.environ.get('SAVEGARAGE_NO_NATIVE') and not os.environ.get('SAVEGARAGE_NO_BROWSER'):
+            try:
+                import macwindow
+                macwindow.run(int(os.environ.get('SAVEGARAGE_PORT', '7283')))
+                raise SystemExit(0)
+            except SystemExit:
+                raise
+            except Exception:
+                import traceback
+                traceback.print_exc()               # native window failed: fall through to the browser so the app still opens
         import app
         import nativewindow             # Garage Pro: the packaged Mac app shows the page in its own window
         if nativewindow.wanted():

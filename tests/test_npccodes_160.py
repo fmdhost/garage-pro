@@ -262,18 +262,28 @@ class Page(unittest.TestCase):
         return APP[i:APP.index(end, i)]
 
     def test_item_code_card(self):
-        """The 'npc' route names the note, Experimental and the confirmation, and has no button at all: nothing that
-        puts it into a saved outfit (no Outfit editor, no Saved outfits)."""
+        """The 'npc' route names the note, Experimental and the confirmation, and its one button (1.69.0) opens the
+        Outfit editor with the code filled in, whose Add any item takes these pieces since 1.65.0. It adds nothing itself."""
         b = self.block("} else if (r.route === 'npc') {", "} else if (r.route === 'outfit') {")
         self.assertIn('NPC_NOTE', b)
         self.assertIn("riskTag('experimental')", b)
         self.assertIn('NPC_FEW', b)
         self.assertIn('npcOkLine(np)', b)
         self.assertIn('NPC_SUITS', b)
-        self.assertNotIn('data-act', b)
+        self.assertEqual(re.findall(r'data-act="([^"]+)"', b), ['ic-editor'])
+        self.assertIn('np?.otherBody || ', b)                              # never for a piece made for another body
         self.assertIn("if (!mine && np) return", APP)                      # the other body: NPC_WRONG, no button
         self.assertIn("r.why === 'other_body' ? NPC_OTHER_BODY", APP)
         self.assertIn('npcAdd(IC.r?.npc)', APP)
+
+    def test_equip_by_hash_sends_a_code_it_lacks_to_the_lookup(self):
+        """1.69.0 (#outfit-support, 23 December 2026): Equip item by hash called a code unknown that Add by item code, on the
+        same page, had just named. It now has the button that looks it up there, and the hint names today's heading."""
+        b = self.block('  function eqMain(s, who) {', '  function eqSearch(who) {')
+        i = b.index('Not in the item catalogue.')
+        self.assertIn('data-act="ic-pick" data-code="${esc(it.hash)}"', b[i:i + 300])
+        self.assertIn('<h5>Add any item</h5>', APP)
+        self.assertIn('under Advanced options, Add any item. The code is filled in.', APP)
 
     def test_outfit_editor(self):
         """The 3D editor: names and groups NPC pieces (w3dName, w3eCatOf), its chip says NPC_NOTE and points to the

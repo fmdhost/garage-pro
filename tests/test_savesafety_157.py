@@ -277,7 +277,7 @@ class SendBackNotice(unittest.TestCase):
         self.assertLess(notice, delete)
         self.assertIn("st.backupReady !== true || !prepReady(st) ? '' : sendSafeNotice()", view)   # 1.57.0: and the save ready (encfirst-157)
         # the delete step is drawn only once the notice is ticked and the backup is checked
-        self.assertIn("st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `<div class=\"st3-steps\">", view)
+        self.assertIn("st.backupReady !== true || !prepReady(st) || !S.sendSafe) ? '' : `${gsDeleteWarn()}<div class=\"st3-steps\">", view)
         self.assertIn("data-act=\"upload\" ${sendReady(st) ? '' : 'disabled'}", view)
         self.assertIn('const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe && !running() && !keyBlock(st);', UI)
 

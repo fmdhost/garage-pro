@@ -1,6 +1,7 @@
 // Xbox cloud workflow by LotteWS (pull request #120). GNU GPL v3; see LICENSE.
-// EXPERIMENTAL, Windows only. Tested on Xbox by players (LotteWS on an Xbox Series X, NeoK182, jays8043 and others),
-// not by the Save Garage maintainer.
+// Windows only (uses the Xbox app's own sign-in). A supported platform as of 1.68.0 (xboxstable-168); it first landed
+// tested on Xbox by players (LotteWS on an Xbox Series X, NeoK182, jays8043 and others). The automatic cloud-save
+// backup and Restore backup stay: they are data safety, not an experimental gate.
 (function (window, document) {
   'use strict';
   const steps = [['connect','Connect'],['signin','Sign in'],['download','Download'],['operations','Operations'],['edit','Edit'],['send','Send back']];
@@ -8,16 +9,19 @@
   // 1.60.0 (GitHub #375): the same words as the PS5 Done card's (ui/app.js PCT_NOTE)
   const PCT_NOTE = 'The percentage in a save’s title in the game’s save list, such as (71%), comes from the game. It changes only when the game saves again, so check your progress in the pause menu after you load.';
   const UPLOAD_WARNING = 'Uploading to Xbox will force Microsoft to close the game currently running on your console and update its save data. Save and close the game first. Otherwise, your current unsaved progress and autosave will be permanently lost.';
-  const CONFIRM_EXTRA = 'This is experimental. It replaces your GTA VI cloud saves; Save Garage backs them up first, and Restore backup puts them back.';
-  const PUTBACK_EXTRA = 'This is experimental. Save Garage backs up your cloud saves first, so Restore backup can undo it.';
+  const CONFIRM_EXTRA = 'It replaces your GTA VI cloud saves. Save Garage backs them up first, and Restore backup puts them back.';
+  const PUTBACK_EXTRA = 'Save Garage backs up your cloud saves first, so Restore backup can undo it.';
   const uploadNotice = () => `<div class="callout danger sgxb-upload-warning">${esc(UPLOAD_WARNING)}</div>`;
   const active = () => window.SGPlatformChoice?.getPlatform() === 'xbox';
   const T = s => window.SGI18N?.tr(s) ?? s;
   const ic = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  let step = 'connect', bridge, state = {}, revision = '', message = '', understood = false;
+  let step = 'connect', bridge, state = {}, revision = '', message = '', understood = true;   // 1.68.0: Xbox is supported, no experimental acknowledgement gate
   let failure = null;   // 1.53.0: what failed, as {code, detail, log}, for the page's problem card (window.SGProblem)
   let lastAction = null;   // 1.56.0: the action behind failure, so a card's Try again does it again (RETRYABLE)
   const RETRYABLE = ['signin', 'download', 'upload', 'restore'];
+  // the actions perform() sends to the engine under their own name (keys: /api/xbox/keys; the rest: /api/xbox-cloud/
+  // <name>, backup-folder as folder). The name comes from a button's data-xbox-action, so any other one is never sent
+  const CLOUD_ACTIONS = ['keys', 'app', 'signin', 'confirm', 'download', 'editor', 'folder', 'backup', 'backup-folder'];
   // the codes a key file download ends with (engine/app.py xbox_fetch_keys): GitHub's answer or the network, the
   // revocation check Windows couldn't make, a file that isn't the one expected
   const KEY_FETCH_CODE = c => /^xbox_keys_/.test(c||'') || c==='tls_revocation_check';
@@ -169,7 +173,7 @@
       ${chosen?`<label for="xbox-place-slot">Slot to replace</label><select id="xbox-place-slot">${saves.map(s=>`<option value="${esc(s.container)}" ${s.container===place.container?'selected':''}>${esc(s.title||s.slot)} · ${esc(s.slot)}${s.percent==null?'':' · '+percent(s)}</option>`).join('')}</select>
       ${target?`<div class="callout sgxb-replace"><p>${fact('This slot will be replaced:',`${target.title||target.slot} · ${target.slot}`)}${c.identity?fact('Xbox account:',c.identity.gamertag):''}</p><p>The save there is replaced when you choose Send to Xbox. Your download stays as it was, and Send to Xbox downloads a fresh backup first, so Restore backup can put the old save back.</p></div>`:''}
       <p>Only the slot’s name and number change, so the game accepts the save in this slot. The game data stays exactly as it is.</p>
-      <p class="note">Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. This is experimental, and tested on an Xbox by a player: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.</p>
+      <p class="note">Xbox saves carry no account signature that Save Garage knows of: they are sealed with the game’s own key, which is the same for every player. If the game also checks inside the save who made it, that can’t be changed here. Tested on an Xbox by players: a heavily edited PS5 save put in a slot here loaded fine on a stock Xbox, with its 100% story, body changes, outfits and the Vicki look (the look needed the save loaded again, as on a PS5). Keep a copy of your save.</p>
       <div class="row">${!c.keys?button('keys','Download the key file',busy())+keysPicker(busy()):''}${button('place','Put it in this slot',off||!c.keys||!target)}</div>`:''}
     </div>`;
   }
@@ -194,7 +198,7 @@
   // Step 1: what this is, before anything happens. Nothing is contacted until "Check Xbox account" on step 2.
   function intro() {
     return `<section class="title-card st3-head"><span class="step-chips st3-xwhere"><span class="st3-here">You are here:</span> <span class="chip">Step 1 of 6</span></span><h1>Xbox cloud saves</h1>
-      <p class="sgxb-tags"><span class="risk caution"><svg aria-hidden="true"><use href="#i-sign-caution"/></svg>Experimental, tested by players, Windows only</span></p>
+      <p class="sgxb-tags"><span class="risk"><svg aria-hidden="true"><use href="#i-sign-caution"/></svg>Windows only, tested by players</span></p>
       <p>Sign in to the Xbox app on this Windows PC. Your console does not need to be connected to this computer.</p>
       <p>Close the game on Xbox and wait for cloud synchronisation before downloading or sending saves.</p>
       <details class="other-save adv st3-fold"><summary>${ic('chevron-down')}Who tested this</summary><div class="adv-body"><p class="note">Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and 1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, the Vicki look) loaded on a stock Xbox through Open a save from this computer; and other players who report that it works.</p></div></details></section>
@@ -206,9 +210,9 @@
           <li>Sending replaces your GTA VI cloud saves. Save Garage downloads a fresh backup of them first, and Restore backup puts them back.</li>
           <li>Known not to work on Xbox yet: 9,999 sticky bombs, and storing a police vehicle.</li>
         </ul>
-        <label class="sgxb-ack"><input type="checkbox" data-xbox-ack ${understood?'checked':''}> I understand this is experimental, and I have a copy of my save</label>
-        <div class="row">${button('app','Open Xbox app')}${button('next','Continue',!understood)}</div>
-      </div>`;
+        <p class="note">Keep a copy of your save before you send it back.</p>
+        <div class="row">${button('app','Open Xbox app')}${button('next','Continue')}</div>
+      </div>${bridge.vodka?.()||''}`;
   }
   // Why Send to Xbox has nothing to send, in plain words, or '' when it has (1.53.0; Discord, 6 Dec 2026: "FAIL
   // xbox_no_changes", and how to fix it). pending: the saves the engine would write; drafts not saved yet go first
@@ -302,7 +306,7 @@
   }
   function renderInto(main) {
     if(step==='download')keptCheck();
-    const key=[step,revision,understood,requestPending,message,JSON.stringify(place),JSON.stringify([kept,ticked,keptMore])].join('|');
+    const key=[step,step==='connect'?!!bridge.vodka?.():'',revision,understood,requestPending,message,JSON.stringify(place),JSON.stringify([kept,ticked,keptMore])].join('|');
     if(main.dataset.xboxKey!==key || !main.querySelector('[data-sgxb-screen]')) {
       main.dataset.xboxKey=key;
       const problem = step==='send'||step==='connect' ? '' : problemHtml();
@@ -321,6 +325,7 @@
     if(action==='kept-open'){openKept();return;}
     if(action==='kept-more'){keptMore=true;bridge.refresh();return;}
     if(action==='put-back'){await putBack(data?.keptId);return;}
+    if(!CLOUD_ACTIONS.includes(action))return;
     // the key file is downloaded by Download the key file, and by Download format keys and open editor when it is missing
     const fetchesKeys = action==='keys' || (action==='editor'&&!cloud().keys);
     requestPending=true;message='';failure=null;lastAction=action;bridge.refresh();
@@ -475,7 +480,6 @@
     if(e.target.id==='xbox-place-folder')placeFolder(e.target.files);
     if(e.target.id==='xbox-place-save'){place.save=Number(e.target.value);bridge?.refresh();}
     if(e.target.id==='xbox-place-slot'){place.container=e.target.value;bridge?.refresh();}
-    if(e.target.matches?.('[data-xbox-ack]')){understood=e.target.checked;bridge?.refresh();return;}
     if(e.target.matches?.('[data-xbox-kept]')){const id=e.target.dataset?.xboxKept, on=new Set(ticked[id]||[]);e.target.checked?on.add(e.target.value):on.delete(e.target.value);ticked[id]=[...on];bridge?.refresh();return;}
     if(e.target.matches?.('[data-xbox-keys-file]')){const f=e.target.files?.[0];e.target.value='';if(f)loadKeys(f);}
   });

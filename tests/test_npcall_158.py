@@ -282,7 +282,7 @@ class Api(unittest.TestCase):
         b = CL.save()
         lazy, full = L.read(b, lazy=True), L.read(b)
         n = collections.Counter(p['who'] for p in GEN)
-        self.assertEqual(lazy['more'], {'lucia': n['lucia'], 'jason': n['jason']})
+        self.assertEqual(lazy['more'], {'lucia': n['lucia'] + len(L.library()) - 1, 'jason': n['jason']})   # 1.69.0: the library's; not the empty Alien
         self.assertFalse(any(p.get('gen') for w in L.WHO for p in lazy['presets'][w]))
         # 1.60.0 (nikolook): + Jason's kept copy's 'whole' (what Niko Bellic's recipe changes, for Put back byte for
         # byte: about 1 KB here, an empty cache entry as null; a game-written save's own cache entries, 15 to 30 KB)
@@ -290,13 +290,14 @@ class Api(unittest.TestCase):
         # (the confirmed looks too, so the opt-in box is offered), a few hundred bytes more; budget raised to match.
         # 1.65.0 (cachecover): every look now carries a compact 'coverage' summary ({'full', 'parts'}, coverage_brief),
         # a few KB over the hand-made looks here; budget raised to match.
-        self.assertLess(len(json.dumps(lazy)), 47_000)
+        self.assertLess(len(json.dumps(lazy)), 52_000)      # 1.69.0: with the outfits of the looks sent here (npcoutfits)
         g = L.generated()
         for w in L.WHO:
             self.assertEqual([p for p in full['presets'][w] if p.get('gen')], g[w])
         x = next(p for p in g['lucia'] if p['id'] == 'ali')     # (Nicole until 1.59.1, now a community save's look)
         self.assertEqual(set(x), {'id', 'name', 'model', 'src', 'gen', 'kind', 'faceOnly', 'tested', 'kits', 'parts', 'outfit', 'left',
                                   'npcOnly',                     # 1.60.0 (npcslot): pieces only NPCs can wear, a count
+                                  'wears',                       # 1.69.0 (npcoutfits): the clothes made for it
                                   'skinUnsure',                  # 1.60.0 (npcskin): its skin may not match (Ali's has skin kits)
                                   'ownSkin',                     # 1.63.0 (lucskintoggle): the Keep own skin box is offered
                                   'coverage'})                   # 1.65.0 (cachecover): the cache-coverage summary ({'full', 'parts'})
@@ -306,7 +307,7 @@ class Api(unittest.TestCase):
         # 1.60.0 (npcskin): 'skinUnsure' on 281 looks, 5 KB. 1.62.0 (gangpeds): 90 more looks (PTT Youngin$, San4San
         # hairstyles), about 40 KB. 1.65.0: the catalogue kept growing, about 713 KB; plus (cachecover) a compact
         # 'coverage' summary on every look, about 125 KB. The cap is a bloat guard (lazy-loaded, not on the first page).
-        self.assertLess(len(json.dumps(g)), 900_000)
+        self.assertLess(len(json.dumps(g)), 1_060_000)     # 1.69.0: with each look's own clothes (npcoutfits) and the library's 105 looks
         app = (ROOT / 'engine' / 'app.py').read_text(encoding='utf-8')
         self.assertIn("charlooks.read(b, lazy=True)", app)
         self.assertIn("path == '/api/charlooks/presets'", app)
@@ -408,9 +409,10 @@ class Picker(unittest.TestCase):
         self.assertEqual(r['pills'], ['all', 'story', 'people'])
         self.assertTrue(r['search'])
         n = len([p for p in L.PRESETS.values() if p['who'] == 'lucia' and p['id'] != 'own'])
+        n += len(L.library()) - 1                          # 1.69.0: the whole looks players shared; not the empty Alien
         self.assertEqual(int(r['more'].replace(',', '')), n - 30)
         self.assertGreater(r['untested'], 0)
-        people = {p['id'] for p in GEN if p['who'] == 'lucia' and p['kind'] == 'people'}
+        people = {p['id'] for p in GEN if p['who'] == 'lucia' and p['kind'] == 'people'} | {pid for _, pid in L.library()}
         self.assertTrue(r['people'] and set(r['people']) <= people)
         self.assertTrue(r['peopleNote'])
         self.assertEqual(r['people2'], 60)
@@ -422,7 +424,7 @@ class Picker(unittest.TestCase):
 
     def test_pick_outfit_and_own(self):
         r = self.r
-        self.assertEqual(json.loads(r['picked']), {'lucia': {'preset': r['lastId'], 'parts': ['face', 'hair', 'body']}})
+        self.assertEqual(json.loads(r['picked']), {'lucia': {'preset': r['lastId'], 'parts': ['face', 'hair']}})
         self.assertTrue(r['pickedShown'])
         nicole = L.PRESETS[('lucia', 'nicole')]
         # 1.60.0 (npcslot, GitHub #312): her outfit is all pieces only NPCs can wear, so the free slot isn't offered

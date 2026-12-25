@@ -81,7 +81,7 @@ class UiWiring(unittest.TestCase):
         self.assertIn('const send = pick?.preset ? clPartsFor(preset, parts) : (parts.length ? parts : null);', APP)
         self.assertIn('d.charLooks[who] = {preset: pick.preset, parts: send', APP)
         # selecting a look seeds its parts from the ticked toggles (clPartsFor), and the save payload keeps them (clEdit)
-        self.assertIn('parts: clPartsFor(p, S.wd.clParts?.[who] || CL_PARTS)', APP)
+        self.assertIn('wanted = clPartsFor(p, S.wd.clParts?.[who] || CL_PARTS)', APP)
         self.assertIn('const parts = CL_PARTS.filter(p => (Array.isArray(v.parts) ? v.parts : CL_PARTS).includes(p));', APP)
 
     def test_guard_rail_no_empty_apply(self):

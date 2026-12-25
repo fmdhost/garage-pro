@@ -98,7 +98,7 @@ class LocalIPv6Tests(unittest.TestCase):
         close = '[cmd] response complete cmd=0x94'
         calls = self.upload_stages([close], ended=False)
         self.assertEqual(calls[-1].args, ('waiting_console',))
-        self.assertEqual(calls[-1].kwargs, {'hint': 'upload_no_files_yet'})
+        self.assertEqual(calls[-1].kwargs, {'hint': 'upload_no_files_yet', 'stopWhy': None})
 
     def test_empty_finished_session_still_prompts_retry(self):
         stages = self.upload_stages(['response complete cmd=0xb3', 'response complete cmd=0x94'], ended=False)
@@ -215,20 +215,20 @@ class LocalIPv6Tests(unittest.TestCase):
 
     def test_a_close_after_an_unsupported_request_adds_the_note(self):
         calls = self.upload_stages(self.UNSUPPORTED + ['[cmd] response complete cmd=0x94'], ended=False)
-        self.assertEqual((calls[-1].args, calls[-1].kwargs), (('waiting_console',), {'hint': 'upload_no_files_unsupported'}))
+        self.assertEqual((calls[-1].args, calls[-1].kwargs), (('waiting_console',), {'hint': 'upload_no_files_unsupported', 'stopWhy': None}))
         self.assertIn(self.UNSUPPORTED[1], [c.args[0] for c in self.log.call_args_list])
 
     def test_a_registry_key_without_a_value_adds_the_note(self):
         calls = self.upload_stages(['[data] connection from console', self.NO_VALUE, '[cmd] response complete cmd=0x94'],
                                    ended=False)
-        self.assertEqual(calls[-1].kwargs, {'hint': 'upload_no_files_unsupported'})
+        self.assertEqual(calls[-1].kwargs, {'hint': 'upload_no_files_unsupported', 'stopWhy': {'why': 'region'}})
         self.assertIn(self.NO_VALUE, [c.args[0] for c in self.log.call_args_list])
 
     def test_the_note_goes_once_a_file_starts(self):
         # the PS5 went on after the request: a close while the first file is still on its way says nothing about it
         calls = self.upload_stages([self.NO_VALUE, '[data] GFP5 id=1 type=2 path=save0 size=8', 'response complete cmd=0x94'],
                                    ended=False)
-        self.assertEqual(calls[-1].kwargs, {'hint': 'upload_no_files_yet'})
+        self.assertEqual(calls[-1].kwargs, {'hint': 'upload_no_files_yet', 'stopWhy': None})
 
     def test_the_note_is_only_for_the_close_after_the_request(self):
         # the PS5 tried again and stopped once more without asking: the hint of pull request #32 alone

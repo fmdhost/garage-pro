@@ -1,7 +1,7 @@
 """importfind-161 (Discord, 13 Dec: alienss0875, armandofiglioditroia "where I put this", nuttinginher "how do I add the
 saves people send", 17pr0max): a save file someone posted (SARC0000, memory.dat) opens through Open a save on this
 computer, at the foot of Connect and Download, and helpers had to say "under step 3". One line under the heading of
-Connect (Find your PS5) and Download says "Got a save file someone sent you? Open it here." and opens that same fold
+Connect (Find your PS5) and Download says "Already have a save file on this computer? Open it here." and opens that same fold
 through the existing open-local-pick action; Find a feature finds Open a save someone sent you for import save,
 someone's save, save file, SARC and load a save someone sent, in the page's language too. The views render under Node."""
 import json
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / 'ui' / 'app.js').read_text('utf-8')
 CSS = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
 LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((ROOT / 'ui' / 'i18n').glob('*.json'))}
-LINE = 'Got a save file someone sent you? Open it here.'
+LINE = 'Already have a save file on this computer? Open it here.'
 ENTRY = 'Open a save someone sent you'
 QUERIES = ['import save', "someone's save", 'someone’s save', 'save file', 'SARC', 'sarc0000', 'load a save someone sent',
            'where do i put a save', 'got a save']
@@ -87,10 +87,10 @@ const out = {};
 for (const [name, view] of [['connect', viewPSConnect], ['download', viewDownload]]) {
   here = true; returnFile = null;
   const h = view();
-  out[name] = {line: at(h, 'Got a save file someone sent you? Open it here.'), act: at(h, 'data-act="open-local-pick">' + ic('folder', 1) + 'Got a save'),
+  out[name] = {line: at(h, 'Already have a save file on this computer? Open it here.'), act: at(h, 'data-act="open-local-pick">' + ic('folder', 1) + 'Already have a save'),
                headEnd: at(h, '</section>'), fold: at(h, 'data-keep="localPick"')};
-  here = false; out[name].web = at(view(), 'Got a save file');
-  here = true; returnFile = {name: 'SARC0000'}; out[name].sending = at(view(), 'Got a save file');
+  here = false; out[name].web = at(view(), 'Already have a save file');
+  here = true; returnFile = {name: 'SARC0000'}; out[name].sending = at(view(), 'Already have a save file');
 }
 console.log(JSON.stringify(out));"""
         out = node(script)

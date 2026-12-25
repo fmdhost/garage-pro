@@ -384,6 +384,7 @@ class Page(unittest.TestCase):
                   take('  const ST_LIGHT = [', "  // EXPCODES' FORK: BODY PAINT AS THE SAVE"))
         script += r"""
 const assert = require('node:assert/strict');
+const stBuildOf = car => (car.kind === 'car' ? car.v?.mods?.words || null : null), stBuildPart = () => null, stBuildCat = () => [];   // 1.69.0: an added car's build (tests/test_addbuild_169.py)
 const T = String, esc = String, ic = () => '', PM_BADGE = '';
 const front = {slot:'light_tint_front'}, rear = {slot:'light_tint_rear'};
 const car = {kind:'car', v:{mods:{words:['87781935','c92ebbd3'], slots:{

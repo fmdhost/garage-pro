@@ -1,7 +1,7 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 """1.60.0, supportvip-160: VIP beside Support. The Support dialog (panel) and the Done screen's support card show an "Or
-get VIP" block under the tip choices: what VIP on the Save Garage Discord is, its price, that it doesn't speed up
-decryption or change any queue, and a Get VIP link to savegarage.dev/vip that opens in the browser like the tips. The
+get VIP" block under the tip choices: what VIP on the Save Garage Discord is, its price, that it comes
+with 1 month of GarlicSaves Priority while the offer lasts (1.69.1), and a Get VIP link to savegarage.dev/vip that opens in the browser like the tips. The
 Help answer "How can I support Save Garage?" says so in one line. The masthead has a VIP pill beside the Support heart
 and the footer a Get VIP link beside "Support the project", both links to savegarage.dev/vip. The once-per-version
 question after a send-back offers Support Save Garage and Get VIP, with Not now where the keyboard starts. When the
@@ -28,12 +28,23 @@ NODE = shutil.which('node')
 VIP_URL = 'https://savegarage.dev/vip'
 LABEL = 'Or get VIP'
 WHAT = 'VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once.'
-NO_SPEED = 'It’s a way to support Save Garage: it doesn’t speed up decryption or change any queue.'
+MONTH = ('While the offer lasts, VIP comes with 1 month of GarlicSaves Priority, which skips GarlicSaves’ free queue. The '
+         'month doesn’t renew by itself.')
+# how to get it: the same three steps in the VIP block and in Help
+HOW = 'How to get your month of Priority'
+STEPS = ('Sign in on garlicsaves.com, or make a free account there.',
+         'In the Discord box there, click “Link with Discord”. Use the Discord account that has VIP.',
+         'Sign in to Save Garage with that same GarlicSaves account. The Sign in step then shows Priority next to your name.')
+EARLIER = 'Already have VIP? You can claim the month too, while passes are available.'
+NUDGE = WHAT + ' While the offer lasts, it comes with 1 month of GarlicSaves Priority.'
+WAIT = ('VIP is £15, paid once. While the offer lasts it comes with 1 month of GarlicSaves Priority, which skips '
+        'GarlicSaves’ free queue.')
 BUTTON = 'Get VIP'
-HELP_LINE = ('You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. It’s a way to support Save '
-             'Garage: it doesn’t speed up decryption or change any queue.')
+HELP_LINE = ('You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. While the offer lasts, it '
+             'comes with 1 month of GarlicSaves Priority.')
+MONTH_TEXTS = (MONTH, NUDGE, WAIT, HELP_LINE)      # 1.69.1: these name the month of GarlicSaves Priority
 PILL_NAME = 'Get VIP on the Save Garage Discord'
-NEW_TEXTS = (LABEL, WHAT, NO_SPEED, BUTTON, HELP_LINE, PILL_NAME)
+NEW_TEXTS = (LABEL, WHAT, MONTH, NUDGE, WAIT, BUTTON, HELP_LINE, PILL_NAME, HOW, *STEPS, EARLIER)
 OUT = 'target="_blank" rel="noopener noreferrer"'
 
 
@@ -77,7 +88,10 @@ class Rendered(unittest.TestCase):
         self.assertIn(f'role="group" aria-labelledby="{label_id}"', b)
         self.assertIn(f'<p class="tip-label" id="{label_id}">{LABEL}</p>', b)
         self.assertIn(f'<p class="vip-text">{WHAT}</p>', b)
-        self.assertIn(f'<p class="vip-text">{NO_SPEED}</p>', b)
+        self.assertIn(f'<p class="vip-text">{MONTH}</p>', b)
+        self.assertEqual(re.findall(r'<li>(.*?)</li>', b), list(STEPS))                   # the steps, in order
+        self.assertLess(b.index(HOW), b.index('<ol class="vip-steps">'))
+        self.assertIn(f'<p class="vip-text">{EARLIER}</p>', b)
         links = re.findall(r'<a [^>]*>', b)
         self.assertEqual(len(links), 1)
         a = links[0]
@@ -86,7 +100,7 @@ class Rendered(unittest.TestCase):
         self.assertIn('data-act="vip"', a)
         self.assertIn(f'{BUTTON}</a>', b)
         self.assertEqual(re.findall(r'https?://[^"\s<]+', b), [VIP_URL])                 # savegarage.dev only
-        self.assertNotRegex(b, r'(?i)garlic|priority|faster|skip')
+        self.assertNotRegex(b, r'(?i)donate/|buy priority|faster')
         self.assertNotIn('—', b)
 
     def test_the_support_dialog_shows_vip_under_the_tips(self):
@@ -153,6 +167,16 @@ class Source(unittest.TestCase):
         self.assertIn(f'href="{VIP_URL}" target="_blank" rel="noopener noreferrer" data-act="vip"', help_tips)
         self.assertIn(f'{BUTTON}</a>', help_tips)
 
+    def test_no_text_still_says_vip_is_not_priority(self):
+        # 1.69.1: the month comes with VIP, so the older "speeds nothing up" lines would contradict it
+        for old in ('It does NOT speed up transfers', 'does not speed up the queue or give priority', 'not Save Garage VIP.',
+                    'A way to support Save Garage; it doesn’t speed up decryption'):
+            self.assertNotIn(old, APP)
+        # the number of buyers who get it is limited, so no VIP text promises the month without "while the offer lasts"
+        for text in (MONTH, NUDGE, WAIT, HELP_LINE):
+            self.assertIn('while the offer lasts', text.lower())
+            self.assertIn(text, APP)
+
     def test_the_vip_link_counts_as_following_a_tip(self):
         self.assertIn("if (a === 'tip' || a === 'vip' || a === 'roles') {", APP)
         h = cut(APP, "if (a === 'tip' || a === 'vip' || a === 'roles') {", "if (b.tagName === 'A') return;")
@@ -170,10 +194,27 @@ class Source(unittest.TestCase):
         for sel in ('.vip-pick {', '.vip-pick > * {', '.vip-text {'):
             self.assertIn(sel, CSS)
 
-    def test_no_em_dash_and_no_other_service_in_the_new_texts(self):
+    def test_no_em_dash_and_no_link_or_offer_of_priority_itself(self):
         for t in NEW_TEXTS:
             self.assertNotIn('—', t)
-            self.assertNotRegex(t, r'(?i)garlic|priority')
+            if t not in (*MONTH_TEXTS, HOW, *STEPS, EARLIER):
+                self.assertNotRegex(t, r'(?i)garlic|priority')
+            self.assertNotRegex(t, r'(?i)donate/|https?:|buy priority')
+
+
+class HelpSteps(unittest.TestCase):
+    def test_help_has_the_same_steps(self):
+        a = cut(APP, "      ['vip-priority', ", "    ['download', ")
+        self.assertIn(f'<p>{HOW}</p>${{vipSteps()}}', a)
+        self.assertIn(EARLIER, a)
+        self.assertIn('  function vipSteps() {', APP)      # hoisted: Help is built above it
+
+    def test_the_button_keeps_its_english_name_in_every_language(self):
+        for code, d in LANGS.items():
+            with self.subTest(lang=code):
+                self.assertIn('Link with Discord', d[STEPS[1]])
+                self.assertIn('garlicsaves.com', d[STEPS[0]])
+                self.assertIn('Priority', d[STEPS[2]])
 
 
 class Translations(unittest.TestCase):
@@ -194,7 +235,10 @@ class Translations(unittest.TestCase):
                         self.assertIn('Discord', v)
                     self.assertNotIn('—', v)
                     self.assertNotIn('–', v)
-                    self.assertNotRegex(v, r'(?i)garlic|priority|https?:')
+                    self.assertNotRegex(v, r'(?i)https?:' if k in (*MONTH_TEXTS, HOW, *STEPS, EARLIER) else r'(?i)garlic|priority|https?:')
+                    if k in MONTH_TEXTS:
+                        self.assertIn('GarlicSaves', v)
+                        self.assertIn('Priority', v)
 
 
 if __name__ == '__main__':

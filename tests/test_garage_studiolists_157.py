@@ -43,6 +43,7 @@ const assert = require('node:assert/strict');
 const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
 globalThis.SGShareCode = require(require('node:path').join(require('node:path').dirname(process.argv[1]), 'sharecode2.js'));   // 1.57.0: the short codes, as the page loads them
 const take = (a, b) => js.slice(js.indexOf(a), js.indexOf(b));
+const stBuildOf = car => (car.kind === 'car' ? car.v?.mods?.words || null : null), stBuildPart = () => null, stBuildCat = () => [];   // 1.69.0: an added car's build (tests/test_addbuild_169.py)
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
 const PM_BADGE = '';

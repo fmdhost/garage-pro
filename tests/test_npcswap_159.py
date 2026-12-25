@@ -60,7 +60,8 @@ class Engine(unittest.TestCase):
         with mock.patch.dict(L.PLAYER_CONFIRMED, clear=True):
             full = L.read(CL.save())
             self.assertFalse(any('playerConfirmed' in p for w in L.WHO for p in full['presets'][w]))
-            self.assertIs(L.generated(), L._GEN)                    # the cached list as it is: nothing added
+            g = L.generated()                                       # the cached lists as they are: nothing added
+            self.assertEqual(g, {w: L._GEN[w] + L._GEN_LIB[w] for w in L.WHO})
             _, log = CL.go(CL.save(), 'jason', preset='cal')
             self.assertIs(log[0]['players'], False)
 
@@ -141,6 +142,12 @@ const chips = h => Object.fromEntries([...h.matchAll(/data-act="ns-f" data-f="([
   out.viaCl = ctx.D.charLooks;
   await A.onNpcSwap('ns-unpick', {dataset: {who: 'lucia', id: 'andrea'}});
   out.unpicked = JSON.stringify(ctx.D.charLooks || null);
+  // 1.69.0: the body box of a face and hair look, and of a whole look players shared
+  for (const id of ['s_f_y_aa_dancernine1ninecuban_00', 'cm_dancer_ninenine_cuban_00']) {
+    await A.onNpcSwap('ns-use', {dataset: {who: 'lucia', id}});
+    (out.body ||= {})[id] = {html: A.panelNpcSwap({file: 'f', applied: null}), parts: ctx.D.charLooks.lucia.parts};
+    await A.onNpcSwap('ns-unpick', {dataset: {who: 'lucia', id}});
+  }
   await A.onNpcSwap('ns-use', {dataset: {who: 'jason', id: 'cal'}});
   out.jason = ctx.D.charLooks;
   out.reviewCal = A.clReview(ctx.D.charLooks, 'f');
@@ -206,15 +213,35 @@ class Page(unittest.TestCase):
         self.assertEqual(self.r['offStaged'], 'null')
         self.assertFalse(re.search(r'data-act="ns-use"[^>]*disabled', self.r['on']))
 
+    def test_a_look_without_a_body_does_not_show_the_body_ticked(self):
+        """1.69.0 (kh3ros., Discord: "the body doesnt change it stay lucia's one", with Body and skin shown ticked): a
+        part the picked look hasn't got is off and not ticked, and the page says that Lucia's body stays."""
+        box = re.compile(r'<label class="check"><input type="checkbox" data-cl-part="body"([^>]*)>.*?</label>')
+        face, whole = self.r['body']['s_f_y_aa_dancernine1ninecuban_00'], self.r['body']['cm_dancer_ninenine_cuban_00']
+        m = box.search(face['html'])
+        self.assertNotIn('checked', m[1])
+        self.assertIn('disabled', m[1])
+        self.assertIn('Not in this look', m[0])
+        self.assertIn('This look has no body of its own: Lucia’s body and skin stay', face['html'])
+        self.assertEqual(face['parts'], ['face', 'hair'])
+        m = box.search(whole['html'])
+        self.assertIn('checked', m[1])
+        self.assertNotIn('disabled', m[1])
+        self.assertNotIn('no body of its own', whole['html'])
+        self.assertEqual(whole['parts'], ['face', 'hair', 'body'])
+        got = {c[0] for c in self.r['cards']['body']}
+        self.assertIn('cm_dancer_ninenine_cuban_00', got)
+        self.assertNotIn('s_f_y_aa_dancernine1ninecuban_00', got)
+
     def test_filters_and_counts(self):
         lucia = [p for p in self.read['presets']['lucia'] if p['id'] != 'own']
         c = self.r['chips']
-        self.assertEqual(list(c), ['all', 'proven', 'players', 'story', 'people'])
-        self.assertEqual([v[0] for v in c.values()], ['All', 'Proven on console', 'Confirmed by players', 'Story characters', 'Other people'])
+        self.assertEqual(list(c), ['all', 'proven', 'players', 'body', 'story', 'people'])
+        self.assertEqual([v[0] for v in c.values()], ['All', 'Proven on console', 'Confirmed by players', 'With a body', 'Story characters', 'Other people'])
         self.assertEqual(c['all'][1], len(lucia))
         self.assertEqual(c['proven'][1], 4)
         self.assertEqual(c['players'][1], 2)
-        self.assertEqual(c['people'][1], sum(1 for p in lucia if p.get('kind') == 'people'))
+        self.assertEqual(c['people'][1], sum(1 for p in lucia if p.get('kind') == 'people' or p.get('fullBody')))
         self.assertEqual(c['story'][1] + c['people'][1], c['all'][1])
         self.assertEqual(self.r['jasonChips']['players'][1], 1)
         self.assertEqual(self.r['jasonChips']['proven'][1], 0)
@@ -234,7 +261,7 @@ class Page(unittest.TestCase):
         order = [x[0] for x in cards['all']]
         self.assertEqual(set(order[:4]), PROVEN)                  # the groups: proven, then players', then the rest
         self.assertEqual(set(order[4:6]), {'andrea', 'alicia'})
-        people = {p['id'] for p in self.read['presets']['lucia'] if p.get('kind') == 'people'}
+        people = {p['id'] for p in self.read['presets']['lucia'] if p.get('kind') == 'people' or p.get('fullBody')}
         self.assertEqual({x[0] for x in cards['people']}, people)
         self.assertTrue(people and not people & {x[0] for x in cards['story']})
 
@@ -326,7 +353,7 @@ class Wiring(unittest.TestCase):
         self.assertNotRegex(NS_CODE, r'\bapi\(')
         self.assertNotIn('d.charLooks =', NS_CODE)
         self.assertNotIn('charLooks[', NS_CODE)
-        self.assertIn("await onCharLooks(cl, {dataset: {who, id: b.dataset.id || ''}});", NS)
+        self.assertIn("await onCharLooks(cl, {dataset: {who, id: b.dataset.id || '', ...(b.dataset.one ? {one: b.dataset.one} : {})}});", NS)
         self.assertIn('mcModelSwap(s, R, st)', NS)
 
     def test_rules(self):

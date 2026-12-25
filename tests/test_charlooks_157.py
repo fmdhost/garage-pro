@@ -486,7 +486,7 @@ class Page(unittest.TestCase):
     def test_gate(self):
         """The page stages a look only with Experimental options on, and sends it with experimental: true."""
         self.assertIn("on = wdExp() || !!pick", APP)
-        self.assertIn("else if (!wdExp() && a !== 'cl-outfit') return;", APP)
+        self.assertIn("else if (!wdExp() && a !== 'cl-outfit' && a !== 'cl-ah-x' && !(a === 'cl-ah-add' && b.ahEntries && !b.ahEntries.length)) return;", APP)   # 1.69.0: a pick can always be taken out
         self.assertIn("{charLooks: {experimental: true, ...clEdit(d.charLooks)}}", APP)
         self.assertIn("charLooks: 'Character looks'", APP)
 

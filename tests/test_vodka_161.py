@@ -567,7 +567,7 @@ class Page(unittest.TestCase):
         block = between('  let vodka = null, vodkaAsked = false', '  // 1.61.x (importfind-161')
         script = r"""let here = true, keys = true, busy = false;
 const onThisComputer = () => here, ic = n => '', esc = s => String(s ?? ''), T = s => s, running = () => busy;
-const keysReady = () => keys, keysBody = () => '', swap = () => {}, platRedraw = () => {}, renderMain = () => {}, $$ = () => [];
+const keysReady = () => keys, keysBody = () => '', swap = () => {}, platRedraw = () => {}, platLoad = () => {}, renderMain = () => {}, $$ = () => [];
 const riskTag = r => r === 'vodka' ? '<span class="risk caution">""" + RISK + r"""</span>' : '';
 const slotText = s => s === 'SARC0015' ? 'Autosave' : 'Save ' + Number(s.slice(4));
 const missionName = s => String(s.subtitle).replace(/^\(Autosave\)\s*/, '');

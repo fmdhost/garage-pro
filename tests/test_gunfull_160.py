@@ -20,6 +20,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -70,9 +71,12 @@ def offer(b, item, who='lucia'):
     return next(v for v in vs if v['id'] == item)
 
 
+FIVE = mock.patch.dict(items.GAME_KITS, {POLYMER: 5})      # 1.69.0 (#589): the K17 takes all its seven now, so a full one is made here
+
+
 class TheBoundIsPerGun(unittest.TestCase):
     def test_kit_max(self):
-        self.assertEqual(items.kit_max(POLYMER), 5)
+        self.assertEqual(items.kit_max(POLYMER), 7)             # 1.69.0 (#589): every version of the K17 there is
         self.assertEqual(items.kit_max(DUKE556), 8)
         self.assertEqual(items.kit_max(KALINGA), items.GAME_MAX_KITS)
         self.assertEqual(items.GAME_MAX_KITS, 3)
@@ -82,7 +86,7 @@ class TheBoundIsPerGun(unittest.TestCase):
     def test_read_tells_the_page(self):
         r = items.read(with_lists(make_save()))
         self.assertEqual(r['kitMax'], 3)
-        self.assertEqual(r['gunKitMax'][K17], 5)
+        self.assertEqual(r['gunKitMax'][K17], 7)
         self.assertNotIn('%08x' % KALINGA, r['gunKitMax'])
 
 
@@ -91,7 +95,7 @@ class Issue364(unittest.TestCase):
         b = k17_save(CAMINOS, PTT)
         self.assertEqual(len(kits_of(b)[0]), 3)
         v = offer(b, DWNPLY)
-        self.assertEqual((v['kits'], v['kitMax'], v['full'], v['replace']), (3, 5, False, []))
+        self.assertEqual((v['kits'], v['kitMax'], v['full'], v['replace']), (3, 7, False, []))
         out, log = items.apply(b, kit_add('lucia', DWNPLY))
         kits, odd = kits_of(out)
         self.assertIn(DWNPLY, kits)
@@ -99,6 +103,17 @@ class Issue364(unittest.TestCase):
         self.assertEqual(odd, [])                                          # as game-written saves hold a K17
         self.assertFalse(any(x.get('step') == 'gun_full' for x in log))
 
+    def test_all_seven_fit(self):                              # 1.69.0 (#589): six from the game and DWNPLY's
+        b = k17_save(CAMINOS, PTT, SAN4SAN, NITE, EJ)
+        self.assertEqual(len(kits_of(b)[0]), 6)
+        self.assertFalse(offer(b, DWNPLY)['full'])
+        out, log = items.apply(b, kit_add('lucia', DWNPLY))
+        kits, odd = kits_of(out)
+        self.assertIn(DWNPLY, kits)
+        self.assertEqual((len(kits), odd), (7, []))
+        self.assertFalse(any(x.get('step') == 'gun_full' for x in log))
+
+    @FIVE
     def test_up_to_five_then_left_out_and_said(self):
         b = k17_save(CAMINOS, PTT, SAN4SAN, NITE)
         self.assertEqual(len(kits_of(b)[0]), 5)
@@ -112,6 +127,7 @@ class Issue364(unittest.TestCase):
         self.assertEqual(full[0]['partsLeft'], 0)
         self.assertEqual(full[0]['character'], 'lucia')
 
+    @FIVE
     def test_the_page_keeps_what_it_needs(self):
         import app
         b = k17_save(CAMINOS, PTT, SAN4SAN, NITE)
@@ -121,6 +137,7 @@ class Issue364(unittest.TestCase):
         self.assertEqual((line['character'], line['leftOut'], line['partsLeft']), ('lucia', 1, 0))
 
 
+@FIVE
 class AFullGunOffersASwap(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -166,7 +183,6 @@ class GungearFollowsTheBound(unittest.TestCase):
     def test_many_kits_past_the_guns_own_bound(self):
         b = k17_save(CAMINOS, PTT, SAN4SAN, NITE)
         self.assertNotIn('many_kits', kits_of(b)[1])
-        from unittest import mock
         with mock.patch.dict(items.GAME_KITS, {POLYMER: 4}):
             self.assertIn('many_kits', kits_of(b)[1])
 
@@ -248,7 +264,9 @@ class OnSavesHere(unittest.TestCase):
         kits, odd = kits_of(b)
         self.assertEqual(len(kits), 5)
         self.assertNotIn('many_kits', odd)
-        v = offer(b, DWNPLY)
+        self.assertFalse(offer(b, DWNPLY)['full'])                         # 1.69.0 (#589): there is room for it
+        with FIVE:
+            v = offer(b, DWNPLY)
         self.assertTrue(v['full'])
         self.assertNotIn(PTT, [r['id'] for r in v['replace']])             # a story kit the game recorded as found
 

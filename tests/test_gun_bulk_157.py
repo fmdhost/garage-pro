@@ -87,6 +87,7 @@ def ui_add_all(b, who, gun, story=False):
 
 
 class EngineStopsAtWhatTheGameKeeps(unittest.TestCase):
+    @mock.patch.dict(items.GAME_KITS, {POLYMER: 5})                        # 1.69.0 (#589): the K17 itself takes all seven
     def test_a_fourth_kit_is_left_out_and_logged(self):
         b = with_lists(make_save())
         add = {'add': [{'owner': 'lucia', 'item': '%08x' % POLYMER}] + [

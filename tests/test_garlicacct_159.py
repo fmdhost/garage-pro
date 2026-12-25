@@ -333,8 +333,8 @@ class Page(unittest.TestCase):
 
     def test_no_priority_upsell(self):
         # "Skip the free queue" (waitSupport) is the honest free pool path (pairing handshake only, no payment, the
-        # VIP note says it does not speed up the queue or give priority), so the bar is a paid "skip the queue" offer,
-        # not that free heading
+        # VIP note names the month of GarlicSaves Priority that comes with VIP, 1.69.1), so the bar is a link to buy
+        # Priority or a "skip the queue" offer, not that free heading
         self.assertNotRegex(JS, re.compile(r'donate/priority|/donate\b|gift-priority|get priority|buy priority|upgrade to priority|'
                                            r'renew priority|skip the queue', re.I))
         # 1.60.0 (GitHub #344): the words for an account GarlicSaves says has Priority already, never an offer
@@ -342,7 +342,15 @@ class Page(unittest.TestCase):
         import test_priokeep_1593 as pk                                          # 1.59.3: where what is known came from
         for text in re.findall(r"'([^'\n]*Priority[^'\n]*)'", JS):
             self.assertIn(text, (' <span class="chip gs-priority">Priority</span>',
-                                 '<p class="note">Priority comes with the GarlicSaves account you sign in with.</p>') + pr.NEW_TEXTS
+                                 '<p class="note">Priority comes with the GarlicSaves account you sign in with.</p>',
+                                 # 1.68.0 (feat/help commit): the VIP and Priority FAQ. 1.69.1: VIP comes with a month of
+                                 # GarlicSaves Priority while the offer lasts (the owner's agreement with GarlicSaves);
+                                 # nothing here sells or links to Priority itself
+                                 'Does paying make a transfer faster? Save Garage VIP and GarlicSaves Priority',
+                                 'VIP on the Save Garage Discord: the VIP role with its own icon, GIFs in chat and an exclusive VIP chat. £15, paid once. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
+                                 'You can also get VIP on the Save Garage Discord, £15 paid once, with Get VIP below. While the offer lasts, it comes with 1 month of GarlicSaves Priority.',
+                                 'How fast a transfer goes depends on GarlicSaves, the service that unlocks and locks your save. GarlicSaves has its own Priority, which skips its free queue, so when the free queue is busy a Priority transfer usually goes through right away. Without that month, VIP doesn’t make transfers faster.',
+                                 ) + pr.NEW_TEXTS
                           + pk.NEW_TEXTS, text)
         self.assertIn("g.priority === true ? ' <span class=\"chip gs-priority\">Priority</span>'", JS)
 

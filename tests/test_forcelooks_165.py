@@ -64,7 +64,10 @@ class Present(unittest.TestCase):
         """The warning is engine LOOK_NOTES data (like redneck17b's), served to the UI as each look's 'lookNote'. All
         three shipped-anyway looks carry it, and it is honest and free of em and en dashes."""
         payload = {e['id']: e for e in L.read(TC.save())['presets'][WHO]}
-        for pid in EXP_IDS:
+        self.assertNotIn(ALIEN, payload)                       # 1.69.0: it writes nothing, so it isn't offered
+        self.assertNotIn(ALIEN, {e['id'] for e in L.generated()[WHO]})
+        self.assertEqual([k for k, p in L.PRESETS.items() if L.empty(p)], [(WHO, ALIEN)])
+        for pid in (x for x in EXP_IDS if x != ALIEN):
             e = payload[pid]
             self.assertTrue(e.get('gen'))
             self.assertFalse(e.get('tested'))
@@ -74,7 +77,7 @@ class Present(unittest.TestCase):
             self.assertNotIn('—', note, pid)                   # no em dash
             self.assertNotIn('–', note, pid)                   # no en dash
         # the raw-worn looks' own note spells out the honest best-effort caveat the owner asked for
-        for pid in RAW:
+        for pid in (MANG,):
             note = payload[pid]['lookNote']
             self.assertIn('best effort', note)
             self.assertIn('not been tested on a console', note)

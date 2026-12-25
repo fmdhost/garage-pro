@@ -80,9 +80,20 @@ class Unlisted(unittest.TestCase):
         flags = rep['characters']['lucia']['flags']
         self.assertIn({'flag': 'several', 'slot': '908ce235', 'count': 3}, flags)
         unl = {f['item'] for f in flags if f['flag'] == 'unlisted'}
-        self.assertEqual(unl, {STORY_STYLE, NAIL_A, NAIL_B})
+        self.assertEqual(unl, {NAIL_A, NAIL_B})             # STORY_STYLE, Wavy Ponytail: the salon sells it to her (#771)
         rows = rep['characters']['lucia']['slots']['908ce235']
         self.assertTrue(all(r['removable'] and r['list'] == 1 for r in rows))
+
+    def test_hair_the_salon_sells_is_not_unlisted(self):
+        # GitHub #771: Long Straight Ponytail and Jet Black, bought in the game, were called not in the catalogue
+        b = _swap_item(self.b2, STORY_STYLE, '04978c49')
+        self.assertNotIn(0x04978c49, items.ITEMS)
+        c = items.salon_report(b)['characters']['lucia']
+        self.assertEqual({f['item'] for f in c['flags'] if f['flag'] == 'unlisted'}, {NAIL_A, NAIL_B})
+        self.assertTrue(next(x for x in c['slots']['68146fbf'] if x['item'] == '04978c49')['listed'])
+        d = items.salon_report(_swap_item(b, '04978c49', '317da28b'))['characters']['lucia']     # a style she can't buy
+        self.assertIn('317da28b', {f['item'] for f in d['flags'] if f['flag'] == 'unlisted'})
+        self.assertIn('04978c49', items.removable_status(b)['lucia']['items'])       # the button still takes it out
 
     def test_report_on_a_clean_save_has_no_inventory_flags(self):
         rep = items.salon_report(self.b)

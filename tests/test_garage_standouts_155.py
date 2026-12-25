@@ -108,7 +108,7 @@ class TheData(unittest.TestCase):
         self.assertEqual(gvar.MISSION[RECLAIMER, mission_key('reclaimerclassic', TOW, 0)]['name'], "'70 Reclaimer Tow (config 0)")
         self.assertIn('Speedy Boomazoom (mission version, config 0)', {r['name'] for r in gvar.MISSION.values()})
         self.assertEqual(len(standout.BY_PRESET), len(standout.ALL))
-        self.assertEqual(len(standout.ALL), len(standout.RECIPES) + len(standout.CONFIG_LOOKS) + len(gvar.STANDOUTS)
+        self.assertEqual(len(standout.ALL), len(standout.RECIPES) + len(standout.CONFIG_LOOKS) + len(standout.GAME)
                          + len(gvar.CALLED) + len(gvar.MISSION))
 
     def test_generator_is_in_step(self):
@@ -283,7 +283,8 @@ eval(take('  const gaDraft =', '  // a plate as read()') + take('  const gaCallO
   const S = {garage: {f: {}}};
   eval(take('  // Standout Vehicles (garage.py STANDOUT VEHICLES', '  function gaStandouts(s, plan) {') + `
     const s = {file: 'f'};
-    assert.ok(gaStandoutCards(s, null, '', true).includes('No vehicles match'));      // neither is a DKSus17 standout
+    assert.equal(gaStandoutCards(s, null, '', true), '');                             // neither is a DKSus17 standout, and the lists below have them
+    assert.ok(gaStandoutCards(s, null, 'zzz', true).includes('No vehicles match'));   // 1.69.0: said only when no list has a match
     const air = gaCalledStandouts(s, '', true), mis = gaMissionLooks(s, '', true);
     assert.ok(air.includes('id="ga-called-standouts"') && air.includes('Aircraft standouts') && air.includes('Love Fist Shamal'));
     assert.ok(air.includes('Not tested on a PS5') && air.includes('Called with ScooterBrothers') && air.includes('Call it outside in an open area.'));
@@ -293,7 +294,7 @@ eval(take('  const gaDraft =', '  // a plate as read()') + take('  const gaCallO
     assert.ok(mis.includes('One of its parts is left out') && mis.includes('2 of its parts are left out'));
     assert.deepEqual(m3d.filter(x => x[0] === '5b653ef6'), [['5b653ef6', 0], ['5b653ef6', 2]]);
     assert.ok(!m3d.some(x => x[0] === '3adb9758'));                                    // never the base with the version's number
-    assert.ok(gaMissionLooks(s, 'shamal', true).includes('No vehicles match'));
+    assert.ok(/id="ga-mission-looks" hidden/.test(gaMissionLooks(s, 'shamal', true)));   // 1.69.0: a list with no match is hidden
   `);
 }
 '''

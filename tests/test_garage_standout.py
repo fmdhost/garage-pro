@@ -206,8 +206,8 @@ class Standout(unittest.TestCase):
         self.assertLessEqual(files, names)                            # no capture without a recipe
         self.assertEqual(len(files), 53)                              # the Firebug Dominator has none yet
         rows = {(r['model'], r['preset']): r['image'] for r in self.garage['standouts']}
-        # 53 captures on disk, less the two wrong-facing ones that are not offered (GitHub #228)
-        self.assertEqual(sum(1 for x in rows.values() if x), 53 - len(standout.WRONG_FACING_CAPTURES))
+        # 53 captures on disk, less the two wrong-facing ones (GitHub #228) and the old Charred Toros (#766)
+        self.assertEqual(sum(1 for x in rows.values() if x), 53 - len(standout.WRONG_FACING_CAPTURES) - len(standout.OLD_CAPTURES))
 
     def test_wrong_facing_captures_fall_back_to_the_render(self):
         # The two captures shot from the car's right (GitHub #228): their files are on disk, but picture() returns None

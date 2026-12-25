@@ -256,6 +256,18 @@ class TheCard(unittest.TestCase):
             self.assertEqual([rx.pattern for rx in ASKS if rx.search(text)] + COMMANDS.findall(text), [])
             self.assertNotIn('\u2014', text)
 
+    def test_rules_windows_would_not_show_are_said(self):
+        out = self.run_cards("""
+          const f = {supported: true, checked: true, program: 'x', missing: [], blocked: [], public: [], publicMissing: [], thirdParty: [],
+                     elsewhere: [], ourRules: [], rulesRead: false, rulesError: 'Access denied'};
+          const shown = [];
+          FW.data = f; shown.push(firewallHTML());
+          FW.data = {...f, rulesRead: true}; shown.push(firewallHTML());
+          console.log(JSON.stringify(shown));""")
+        self.assertIn('Windows didn’t let Save Garage read its firewall rules', out[0])
+        self.assertIn('data-act="fw-recheck"', out[0])
+        self.assertNotIn('didn’t let Save Garage read', out[1])
+
     def test_one_click_asks_for_both(self):
         out = run_node(SHELL + between(JS, '  const FW = {', '  function showFirewall(') + """
           const sent = []; const showFirewall = () => {}; const $ = () => null;

@@ -53,7 +53,7 @@ class Files(unittest.TestCase):
                 self.assertNotIn(EM, src)
                 for cls in re.findall(r'class="([^"$]*)"', src):
                     for c in cls.split():
-                        self.assertTrue(c.startswith('wdx-') or c in {'btn', 'small', 'quiet', 'primary', 'vh', 'icon', 'toggle'}, (f.name, c))
+                        self.assertTrue(c.startswith('wdx-') or c in {'btn', 'small', 'quiet', 'primary', 'vh', 'icon', 'toggle', 'wd3-fold', 'wd3-fold-body'}, (f.name, c))
         self.assertNotIn(EM, CONTRACT_MD)
         self.assertNotIn(EM, (WD / 'shell.css').read_text('utf-8'))
 

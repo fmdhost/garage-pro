@@ -45,8 +45,7 @@ HE = ('To make room, remove owned clothing he doesn’t use (Wardrobe and gear, 
       'his guns (Weapon parts, What this gun has in this save), or pick fewer items.')
 GROUPS = 'Clothing takes {0} of them, and guns with their kits and parts take {1}.'
 KEYS = ('Autosave: loaded with Continue', 'Tip: a manual save is safer to edit and load.',
-        'The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose. In the game, make a '
-        'manual save (pause menu, Game, Save), then open that save here and make your edits. Load it from Load Game.',
+        'The game writes over the Autosave as soon as it saves again, so edits to it are easy to lose.',
         'Adding all of these items would take this character past Save Garage’s safe limit. That limit isn’t the free slots '
         'the game shows. It’s the most items the game is known to save safely, plus a little room, so your save still loads. '
         'To stay under it, remove owned clothing the character doesn’t use (Wardrobe and gear, Tools & hair), take items out '

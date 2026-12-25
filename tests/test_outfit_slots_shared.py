@@ -55,7 +55,7 @@ class SharedView(unittest.TestCase):
 
     def plan(self, scenario):
         app = (ROOT / 'ui' / 'app.js').read_text(encoding='utf-8')
-        code = block(app, '  function ofSlotPlan(file, who) {', '  const ofRoom = ')
+        code = block(app, '  function ofSlotPlan(file, who) {', '  const ofRoom = ') + block(app, '  const mdFreeSlot = ', '  function mdRow(')
         script = r"""
 const SLOTS = ['563e915a', '6d89bedc', '880274e1', '9c0b9d3b', '9dc7a0b3', 'a1205245', 'b8a05664', 'ca6379ea', 'e251a9c6', 'fd375f91', 'fefd631d'];
 const sc = """ + json.dumps(scenario) + r""";
@@ -66,7 +66,7 @@ const ofPicks = () => sc.add, ofClears = () => sc.clear, ofPlaces = () => sc.pla
 const ofAuto = () => C.outfits.filter(o => sc.add.includes(o.id) && !sc.place[o.id]);
 """ + code + r"""
 const p = ofSlotPlan('f', 'lucia');
-console.log(JSON.stringify({used: p.used, room: p.room, filled: p.filled, rows: p.rows.map(r => [r.number, r.by, r.outfit, r.occupied])}));
+console.log(JSON.stringify({free: mdFreeSlot('f', 'lucia'), used: p.used, room: p.room, filled: p.filled, rows: p.rows.map(r => [r.number, r.by, r.outfit, r.occupied])}));
 """
         r = nodescript.run(['node', '-e', script], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -100,6 +100,16 @@ console.log(JSON.stringify({used: p.used, room: p.room, filled: p.filled, rows: 
         self.assertEqual(p['rows'][0], [1, 'clear', None, False])
         self.assertEqual(p['rows'][1], [2, 'replace', 'a', True])
         self.assertEqual(p['used'], 1)
+
+    def test_a_look_goes_into_a_slot_that_is_being_emptied(self):
+        # 1.69.0 (bespokeglow): Costume looks said "No free outfit slots" with four slots set to Remove
+        full = ['563e915a', '6d89bedc', '880274e1', '9c0b9d3b', '9dc7a0b3', 'b8a05664', 'ca6379ea', 'e251a9c6', 'fd375f91', 'fefd631d']
+        q = {'full': full, 'outfits': [], 'add': [], 'clear': [], 'place': {}, 'oe': {}}
+        self.assertIsNone(self.plan(q)['free'])
+        self.assertEqual(self.plan({**q, 'clear': ['6d89bedc', '880274e1']})['free'], '6d89bedc')      # Remove
+        self.assertEqual(self.plan({**q, 'oe': {'880274e1': None}})['free'], '880274e1')               # the Outfit editor
+        p = self.plan({**q, 'full': full[:-1], 'clear': ['6d89bedc']})
+        self.assertEqual(p['free'], 'fefd631d')                                                       # an empty one first
 
 
 class Wiring(unittest.TestCase):

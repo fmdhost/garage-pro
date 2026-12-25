@@ -212,7 +212,7 @@ class VestColours(unittest.TestCase):
 
     def test_the_colours(self):
         for who, body in BODY.items():
-            self.assertEqual(PL.VESTS[who], {fl.joaat('garment_s01_armortorsomilitary_%s_000_%03d' % (body, n)) for n in (1, 2, 3, 4)})
+            self.assertEqual(PL.VESTS[who], {fl.joaat('garment_s01_armortorsomilitary_%s_000_%03d' % (body, n)) for n in range(1, 9)})
             self.assertIn(PL.VEST[who], PL.VESTS[who])
         self.assertIn(0x39fc8baa, PL.VESTS['lucia'])            # a vest she bought in Earthy Green is hers, though not offered
 

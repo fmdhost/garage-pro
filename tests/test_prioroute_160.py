@@ -212,6 +212,30 @@ class Checks(ga.Signed):
             app.garlic_state()
         self.assertEqual((app.ACCOUNT_EVERY, app.ACCOUNT_RETRY), (6 * 3600, 15 * 60))
 
+    def test_priority_bought_while_a_save_waits_is_seen(self):
+        """1.69.0 (GitHub #764): with no Priority and a save job under way, asked again after 15 minutes, not 6 hours."""
+        self.check(lambda report=None, now=None: {'username': 'someone', 'priority': False})
+        app.ACCOUNT_INFO['live'] = True
+        app.ACCOUNT_INFO['at'] = time.monotonic() - app.ACCOUNT_RETRY - 1
+        asked = []
+        def fake(report=None, now=None):
+            asked.append(1)
+            return {'username': 'someone', 'priority': True}
+        with patch.object(app.G, 'account', side_effect=fake):
+            with patch.object(app, 'key_in_use', return_value=False):
+                app.garlic_state()
+            self.assertEqual((asked, app.ACCOUNT_INFO['busy']), ([], False))       # nothing waits: as before
+            with patch.object(app, 'key_in_use', return_value=True):
+                app.garlic_state()
+                for _ in range(100):
+                    if not app.ACCOUNT_INFO['busy']:
+                        break
+                    time.sleep(0.02)
+                self.assertIs(app.account_priority(), True)
+                app.ACCOUNT_INFO['at'] = time.monotonic() - app.ACCOUNT_RETRY - 1
+                app.garlic_state()                                                  # it has Priority: 6 hours again
+        self.assertEqual(asked, [1])
+
     def test_a_check_that_raises_still_says_why(self):
         def fake(report=None, now=None):
             raise RuntimeError('boom')

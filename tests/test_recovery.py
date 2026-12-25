@@ -202,7 +202,22 @@ class RecoveryTests(unittest.TestCase):
                 (live / names[1]).write_bytes(b'bad')
                 self.assertFalse(ready())
             self.assertFalse(ready())
+            why = lambda **k: app.incomplete_backup(sess, 'user', 'title', 4, **k)
+            self.assertEqual(why().code, 'incomplete_backup')
+            self.assertEqual(why().detail, 'working copy of %s has other contents than its record' % names[1])
+            (live / names[1]).write_bytes(b'longer')
+            self.assertEqual(why().detail, 'working copy of %s is 6 bytes, expected 3' % names[1])
+            self.assertIn('everything matches now', why(originals_only=True).detail)
             (live / names[1]).unlink()
+            self.assertFalse(ready())
+            self.assertEqual(why().detail, 'working copies: missing %s, not expected none' % names[1])
+            (orig / names[1]).write_bytes(b'y')
+            self.assertEqual(why(originals_only=True).detail,
+                             'original copy of %s has other contents than when it was downloaded' % names[1])
+            (meta / 'manifest.json').write_text(json.dumps({'4': {'files': records + [dict(records[0]), {'file': 'param.sfo'}]}}))
+            self.assertEqual(why().detail, "the download's list of 4 files can't be used: listed twice: %s; other names: param.sfo" % names[0])
+            (meta / 'manifest.json').unlink()
+            self.assertEqual(why().detail, 'could not read manifest.json: No such file or directory')
             self.assertFalse(ready())
 
     def test_a_local_file_has_no_reused_download_and_closing_it_brings_it_back(self):
@@ -379,6 +394,21 @@ class RecoveredFileTests(unittest.TestCase):
                 self.assertEqual(self.recover(data), data + bytes(zeros))
                 self.assertEqual(self.recover(data + bytes(zeros)), data + bytes(zeros))
                 self.assertEqual(self.recover(data + bytes(1)), data + bytes(zeros))
+
+    def test_a_recovered_file_gets_a_date_and_revision_of_its_own(self):
+        # 1.69.0: other contents than the save it replaces, so it never keeps that save's (CE-107174-0)
+        data = recovery_file((b'{}', b'{}', b'{' + b' ' * 10 + b'}'), self.IDS)
+        # the switch is off by default: sent back as 1.68.0 did
+        with patch.object(app, 'date_edited') as dated, patch.object(app, 'fresh_revision') as fresh:
+            self.assertEqual(self.recover(data), data + bytes(16))
+        dated.assert_not_called()
+        fresh.assert_not_called()
+        with patch.object(app.encsave, 'fresh_revision_setting', return_value=True), \
+                patch.object(app, 'date_edited', return_value=1797000000) as dated, patch.object(app, 'fresh_revision') as fresh:
+            self.assertEqual(self.recover(data), data + bytes(16))
+        (mod, name), = [c.args for c in dated.call_args_list]
+        self.assertEqual((mod.parent.name, name), ('mod', SLOT))                # the copy that is sent, not dec/
+        fresh.assert_called_once_with(mod, SLOT, 1797000000)
 
     def test_a_shorter_save_of_a_download_goes_into_another_save(self):
         # A PS5 download's save edited to be shorter keeps its old length (money._rebuild's minimum), so 18 zero bytes

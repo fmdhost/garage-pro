@@ -37,7 +37,7 @@ class Marks(unittest.TestCase):
 
 class Card(unittest.TestCase):
     def test_the_refusal_carries_it(self):
-        self.assertIn('return {hint: job.hint, keysLate: !!job.keyBusy};', JS)
+        self.assertIn('return {hint: job.hint, keysLate: !!job.keyBusy, why: job.stopWhy};', JS)
 
     def test_the_card_says_the_keys_were_late_and_nothing_to_delete(self):
         fn = JS[JS.index('function uploadNoFilesHelp(hint, seen) {'):]

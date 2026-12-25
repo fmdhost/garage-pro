@@ -122,6 +122,15 @@
 .ns-page .ns-card.is-picked { border-color: var(--sg-accent-solid); box-shadow: inset 0 0 0 1px var(--sg-accent-solid); background: var(--sg-surface-2); }
 .ns-page .ns-card-now { color: var(--sg-text-accent); }
 
+/* ---- clothes made for a character (1.69.0): one row an outfit ---- */
+.ns-page .ns-wear-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ns-page .ns-wear-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-4); padding: var(--sg-space-3) 0; border-block-start: 1px solid var(--sg-line-1); }
+.ns-page .ns-wear-row.is-on strong { color: var(--sg-text-accent); }
+.ns-page .ns-wear-txt { flex: 1 1 14rem; min-width: 0; display: grid; gap: .15rem; overflow-wrap: anywhere; }
+.ns-page :is(.ns-wear-what, .ns-wear-miss, .ns-wear-by) { font-size: var(--sg-text-label); color: var(--sg-text-2); }
+.ns-page .ns-wear-miss { display: flex; gap: .3rem; }
+.ns-page .ns-wear-miss svg { flex: none; inline-size: .9rem; block-size: .9rem; margin-block-start: .15rem; }
+
 /* ---- a clearly visible keyboard focus on the Select buttons and the filter chips ---- */
 .ns-page .ns-card-act .btn:focus-visible,
 .ns-page .ns-filters .ga-pill:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }

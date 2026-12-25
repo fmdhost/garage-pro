@@ -371,7 +371,7 @@ class Languages(unittest.TestCase):
              'To put a save back, sign in first: Check Xbox account, then Use this account (step {0}).',
              'Downloads of your other Xbox accounts stay on this PC too: sign in with that account to see them.',
              'These saves go back on your Xbox, in place of the saves in the same slots there:',
-             'This is experimental. Save Garage backs up your cloud saves first, so Restore backup can undo it.',
+             'Save Garage backs up your cloud saves first, so Restore backup can undo it.',
              'Put back and checked: the cloud has the saves you chose. Start GTA VI on the Xbox to load them.',
              'That backup isn’t on this PC any more. Its list is read again now: choose the saves again.',
              'That backup is of another Xbox account. Sign in with that account to put its saves back.',
@@ -397,6 +397,59 @@ class Languages(unittest.TestCase):
         for k in self.TEXTS:
             plain = re.sub(r'\{0\}', '2', k) if 'step {0}' in k else k.replace('{0} and {1}', '0001 and 0015')
             self.assertTrue(plain in XB or plain in JS, k)
+
+
+# Security scan of 24 December 2026: a button's data-xbox-action became part of the request's path as it was
+# ('/api/xbox-cloud/' + action), so markup that got into the page could name another route with it ("../quit"). Only the
+# actions the page has are sent now (CLOUD_ACTIONS).
+ACTIONS = r"""
+const handlers = {};
+globalThis.window = {SGPlatformChoice: {getPlatform: () => 'xbox'}, confirm: () => true, SGProblem: {card: () => ''}};
+globalThis.document = {addEventListener: (k, f) => { handlers[k] = f; }, documentElement: {lang: 'en'}, getElementById: () => null, querySelector: () => null};
+%(xb)s
+const F = window.SGXboxFlow, requests = [];
+const cloud = {connected: true, batch: 'b1', supported: true, identity: {gamertag: 'Tester', xuid: '1000'}, saves: [], keys: true, games: [{id: 'g1'}]};
+const bridge = {refresh() {}, errText: c => c, request: async (path, body) => { requests.push([path, body]); return path === '/api/state' ? {xboxCloud: cloud, job: {}} : {}; }};
+F.bind(bridge);
+F.update({xboxCloud: cloud, job: {}});
+const click = action => handlers.click({target: {closest: s => s.includes('data-xbox-action') ? {dataset: {xboxAction: action}, disabled: false} : null},
+  preventDefault() {}, stopImmediatePropagation() {}});
+(async () => {
+  for (const a of JSON.parse(process.argv[1])) { click(a); await new Promise(r => setTimeout(r, 15)); }
+  console.log(JSON.stringify(requests.filter(r => r[0] !== '/api/state')));
+})().catch(e => { console.error(e.stack); process.exit(1); });
+"""
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
+class ActionNames(unittest.TestCase):
+    def sent(self, actions):
+        out = nodescript.run(['node', '-e', ACTIONS % {'xb': XB}, json.dumps(actions)], capture_output=True, text=True)
+        if out.returncode:
+            raise AssertionError(out.stderr[-3000:])
+        return json.loads(out.stdout)
+
+    def test_the_pages_own_actions_are_sent_as_before(self):
+        self.assertEqual(self.sent(['app', 'signin', 'confirm', 'download', 'editor', 'folder', 'backup', 'backup-folder', 'keys']), [
+            ['/api/xbox-cloud/app', {}], ['/api/xbox-cloud/signin', {}], ['/api/xbox-cloud/confirm', {'titleId': 'g1'}],
+            ['/api/xbox-cloud/download', {}], ['/api/xbox-cloud/editor', {'fetchKeys': True}],
+            ['/api/xbox-cloud/folder', {'which': 'download'}], ['/api/xbox-cloud/backup', {}],
+            ['/api/xbox-cloud/folder', {'which': 'backup'}], ['/api/xbox/keys', {'fetch': True}]])
+
+    def test_any_other_name_is_never_sent(self):
+        self.assertEqual(self.sent(['../quit', '../update/settings', '..', 'quit', 'leave', 'putback', 'prepared', 'backups',
+                                    'signin/../../quit', 'signin?x=1', 'Signin', ' signin', '', 'constructor', '__proto__']), [])
+
+    def test_every_action_a_button_has_is_known(self):
+        """The buttons' actions (button('...'), data-xbox-action="...", a problem card's xboxAct) are either done in the
+        page or on the list, so no button of the page went quiet."""
+        import re
+        local = {'stop-wait', 'place', 'next', 'upload', 'send-edits', 'restore', 'kept-open', 'kept-more', 'put-back'}
+        listed = set(json.loads(re.search(r'const CLOUD_ACTIONS = (\[[^\]]*\]);', XB).group(1).replace("'", '"')))
+        used = set(re.findall(r"button\('([a-z-]+)'", XB)) | set(re.findall(r'data-xbox-action="([a-z-]+)"', XB + JS)) \
+            | set(re.findall(r"xboxAct: '([a-z-]+)'", JS)) | set(json.loads(re.search(r'const RETRYABLE = (\[[^\]]*\]);', XB).group(1).replace("'", '"')))
+        self.assertEqual(used - local, listed)
+        self.assertFalse(listed & local)
 
 
 if __name__ == '__main__':

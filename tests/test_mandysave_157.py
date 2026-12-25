@@ -227,7 +227,11 @@ class Write(unittest.TestCase):
             self.assertEqual(c[L.CACHE_A:L.CACHE_A + L.CACHE_B], ids(WORKING[pid]['zone']))
             self.assertEqual(c[L.CACHE_A + L.CACHE_B], '00000000')
             looked = CW.LOOKS[pid]['looked']                    # look kits the working save has an entry for (1.58.0)
-            self.assertEqual(c[L.CACHE_A + L.CACHE_B + 1:], ['%08x' % HAT] + ids(WORKING[pid]['after']) + looked)
+            tail = ids(WORKING[pid]['after']) + looked
+            if pid in L.CW_ORDER:                               # 1.69.0: in the working save's own order
+                self.assertEqual(sorted(tail), sorted(L.CW_ORDER[pid]))
+                tail = list(L.CW_ORDER[pid])
+            self.assertEqual(c[L.CACHE_A + L.CACHE_B + 1:], ['%08x' % HAT] + tail)
             self.assertEqual(len(c), L.CACHE_N + 1 + len(ids(WORKING[pid]['after'])) + len(looked))   # the hat, then the rest after 22
             for x in e[L.K_CACHE]:
                 k = x[P.K_KIT]['$data'][2:]
@@ -262,7 +266,7 @@ class Write(unittest.TestCase):
         face = ['c05b9e31', '85de0416', '9349b1d7', '56c8472f', 'e76ee9cc', 'd8e95667', '4d156356']   # overlays worn too
         self.assertEqual(kits(out, WORN), ['%08x' % OWNGARMENT, '49b92d9f'] + face)
         self.assertEqual(cache_ids(out)[L.CACHE_A:L.CACHE_A + 9],         # + her complexion's entry (CW 'looked', 1.58.0)
-                         ['e76ee9cc', 'd8e95667', '4d156356', '%08x' % HAT] + face[:4] + ['3f39c350'])
+                         ['e76ee9cc', 'd8e95667', '4d156356', '%08x' % HAT] + face[:2] + ['3f39c350'] + face[2:4])     # (1.69.0: before her decals, CW_ORDER)
         self.assertEqual(len(cache_ids(out)), L.CACHE_N)
         new = kits(out, LOOK)
         self.assertIn('c3705dc9', new)                         # her hair and body stay

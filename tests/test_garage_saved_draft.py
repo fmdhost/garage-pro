@@ -24,7 +24,7 @@ const vehicles = [
 const S = {drafts: {}, garage: {}};
 const draftOf = file => S.drafts[file];
 const gaPlan = () => ({bad: []});
-const gaNeedsExp = () => false;
+const gaNeedsExp = () => false, gaExpOn = () => false;
 const gaCarAt = () => ({label: name});
 const gaLooseCar = () => ({label: name, from: 'phone list'});
 const gaIndex = () => ({byId: new Map()});
@@ -90,7 +90,7 @@ const vehicles = [
 const S = {drafts: {}, garage: {save: {vehicles, spots: [{id: spotA}, {id: spotB}, {id: spotC}]}}};
 const draftOf = file => S.drafts[file];
 const gaPlan = () => ({bad: []});
-const gaNeedsExp = () => false;
+const gaNeedsExp = () => false, gaExpOn = () => false;
 const gaCarAt = () => ({label: 'Bison 1800'});
 const gaLooseCar = () => ({label: 'Bison 1800', from: 'phone list'});
 const gaIndex = () => ({byId: new Map()});
@@ -144,7 +144,7 @@ const vehicles = [
 const S = {drafts: {}, garage: {save: {vehicles, spots: [{id: spotA}, {id: spotB}, {id: spotC}]}}};
 const draftOf = file => S.drafts[file];
 const gaPlan = () => ({bad: []});
-const gaNeedsExp = () => false;
+const gaNeedsExp = () => false, gaExpOn = () => false;
 const gaCarAt = () => ({label: 'Bison 1800'});
 const gaLooseCar = () => ({label: 'Bison 1800', from: 'Phone list'});
 const gaIndex = () => ({byId: new Map()});

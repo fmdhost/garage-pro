@@ -166,6 +166,7 @@ const S = {garage: {}, ga: {exp: false}, drafts: {}};
 var draftOf = file => S.drafts[file] || (S.drafts[file] = {});
 const byId = new Map(cat.map(m => [m.model, m]));
 var gaIndex = () => ({byId, props: new Map(), standouts: new Map(), police: []});
+var gaExpOn = () => gaNeedsExp('f');                // the switch itself is off
 var gaVariant = () => null, GA_EXP = new Set();     // gaSirenOk comes with gaDraft's piece
 eval(take('  const gaDraft =', '  // a plate as read()') + take('  function gaNeedsExp(', '  const gaCap ='));
 const id = eds[0];

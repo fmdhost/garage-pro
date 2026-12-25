@@ -30,6 +30,7 @@ STUDIO = r"""
 const assert = require('node:assert/strict');
 const js = require('node:fs').readFileSync(process.argv[1], 'utf8');
 const take = (a, b) => { const i = js.indexOf(a), j = js.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return js.slice(i, j); };
+const stBuildOf = car => (car.kind === 'car' ? car.v?.mods?.words || null : null), stBuildPart = () => null, stBuildCat = () => [];   // 1.69.0: an added car's build (tests/test_addbuild_169.py)
 const esc = x => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = x => x, ic = n => `<i data-ic="${n}"></i>`, nf = new Intl.NumberFormat('en'), riskTag = () => '<span class="risk"></span>';
 const PM_BADGE = '';

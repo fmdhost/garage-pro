@@ -316,7 +316,8 @@ const rcCount = () => 0, rcEdit = () => ({}), ggCount = () => 0, ggEdit = () => 
 const ttCount = () => 0, ttKey = () => '', bbCount = () => 0, bbEdit = () => ({}), nlCount = () => 0, nlEdit = () => ({});
 const clCount = () => 0, clEdit = () => ({}), mcCount = () => 0, mcEdit = () => ({}), mcKey = () => '';
 const eyeCount = () => 0, eyeEdit = () => ({});   // eye colour (1.67.0, eyecolour.py), not staged here
-const ndCount = () => 0, ndEdit = () => ({});   // clothes worn over an NPC look (1.60.0, npcdress.py), not staged here
+const fsEdit = () => null;   // the fursuit (fursuit.py), not staged here
+const ndCount = () => 0, ndEdit = () => ({}), nwCount = () => 0, nwEdit = () => ({});   // clothes worn over an NPC look (1.60.0, npcdress.py), not staged here
 const scCount = c => (Array.isArray(c?.bankRows) ? c.bankRows.length : 0);
 const S = {drafts: {}, comp: {}};
 eval(app.slice(start, end) + `

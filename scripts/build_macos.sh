@@ -23,7 +23,10 @@ printf '{"version": "%s", "arch": "%s", "commit": "%s"}\n' "$GP_VERSION" "$(unam
   --hidden-import sqlite3 --hidden-import ipaddress --hidden-import select --hidden-import uuid --hidden-import hashlib \
   --hidden-import tempfile --hidden-import argparse --hidden-import contextlib --hidden-import stat --hidden-import zipfile \
   --hidden-import runpy --hidden-import urllib.parse \
-  --collect-all cryptography --collect-all psutil
+  --hidden-import macwindow --hidden-import webview.platforms.cocoa --hidden-import bottle --hidden-import proxy_tools \
+  --collect-all cryptography --collect-all psutil \
+  --collect-all webview --collect-all objc --collect-all AppKit --collect-all Foundation --collect-all WebKit \
+  --collect-all Quartz --collect-all Security --collect-all UniformTypeIdentifiers --collect-submodules PyObjCTools
 
 APP=build_out/dist/GaragePro.app
 PLIST="$APP/Contents/Info.plist"
@@ -34,7 +37,9 @@ plutil -replace CFBundleName -string "Garage Pro" "$PLIST"
 plutil -replace CFBundleDisplayName -string "Garage Pro" "$PLIST"
 plutil -replace CFBundleShortVersionString -string "${GP_VERSION%-dev}" "$PLIST"
 plutil -replace CFBundleVersion -string "${GP_VERSION%-dev}" "$PLIST"
+plutil -replace NSHighResolutionCapable -bool true "$PLIST"
 plutil -replace NSLocalNetworkUsageDescription -string "Finds your PS5 and moves your save over your home network." "$PLIST"
+# Ad-hoc sign for local use; release signing is Developer ID + hardened runtime + the entitlements, then notarize+staple.
 codesign --force --deep --sign - "$APP"
 ZIP="build_out/dist/GaragePro-macos-$(uname -m).zip"
 rm -f "$ZIP"

@@ -132,13 +132,11 @@ class WardrobeOtherClothing(unittest.TestCase):
 
     def test_big_red_warning_present_and_uses_the_red_token(self):
         # the wardrobe contract forbids non-wdx- classes, so this surface uses a wdx- class styled with the project's
-        # existing red token (--sg-sign-red), not a new colour, instead of the shared .callout.danger class
+        # existing red token, not a new colour. Since npcpanelredesign-168 it is a fold whose red title always shows
         self.assertIn(WARN_HEAD, OTHER)
         self.assertIn(WARN_BODY, OTHER)
-        self.assertIn('wdx-oc-force-warn', OTHER)
-        self.assertIn('role="alert"', OTHER)
-        self.assertIn('.wdx-oc-force-warn', OTHER_CSS)
-        self.assertIn('var(--sg-sign-red)', OTHER_CSS)
+        self.assertIn("wdx-oc-cautionfold\"><summary>${icon('sign-caution')}<span>" + WARN_HEAD, OTHER)
+        self.assertIn('.wdx .wdx-oc-cautionfold > summary { color: var(--sg-sign-red-text);', OTHER_CSS)
 
 
 class SkinOrFullBehindExperimental(unittest.TestCase):

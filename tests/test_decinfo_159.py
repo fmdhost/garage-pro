@@ -239,6 +239,7 @@ const ic = id => `<svg data-i="${id}"></svg>`, $$ = () => [], problemCard = () =
 const loading = t => `<div class="loading">${t}</div>`;
 const closeOkSlot = () => '';     // 1.61.0's "You can close Save Garage" line: tests/test_qolsaves_161.py
 const noPlaySlot = () => '';      // ps5changed-162's "Don't play GTA VI" line: tests/test_ps5changed_162.py
+const T = v => v;                 // the page's translator: English as it is
 const isAuto = s => /sdmemory$/.test(s.file || '');
 """ + JS[JS.index('  const label = s => isAuto(s)'):JS.index('\n', JS.index('  const label = s => isAuto(s)'))] + r"""
 const pendingDec = s => !!s?.decrypt;

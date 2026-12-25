@@ -84,7 +84,7 @@ class Present(unittest.TestCase):
 
     def test_catalogue_entry_has_the_experimental_note(self):
         e = next(x for x in L.read(TC.save())['presets'][WHO] if x['id'] == PID)
-        self.assertEqual(e['name'], 'Redneck Pool (F)')
+        self.assertEqual(e['name'], 'Sable (Redneck Pool)')
         self.assertTrue(e.get('gen'))
         self.assertFalse(e.get('tested'))
         self.assertEqual(e['parts'], ['face', 'hair', 'body'])
@@ -173,6 +173,24 @@ class Safety(unittest.TestCase):
         own = L.read(b)['characters'][WHO]['own']
         back, _ = self.go(out, restore=own)
         self.assertEqual(back, b)
+
+    def test_face_and_body_only_keeps_the_players_own_hair(self):
+        """PxrpXO's "face and body only" option: picking her and unticking Hair under What to change sends
+        parts ['face', 'body'], so her face and her petite build are written but the hair group is left exactly as the
+        save holds it, keeping the player's own hairstyle. Her hair kits are not written, and it is a byte no-op on a
+        reapply."""
+        b = TC.save()
+        hair_before = sorted(k for k, _ in TC.kits(b, WHO, LOOK) if L.group_of(WHO, k) == 'hair')
+        out, log = self.go(b, preset=PID, parts=['face', 'body'])
+        self.assertEqual(log[0]['parts'], ['face', 'body'])
+        now = dict(TC.kits(out, WHO, LOOK))
+        for k in FACE + BODY:                              # her face and build still go on
+            self.assertEqual(now.get(k), L.BASE, k)
+        for k in HAIR:                                     # none of her hair kits are written
+            self.assertNotIn(k, now, k)
+        hair_after = sorted(k for k, _ in TC.kits(out, WHO, LOOK) if L.group_of(WHO, k) == 'hair')
+        self.assertEqual(hair_before, hair_after)          # the player's own hair is left untouched
+        self.assertEqual(self.go(out, preset=PID, parts=['face', 'body']), (out, []))
 
     def test_shared_head_disambiguates_from_yacht_crew(self):
         """Her head 85b3e49b is also Yacht Crew Mid (F)'s; now() tells them apart by the share of each look's kits the

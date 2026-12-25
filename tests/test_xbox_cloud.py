@@ -394,8 +394,8 @@ class WayBackText(unittest.TestCase):
     """The page no longer says saves can't go back onto an Xbox: on Windows it points to the cloud transfer."""
     REPO = Path(__file__).resolve().parents[1]
     EN = ['These files can’t go onto an Xbox console by themselves, because Xbox cloud storage refuses uploads from other apps.',
-          'To send an edited save back to your Xbox, use the experimental Xbox cloud transfer on this PC: on the Connect step, click Choose your console, then Xbox Series X|S.',
-          'Saves can go back onto an Xbox console only with the experimental Xbox cloud transfer, which works only in Save Garage on Windows, on the PC itself.',
+          'To send an edited save back to your Xbox, use the Xbox cloud transfer on this PC: on the Connect step, click Choose your console, then Xbox Series X|S.',
+          'Saves can go back onto an Xbox console only with the Xbox cloud transfer, which works only in Save Garage on Windows, on the PC itself.',
           'Xbox cloud storage refuses uploads from other apps.',
           'So here, from an Xbox to a PS5 is one way.',
           'From an Xbox to a PS5 is one way here, because Xbox cloud storage refuses uploads from other apps.']
@@ -419,7 +419,7 @@ class WayBackText(unittest.TestCase):
         self.assertNotIn("can't go back onto an Xbox console yet", readme)
         # 1.50.0: saving back to an Xbox works on Windows, said in Other platforms, with the steps (the 1.57.0 README
         # rewrite dropped the old per-version "new in 1.50.0" list)
-        self.assertIn('- **Back to an Xbox (Windows, experimental, tested by players):** saving back to an Xbox works on '
+        self.assertIn('- **Back to an Xbox (Windows, tested by players):** saving back to an Xbox works on '
                       'Windows.', readme)
         self.assertIn('choose **Xbox Series X|S**; sign in through the Xbox app', readme)
         # 1.51.0: tested on Xbox by players (LotteWS on a Series X, NeoK182, jays8043, others), still Windows only
@@ -429,11 +429,12 @@ class WayBackText(unittest.TestCase):
         self.assertNotIn('not tested by us.**', readme)
 
     def test_tested_by_players_ui(self):
-        # 1.51.0: the Xbox steps and the console choice say it is tested by players, in every language; the account-risk
-        # note and the acknowledgement tick stay
+        # 1.51.0: the Xbox steps and the console choice say it is tested by players, in every language.
+        # 1.68.0 (xboxstable-168): Xbox is a supported platform, so the "experimental" framing and the acknowledgement
+        # tick are gone; the account-risk note and the player-test credit stay.
         js = (self.REPO / 'ui' / 'xbox-download.js').read_text(encoding='utf-8')
         choice = (self.REPO / 'ui' / 'platform-choice.js').read_text(encoding='utf-8')
-        tag = 'Experimental, tested by players, Windows only'
+        tag = 'Windows only, tested by players'
         note = ('Tested on Xbox by players: LotteWS on an Xbox Series X; NeoK182 on Windows x64, whose money edits and '
                 '1010 x Grotti Collab re-offer worked; jays8043, whose 1010 x Grotti Collab event worked through the '
                 'send-back to Xbox; ViolenTech, whose heavily edited PS5 save (100% story, body changes, outfits, '
@@ -444,7 +445,8 @@ class WayBackText(unittest.TestCase):
         self.assertIn(note, js)
         self.assertNotIn('Not tested by us.', js)
         self.assertIn('Microsoft doesn’t offer this to other apps, so it may stop working at any time.', js)
-        self.assertIn('I understand this is experimental, and I have a copy of my save', js)
+        self.assertNotIn('I understand this is experimental', js)   # 1.68.0: acknowledgement gate removed
+        self.assertIn('Keep a copy of your save before you send it back.', js)
         for f in sorted((self.REPO / 'ui' / 'i18n').glob('*.json')):
             d = json.loads(f.read_text(encoding='utf-8'))
             for s in (tag, note):

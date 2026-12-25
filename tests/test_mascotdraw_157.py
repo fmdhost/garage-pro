@@ -31,14 +31,14 @@ LANGS = {f.stem: json.loads(f.read_text('utf-8')) for f in sorted((UI / 'i18n').
 EMPTY = '563e915a'                                              # an outfit slot, empty in the fixture
 SUIT, TAIL, PAWS, HEAD = '408405aa', '7fe398da', '31e1a092', 'c69879c5'
 MASCOT = next(o for o in D.OUTFITS if o['id'] == 'j-9dc7a0b3')  # Jason's game outfit "Mascot"
-WHY = 'Doesn’t show on Xbox (player test): the game never showed this piece on the character, so it can’t be saved.'
+WHY = 'Doesn’t show in the game (player test): the game never showed this piece on the character, so it can’t be saved.'
 NEW_TEXT = (
     'Mascot with the orange head',
     'Jason’s Mascot outfit with the orange head. The head showed on an Xbox; this mix is not tested yet.',
     WHY,
-    'One piece doesn’t show on Xbox (player test). Take it off to save.',
-    'It holds a garment that doesn’t show on Xbox (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.',
-    'A garment in the edit doesn’t show on Xbox (player test): the game never showed it on the character, so nothing was written. Remove it.',
+    'One piece doesn’t show in the game (player test). Take it off to save.',
+    'It holds a garment that doesn’t show in the game (player test): the game never showed it on the character. It stays refused even for this outfit. Remove it.',
+    'A garment in the edit doesn’t show in the game (player test): the game never showed it on the character, so nothing was written. Remove it.',
 )
 
 
@@ -61,20 +61,20 @@ class NotShown(unittest.TestCase):
     def setUp(self):
         self.b = T.save()
 
-    def test_the_two_pieces_and_only_them(self):
-        self.assertEqual(P.NO_SHOW, {SUIT: 'xbox', TAIL: 'xbox'})
+    def test_the_pieces_and_only_them(self):
+        self.assertEqual(P.NO_SHOW, {SUIT: 'all', TAIL: 'all', PAWS: 'ps5'})      # 1.69.0
         self.assertEqual(P.NO_SHOW_IDS, {'jason': [SUIT, TAIL], 'lucia': []})
-        self.assertIn('Doesn’t show on Xbox (player test)', P.NO_SHOW_NOTE)
+        self.assertIn('Doesn’t show in the game (player test)', P.NO_SHOW_NOTE)
         self.assertNotIn('—', P.NO_SHOW_NOTE)
         for g in (SUIT, TAIL):
             self.assertIn(g, items.TRY_ON)                              # still listed in the pickers, flagged
             self.assertIn(P.NO_SHOW_NOTE, garments.info(g)['note'])
-        for g in (PAWS, HEAD, '6515cecd'):                             # the paws (mixed), the head (shown), the pink suit
+        self.assertIn(P.NO_SHOW_PS5_NOTE, garments.info(PAWS)['note'])
+        for g in (HEAD, '6515cecd'):                                   # the head (shown), the pink suit
             self.assertNotIn(g, P.NO_SHOW)
 
     def test_platform_gated_with_the_outfits_allow(self):
-        # 1.64.0 (noshow-164, GitHub #297): Xbox and no-switch stay refused; a PS5/default target with the switch on
-        # lets the piece through as any other try-on piece the game hasn't given ('unwritten_garment').
+        # 1.69.0 (GitHub #297): a PS5 never showed them either, so no switch and no platform lets them through
         for g in (SUIT, TAIL):
             kits = [[g, P.BY_ID[g]['state']]]
             with self.subTest(g):
@@ -85,10 +85,10 @@ class NotShown(unittest.TestCase):
                 e_xbox = edit('jason', kits, True); e_xbox['outfitEditor']['xbox'] = True
                 self.assertEqual(X.check_pieces(self.b, e_xbox['outfitEditor'])['jason'][EMPTY][g], ['not_shown'])
                 self.assertEqual(refusal(lambda: savedit.apply(self.b, e_xbox)), ('not_shown', g))
-                # switch on, PS5/default target: let through as unwritten_garment, nothing refused
+                # switch on, PS5/default target: refused too
                 e_ps5 = edit('jason', kits, True)
-                self.assertEqual(X.check_pieces(self.b, e_ps5['outfitEditor'])['jason'][EMPTY][g], ['unwritten_garment'])
-                self.assertIsNone(refusal(lambda: savedit.apply(self.b, e_ps5)))
+                self.assertEqual(X.check_pieces(self.b, e_ps5['outfitEditor'])['jason'][EMPTY][g], ['not_shown'])
+                self.assertEqual(refusal(lambda: savedit.apply(self.b, e_ps5)), ('not_shown', g))
                 # on Lucia it is still the other body's piece
                 self.assertEqual(X.check_pieces(self.b, edit('lucia', kits, True)['outfitEditor'])['lucia'][EMPTY][g], ['not_compatible'])
         self.assertIn('not_shown', X.HARD_CODES)
@@ -98,6 +98,7 @@ class NotShown(unittest.TestCase):
         c = {x['key']: x for x in r['characters']}
         self.assertEqual(c['jason']['noShow'], [SUIT, TAIL])
         self.assertEqual(c['lucia']['noShow'], [])
+        self.assertEqual((c['jason']['noShowPs5'], c['lucia']['noShowPs5']), ([PAWS], []))
 
     def test_no_look_wears_them(self):
         for lk in M.LOOKS:
@@ -130,7 +131,7 @@ class Page(unittest.TestCase):
     def test_app_flags_and_says_why(self):
         st = APP[APP.index('  function w3eStatus('):]
         st = st[:st.index('\n  }\n')]
-        self.assertIn("c?.noShow?.includes(id) && oeTargetXbox()) return {k: 'no', why: 'noshow'}", st.split('\n')[1])   # 1.64.0: Xbox only
+        self.assertIn("c?.noShow?.includes(id) || (c?.noShowPs5?.includes(id) && !oeTargetXbox())) return {k: 'no', why: 'noshow'}", st.split('\n')[1])
         self.assertIn("if (has('not_shown')) return {k: 'no', why: 'noshow'};", APP)
         self.assertIn("st.why === 'noshow' ? ['is-no', 'sign-caution', 'Won’t show in the game', esc('%s')]" % WHY, APP)
         self.assertIn("'hides_outfit', 'bad_state', 'not_shown']", APP)          # OE_PIECE: Take it off

@@ -114,7 +114,7 @@ var gaParsePlate = () => ({error: true}), gaPlateText = () => '', geModsOk = () 
 eval(take('  const gaBare =', '  // the catalogue\'s classes') + take('  const gaPickExp =', '  // a model\'s picture'));
 eval(take('  const gaDraft =', '  // a plate as read()') + take('  function gaNeedsExp(', '  const gaCap ='));
 eval(take('  const gaCallOk =', '  const gaSlotDefault =') + take('  const gaCallWanted =', '  const GA_CALL_OFF'));
-var gaPlan = () => ({bad: []}), gaCarAt = () => ({}), gaLooseCar = () => ({}), gaSlotDefault = () => B, gaSlotFor = () => B, gaExpSaved = () => true, wdKey = () => '';
+var gaPlan = () => ({bad: []}), gaCarAt = () => ({}), gaLooseCar = () => ({}), gaSlotDefault = () => B, gaSlotFor = () => B, gaExpSaved = () => true, gaExpOn = f => gaExpSaved() || gaNeedsExp(f), wdKey = () => '';
 eval(take('  function gaTidy(file)', '  const gaTagChip') + take('  function gaLooseId(v)', '  // the Dominator Buggy'));
 var PB_WAIT_TRY = ['Wait a few minutes.', 'Try again.'];   // the shared steps the problem cards in this slice use (1.59.0)
 eval(take('  const GA_PSPEC_CLASH_WHY =', '  function problemOf('));

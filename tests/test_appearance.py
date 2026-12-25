@@ -507,6 +507,12 @@ class InTheBrowser(unittest.TestCase):
             cls.app.kill()
         cls.tmp.cleanup()
 
+    def test_saved_outfit_has_room_for_its_name_and_actions(self):
+        for row in self.M['outfitSlots']:
+            with self.subTest(viewport=row['viewport'], size=row['size']):
+                self.assertGreaterEqual(row['name'], min(140, row['width'] * .6))
+                self.assertLessEqual(row['overflow'], 4)
+
     def test_default_is_dark_at_100(self):
         for f in (self.M['fresh'], self.M['freshOnLightSystem']):     # a light system doesn't change the default
             self.assertIsNone(f['theme'])
@@ -641,6 +647,16 @@ class InTheBrowser(unittest.TestCase):
                     self.assertEqual(c['page'][:3], c['mast'][:3])
                 self.assertEqual(_problems(c['edit']), [])
 
+    def test_body_slider_track_and_controls_fit(self):
+        for row in self.M['bodySliders']:
+            with self.subTest(width=row['width'], size=row['size']):
+                self.assertGreaterEqual(row['track'], 96)
+                self.assertTrue(row['fits'])
+                self.assertFalse(row['overlap'])
+                self.assertEqual(row['value'], '5')
+                self.assertTrue(row['focused'])
+                self.assertTrue(row['visible'])
+
     def test_game_colours_unchanged(self):
         f = self.M['fixture']
         base = f['dark/100']
@@ -655,9 +671,32 @@ class InTheBrowser(unittest.TestCase):
             if m:
                 self.assertEqual(rgb, [int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4)], sel)
 
+    def test_wardrobe_warning_fits_open_and_closed(self):
+        for row in self.M['wardrobeWarnings']:
+            with self.subTest(width=row['width'], size=row['size'], open=row['expectedOpen']):
+                self.assertEqual(row['open'], row['expectedOpen'])
+                self.assertLessEqual(row['overflow'], 1)
+                self.assertLessEqual(row['clipped'], 1)
+        self.assertEqual(self.M['warningFocus'], {'focused': True, 'visible': True, 'restored': True})
+
     def test_repeated_switching(self):
         self.assertLess(self.M['switching']['p95'], 100)            # ms from a choice to the page drawn with it
         self.assertEqual(self.M['dialogs'], {'opened': [1] * 12, 'left': 0})
+
+    def test_fold_pending_edits(self):
+        bar = self.M['pending']
+        self.assertEqual(bar['open']['expanded'], 'true')
+        self.assertTrue(bar['open']['save'])
+        self.assertLess(bar['folded']['height'], bar['open']['height'])
+        for key, expanded in [('folded', False), ('restored', True)]:
+            state = bar[key]
+            self.assertEqual(state['expanded'], str(expanded).lower())
+            self.assertEqual(state['save'], expanded)
+            self.assertTrue(state['focused'])
+            self.assertEqual(state['room'], state['height'])
+        self.assertEqual(bar['value'], '90000')
+        self.assertTrue(bar['review'])
+        self.assertFalse(bar['canFoldReview'])
 
     def test_no_errors(self):
         self.assertEqual(self.M['errors'], [])

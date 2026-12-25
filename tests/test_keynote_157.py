@@ -77,7 +77,7 @@ class Page(unittest.TestCase):
         self.assertTrue(lines['late'].startswith('Key service: answered too late'), lines['late'])
         script = r'''
 const S = {}; const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); const ic = n => `<i data-ic="${n}"></i>`;
-const AFTER_DELETE = 'after delete'; const PS5_TRANSFER = 'transfer path';
+const AFTER_DELETE = 'after delete'; const PS5_TRANSFER = 'transfer path'; const DELETED_ALREADY = [];
 const helpLink = () => '<a>More help</a>'; const guideLink = () => '';
 const L = JSON.parse(process.argv[1]);
 ''' + page_block() + r'''

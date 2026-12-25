@@ -419,6 +419,44 @@ for (const theme of THEMES) for (const size of SIZES) for (const width of [390, 
   }
 }
 
+// Body sliders share a narrow column when the preview is docked, even in a wide window.
+out.bodySliders = [];
+for (const [width, size] of [[238, '100'], [268, '150'], [116, '200'], [500, '100']]) {
+  const { ctx, pg } = await newPage({ size });
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/redesign/body.css', FIXTURE).href });
+  await pg.evaluate(async width => {
+    document.body.innerHTML = `<div class="bs-view"><div class="cl-sl-list"><div class="cl-sl">
+      <label for="slider">Upper body</label><input id="slider" type="range" min="0" max="10" value="4">
+      <output class="cl-sl-v">+0.4</output><span class="cl-sl-n">in the save</span>
+      <button class="btn small quiet cl-sl-x" type="button">×</button></div></div></div>`;
+    document.querySelector('.cl-sl-list').style.width = width + 'px';
+    await document.fonts.ready;
+  }, width);
+  if (width === 238) {
+    // When the task bar wraps on a phone, the focused button must still be reachable.
+    await pg.setViewportSize({ width: 320, height: 568 });
+    await pg.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<div class="edit-nav" style="height: 80vh"></div>');
+      document.querySelector('.bs-view').style.marginBlock = '100vh';
+    });
+  }
+  await pg.locator('#slider').press('ArrowRight');
+  await pg.keyboard.press('Tab');
+  const layout = await pg.evaluate(() => {
+    const row = document.querySelector('.cl-sl'), box = row.getBoundingClientRect();
+    const rects = [...row.children].map(el => el.getBoundingClientRect());
+    const button = row.querySelector('button'), r = button.getBoundingClientRect();
+    const visible = button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    return { visible, track: rects[1].width, fits: rects.every(r => r.left >= box.left - 1 && r.right <= box.right + 1),
+      overlap: rects.some((a, i) => rects.slice(i + 1).some(b =>
+        a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)),
+      value: document.querySelector('#slider').value, focused: document.activeElement.matches('.cl-sl-x') };
+  });
+  out.bodySliders.push({ width, size, ...layout });
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 11. game colours keep theirs (synthetic fixture)
 {
   out.fixture = {};
@@ -447,6 +485,49 @@ for (const theme of THEMES) for (const size of SIZES) for (const width of [390, 
   }
 }
 
+// A second mission warning becomes a disclosure inside the Wardrobe's bulk controls.
+out.wardrobeWarnings = [];
+for (const [width, size] of [[320, '100'], [390, '150'], [1280, '100']]) {
+  const { ctx, pg } = await newPage({ width, size });
+  await pg.goto(FIXTURE);
+  await pg.evaluate(async () => {
+    document.body.innerHTML = `<div class="wd-stage"><div class="wd3-intro"><div class="wd3-intro-more">
+      <div class="wd3-bulk"><details class="note-fold">
+        <summary><span>Not finished yet in this save, with a step that has you buy clothes at a shop: Example mission</span></summary>
+        <button class="btn small">Open Remove owned clothing</button>
+      </details></div></div></div></div>`;
+    await document.fonts.ready;
+  });
+  for (const open of [false, true]) {
+    if (open) await pg.locator('summary').press('Enter');
+    const layout = await pg.evaluate(() => {
+      const text = document.querySelector('summary span');
+      return { open: document.querySelector('details').open, overflow: document.documentElement.scrollWidth - innerWidth,
+        clipped: text.scrollWidth - text.clientWidth };
+    });
+    out.wardrobeWarnings.push({ width, size, expectedOpen: open, ...layout });
+  }
+  if (width === 320) {
+    // Tall sticky bars on a short screen can hide the focused action even when the text fits.
+    await pg.setViewportSize({ width, height: 568 });
+    await pg.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<header class="mast"></header><div class="edit-nav" style="height: 80vh"></div>');
+      document.querySelector('button').style.marginTop = '100vh';
+      document.body.style.paddingBottom = '100vh';
+    });
+    await pg.keyboard.press('Tab');
+    out.warningFocus = await pg.evaluate(() => {
+      const button = document.querySelector('button'), r = button.getBoundingClientRect();
+      const visible = button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      const bars = [...document.querySelectorAll('.mast, .edit-nav')];
+      const focused = document.activeElement === button;
+      button.blur();
+      return { focused, visible, restored: bars.every(el => getComputedStyle(el).top === '0px') };
+    });
+  }
+  await ctx.close();
+}
+
 // ------------------------------------------------------------------ 12. switching back and forth
 {
   const { ctx, pg } = await newPage({ synthetic: true });
@@ -467,6 +548,71 @@ for (const theme of THEMES) for (const size of SIZES) for (const width of [390, 
   for (let i = 0; i < 12; i++) { await pg.click('#ap-pill'); opened.push(await pg.locator('#ap-dialog[open]').count()); await pg.keyboard.press('Escape'); }
   await pg.waitForFunction(() => !document.querySelector('#ap-dialog'), null, { timeout: 3000 }).catch(() => {});   // the close event ends it
   out.dialogs = { opened, left: await pg.locator('#ap-dialog').count() };
+  await ctx.close();
+}
+
+// A populated outfit slot includes a picture, an edit action and a replacement
+// menu. An empty slot does not reproduce the collapsed name column (#690).
+{
+  const { ctx, pg } = await newPage();
+  await pg.goto(FIXTURE);
+  await pg.addStyleTag({ url: new URL('../../ui/redesign/wardrobe.css', FIXTURE).href });
+  out.outfitSlots = [];
+  for (const [width, size] of [[1182, 100], [1920, 100], [2560, 150], [390, 150], [320, 200]]) {
+    await pg.setViewportSize({ width, height: 900 });
+    const row = await pg.evaluate(async size => {
+      SGAppearance.chooseSize(String(size));
+      const host = document.createElement('div');
+      host.id = 'panel';
+      host.setAttribute('aria-labelledby', 'tab-wardrobe');
+      host.style.cssText = 'max-width:64rem;width:75vw';
+      host.innerHTML = `<div class="group wd-stage-card"><div class="of-slots"><ul class="of-slot-list">
+        <li class="of-slot wd3-has-pics">
+          <span class="wd3-srow-pics"></span>
+          <span class="of-slot-held"><span class="wd3-slot-t">Slot 1: Dirt Bike</span><span class="of-slot-kits">Jacket, boots and gloves</span></span>
+          <span class="of-slot-acts"><button class="btn small quiet">Preview</button>
+            <details class="osh-menu"><summary class="btn small quiet">Share</summary></details>
+            <button class="btn small quiet of-edit">Change it in the Outfit editor</button>
+            <label class="of-slot-ctl"><select><option>Keep it</option><option>Replace with a very long saved outfit name</option></select></label>
+          </span>
+        </li></ul></div></div>`;
+      document.body.append(host);
+      await document.fonts.ready;
+      const slot = host.querySelector('.of-slot'), name = host.querySelector('.of-slot-held');
+      const result = { width: slot.clientWidth, name: name.clientWidth, overflow: slot.scrollWidth - slot.clientWidth };
+      host.remove();
+      return result;
+    }, size);
+    out.outfitSlots.push({ viewport: width, size, ...row });
+  }
+  await ctx.close();
+}
+
+// Fold the pending edits on a short screen without losing the edit or hiding an open review.
+{
+  const { ctx, pg } = await newPage({ synthetic: true, width: 320, height: 560 });
+  await open(pg);
+  await pg.locator('[data-act="slot"][data-file="sdimg_SAVEDATASARC0001"]').press('Enter');
+  await pg.locator('[data-tab="money"]').first().press('Enter');
+  const field = pg.locator('input[data-edit="money"]').first();
+  await field.fill('90000');
+  const bar = pg.locator('#pending'), toggle = bar.locator('button#pending-title');
+  const measure = () => bar.evaluate(el => ({
+    height: el.offsetHeight, room: parseFloat(document.documentElement.style.getPropertyValue('--bar-h')),
+    expanded: el.querySelector('#pending-title')?.getAttribute('aria-expanded'),
+    focused: document.activeElement.id === 'pending-title', save: !!el.querySelector('[data-act="save"]')
+  }));
+  const result = out.pending = { open: await measure() };
+  if (await toggle.count()) {
+    await toggle.press('Enter');
+    result.folded = await measure();
+    await toggle.press('Space');
+    result.restored = await measure();
+    result.value = await field.inputValue();
+    await bar.locator('[data-act="review"]').press('Enter');
+    result.review = await bar.locator('.review').isVisible();
+    result.canFoldReview = await toggle.count();
+  }
   await ctx.close();
 }
 

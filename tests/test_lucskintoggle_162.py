@@ -71,7 +71,7 @@ class Offered(unittest.TestCase):
         self.assertNotIn('ownSkin', e['alicia'])                 # a face-and-hair look: no other skin, no box
         self.assertNotIn('ownSkin', e['own'])
         for x in e.values():
-            self.assertEqual(bool(x.get('ownSkin')), L.own_skin_strips(L.PRESETS[('lucia', x['id'])]), x['id'])
+            self.assertEqual(bool(x.get('ownSkin')), L.own_skin_strips(L._preset('lucia', x['id'])), x['id'])
 
     def test_still_refused_where_it_does_nothing(self):
         """The own look, a look that brings no other skin (Alicia), a restore and a non-bool stay refused."""

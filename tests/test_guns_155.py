@@ -244,7 +244,7 @@ class SpecialAmmo(unittest.TestCase):
         b = ammo_save({J('ammo_pistol'): 40}, {J('ammo_launched_rpg'): 2})
         lucia = {x['type']: x for x in ammo.read(b)['characters'][0]['missing']}
         self.assertEqual({t: (x['full'], x['special']) for t, x in lucia.items() if x['special']},
-                         {'launched_grenade': (12, True), 'special_flare': (5, True), 'special_stun': (12, True),
+                         {'launched_grenade': (12, True), 'special_flare': (6, True), 'special_stun': (12, True),
                           'launched_rpg': (5, True), 'speargun': (10, True)})
         self.assertEqual(lucia['special_stun']['label'], 'Coil Shocker charge')
         want = [lucia[t]['id'] for t in ammo.SPECIAL]

@@ -25,6 +25,35 @@ class SaveReuseTests(unittest.TestCase):
                     self.assertEqual(path.stat().st_mode & 0o777, 0o700)
             self.assertEqual(console.stat().st_mode & 0o777, 0o755)
 
+    # GitHub #767: on some Macs open(encoding='ascii') fails ("unknown encoding: ascii") and lost a finished download
+    def test_the_cache_works_when_python_cannot_find_the_ascii_codec(self):
+        import codecs
+        import io
+        real = io.open
+
+        def no_ascii(file, mode='r', buffering=-1, encoding=None, *args, **kw):
+            if encoding and codecs.lookup(encoding).name == 'ascii':
+                raise LookupError('unknown encoding: ascii')
+            return real(file, mode, buffering, encoding, *args, **kw)
+
+        with TemporaryDirectory() as tmp, patch('io.open', no_ascii), patch('builtins.open', no_ascii):
+            root = Path(tmp)
+            saved = root / 'image'
+            saved.write_bytes(b'first')
+            dec = root / 'dec'
+            dec.mkdir()
+            (dec / 'chives.dat').write_bytes(b'packaging')
+            slotreuse.remember_pair(root / 'cache', saved, dec, 'account')
+            self.assertTrue(slotreuse.cached_dec(root / 'cache', saved, root / 'found'))
+            self.assertIsNotNone(slotreuse.cached_image(root / 'cache', dec, 'account'))
+
+    def test_no_engine_file_is_opened_as_ascii(self):
+        import re
+        engine = Path(slotreuse.__file__).resolve().parent
+        bad = [str(f.relative_to(engine)) for f in engine.rglob('*.py')
+               if re.search(r"(read_text\(|write_text\(.*, |encoding=)(encoding=)?['\"]ascii['\"]", f.read_text('utf-8'))]
+        self.assertEqual(bad, [])
+
     def test_reuse_checks_both_ciphertext_and_the_entire_plaintext_tree(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

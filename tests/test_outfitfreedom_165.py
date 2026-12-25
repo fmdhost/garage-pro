@@ -87,8 +87,9 @@ class Page(unittest.TestCase):
     def test_apply_is_wired_through_the_existing_allowUnwritten_path(self):
         self.assertIn('data-act="oe-add-hash"', APP)
         self.assertIn('async function oeAddHash', APP)
-        # Add goes through oeAddHash, which stages the piece with the editor's own oeSet (the allowUnwritten slot target)
-        self.assertIn("await oeAddHash(s, who, sel, v)", APP)
+        # Add goes through oeAddHash, which stages the piece with the editor's own oeSet (the allowUnwritten slot target).
+        # Since the Boyley version picker (1.68.0) the item and its chosen version come from oeVerPick and are spread in.
+        self.assertIn("await oeAddHash(s, who, sel, ...(await oeVerPick(who, v)))", APP)
         self.assertIn('oeSet(s.file, who, slot, {...t, kits:', APP)
 
 

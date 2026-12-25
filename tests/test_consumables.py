@@ -84,7 +84,7 @@ class Read(unittest.TestCase):
         self.assertEqual(state(b), {'lucia': {'adrenaline': (0, 'add'), 'zombix': (2, 'raise'), 'cigarettes': (40, 'full'), 'cigar': (9, 'over'), **new},
                                     'jason': {'adrenaline': (3, 'full'), 'zombix': (0, 'add'), 'cigarettes': (0, 'add'), 'cigar': (0, 'add'), **new}})
         r = C.read(b)
-        self.assertEqual([x['max'] for x in r['characters'][0]['consumables']], [3, 5, 40, 3, 2, 1, 5, 5, 1, 10, 10, 10, 2, 10])
+        self.assertEqual([x['max'] for x in r['characters'][0]['consumables']], [3, 5, 40, 3, 3, 3, 10, 10, 5, 10, 10, 10, 2, 10])
         self.assertEqual([x['label'] for x in r['characters'][0]['consumables']],
                          ['Adrenaline', 'Zombix', 'Cigarettes', 'Macizo Cigar', 'Driip Vape', 'Joint', 'Vitality Manifestick', 'Pure Manifestick',
                           'Coke Baggie', 'Trauma Kit', 'First Aid Kit', 'Energy Bar', 'Veterinary Pills', 'Pet Snacks x10'])
@@ -104,11 +104,11 @@ class Apply(unittest.TestCase):
         self.assertEqual(state(out), {w: {**{k: (m, 'full') for k, m in most.items()}, **exp} for w in ('lucia', 'jason')})
         self.assertEqual([(x['label'], x['from'], x['to'], x['added']) for x in log],
                          [('Adrenaline (Lucia)', 0, 3, True), ('Zombix (Lucia)', 2, 5, False), ('Cigarettes (Lucia)', 0, 40, True),
-                          ('Macizo Cigar (Lucia)', 0, 3, True), ('Driip Vape (Lucia)', 0, 2, True), ('Joint (Lucia)', 0, 1, True),
-                          ('Vitality Manifestick (Lucia)', 0, 5, True), ('Pure Manifestick (Lucia)', 0, 5, True), ('Coke Baggie (Lucia)', 0, 1, True),
+                          ('Macizo Cigar (Lucia)', 0, 3, True), ('Driip Vape (Lucia)', 0, 3, True), ('Joint (Lucia)', 0, 3, True),
+                          ('Vitality Manifestick (Lucia)', 0, 10, True), ('Pure Manifestick (Lucia)', 0, 10, True), ('Coke Baggie (Lucia)', 0, 5, True),
                           ('Adrenaline (Jason)', 1, 3, False), ('Zombix (Jason)', 0, 5, True), ('Macizo Cigar (Jason)', 0, 3, True),
-                          ('Driip Vape (Jason)', 0, 2, True), ('Joint (Jason)', 0, 1, True), ('Vitality Manifestick (Jason)', 0, 5, True),
-                          ('Pure Manifestick (Jason)', 0, 5, True), ('Coke Baggie (Jason)', 0, 1, True)])
+                          ('Driip Vape (Jason)', 0, 3, True), ('Joint (Jason)', 0, 3, True), ('Vitality Manifestick (Jason)', 0, 10, True),
+                          ('Pure Manifestick (Jason)', 0, 10, True), ('Coke Baggie (Jason)', 0, 5, True)])
         again, log2 = savedit.apply(out, {'consumables': {'lucia': 'all', 'jason': 'all'}})
         self.assertEqual((again, log2), (out, []))                    # the same edit again changes nothing
         self.assertEqual(savedit.apply(self.b, {'consumables': {'lucia': 'all', 'jason': 'all'}})[0], out)

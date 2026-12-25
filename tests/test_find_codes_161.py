@@ -22,7 +22,7 @@ NEW = ['Open a save someone sent you', 'Import this car code', 'Use this outfit 
        'Clothes, hair, guns and other characters’ pieces, in Add by item code.', 'Searches Add a car for this model.',
        'An NPC by its model hash, in Player model swap. Experimental.',
        'Paste a car code, an outfit code or an item hash to see where it goes.',
-       'Got a save file someone sent you? Open it here.',
+       'Already have a save file on this computer? Open it here.',
        'For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.']
 
 
@@ -145,7 +145,7 @@ class FindStatic(unittest.TestCase):
 
     def test_choose_your_console_card(self):
         card = re.search(r"const pcLocalChoice = \(\) => (.*?)` : '';", JS, re.S).group(1)
-        self.assertIn('<span class="sgpm-sub">Got a save file someone sent you? Open it here.</span>', card)
+        self.assertIn('<span class="sgpm-sub">Already have a save file on this computer? Open it here.</span>', card)
         self.assertIn('For an Xbox, choose Xbox above and use the Xbox page’s own Open a save from this computer.', card)
         self.assertIn('Find a feature', JS)
         self.assertIn('<span>Paste a car code, an outfit code or an item hash to see where it goes.</span>', JS)

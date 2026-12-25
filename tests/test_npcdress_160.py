@@ -420,7 +420,7 @@ class PageRun(unittest.TestCase):
         self.assertIn("d.npcDress = ndEdit(a.npcDress);", APP)
         self.assertIn("+ clCount(d.charLooks) + ndCount(d.npcDress) +", APP)
         self.assertIn("&& !d.npcDress &&", APP)
-        self.assertIn("'npcDress', 'slotsCleanup'", APP)
+        self.assertIn("'npcDress', 'npcWear', 'slotsCleanup'", APP)
 
 
 class NewWardrobe(unittest.TestCase):

@@ -110,8 +110,7 @@ class Pieces(unittest.TestCase):
                 if not p['offered']:                                            # 1.57.0: no longer offered (#263)
                     self.assertIn(P.NOT_SHOWN_NOTE, g['note'])
                 elif p['noshow']:                                               # 1.57.0: refused, not shown (#297)
-                    self.assertIn(P.NO_SHOW_NOTE, g['note'])
-                    self.assertIn('Doesn’t show on Xbox (player test)', g['note'])
+                    self.assertIn(P.NO_SHOW_PS5_NOTE if p['noshow'] == 'ps5' else P.NO_SHOW_NOTE, g['note'])
                 else:
                     self.assertIn('may not stay on', g['note'])
                     self.assertIn('a PS5 dropped it' if p['dropped'] else 'other characters only', g['note'])   # 1.55.0 masks
@@ -140,12 +139,9 @@ class Edit(unittest.TestCase):
             with self.subTest(p['id']):
                 pieces = lambda who, allow: X.check_pieces(self.b, edit(who, kits, allow)['outfitEditor'])[who][EMPTY][p['id']]  # noqa: E731
                 if p['noshow']:                                                 # 1.57.0 (#297): refused without the allow.
-                    # 1.64.0 (noshow-164, #297): the noshow='xbox' block is platform-gated. On a non-Xbox target (the
-                    # default here, no xbox flag) the experimental allow now lets these try-on pieces through as any
-                    # other unwritten piece; without the allow they stay not_shown. On Xbox they stay not_shown both
-                    # ways (test_noshow_164 covers the Xbox path).
+                    # 1.69.0: with it too, on a PS5 (the default here) as on an Xbox (test_noshow_164)
                     self.assertEqual(pieces(p['who'], None), ['not_shown'])
-                    self.assertEqual(pieces(p['who'], True), ['unwritten_garment'])
+                    self.assertEqual(pieces(p['who'], True), ['not_shown'])
                     self.assertEqual(pieces(OTHER[p['who']], True), ['not_compatible'])
                     continue
                 self.assertEqual(pieces(p['who'], None), ['unverified_garment'])

@@ -96,7 +96,7 @@ body {
 [dir="rtl"] .route::after { transform-origin: right center; }
 .route:not(.is-ready)::after { opacity: 0; }
 .sun { display: none; }
-.steps { display: flex; align-items: center; gap: .1rem; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem; margin: 0; padding: 0; list-style: none; min-width: 0; }
 .steps li { display: block; min-width: 0; }
 .step {
   display: inline-flex; align-items: center; gap: .5rem; min-height: 2.2rem; padding: .3rem .65rem; text-align: start;
@@ -213,6 +213,8 @@ main.is-entering { animation: sg-rise var(--sg-dur-medium) var(--sg-ease-out); }
   .find-pill.mast-pill .mast-pill-label, .find-pill .find-kbd { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .find-pill.mast-pill { min-width: 0; padding: .3rem .55rem; background: none; border: 0; }
   .nav-links .mast-pill-label, .nav-prefs .mast-pill-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  /* large text (Display, 200%): the groups wrap, or Colours and Display slid off the start edge, out of reach (1.69.0) */
+  .nav-links, .nav-prefs { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; min-width: 0; }
   #help-pill { font-size: 0; }
   #help-pill .icon { width: 1.1rem; height: 1.1rem; }
 }
@@ -455,8 +457,8 @@ h2.h3 { font-size: calc(var(--sg-display-scale) * var(--sg-text-h3)); }
 @keyframes sg-shimmer { to { background-position: -200% 0; } }
 
 /* numbered how-to lists: each step in an unlit porthole */
-.how { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sg-space-4); max-width: 46rem; }
-.how li { counter-increment: s; display: grid; grid-template-columns: 2.5rem 1fr; gap: .25rem var(--sg-space-4); align-items: start; }
+.how { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-4); max-width: 46rem; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: .25rem var(--sg-space-4); align-items: start; }
 .how li::before {
   content: counter(s); grid-row: 1 / span 3; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%;
   border: 2px solid var(--sg-tube-off); background: var(--sg-surface-1); color: var(--sg-text-1); font: var(--sg-display-weight) 1.15rem/1 var(--sg-font-display);
@@ -1058,7 +1060,7 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
 .pa-card-d { margin: 0; max-inline-size: 62ch; color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.45; }
 .pa-card-s, .pa-status { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: var(--sg-text-small); font-weight: 600; color: var(--sg-text-1); }
 .pa-card-s .icon, .pa-status .icon { inline-size: 1.05rem; block-size: 1.05rem; flex: none; color: var(--sg-sign-green-text); }
-.pa-card-go { white-space: nowrap; }
+.pa-card-go { max-inline-size: 100%; }
 .pa-dlg { width: min(42rem, 100% - 2 * var(--sg-space-4)); }
 .pa-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sg-space-2) var(--sg-space-3); }
 .pa-top h2 { margin: 0; }
@@ -1101,7 +1103,7 @@ html:has(.wdx-shell[data-wdx-full="true"]) { overflow: hidden; }
   .pa-card-go { justify-self: stretch; justify-content: center; }
 }
 @media (max-width: 600px) {
-  .pa-faces { gap: var(--sg-space-2); justify-content: space-between; }
+  .pa-faces { flex-wrap: wrap; gap: var(--sg-space-2); justify-content: space-between; }
   .pa-face { inline-size: auto; flex: 1 1 0; }
   .pa-av { inline-size: 2.75rem; block-size: 2.75rem; font-size: 1.15rem; }
   .pa-card-h { font-size: calc(var(--sg-display-scale) * 1.3rem); }
@@ -1818,7 +1820,7 @@ button.w3e-wpic { cursor: pointer; }
 .w3e-srcb:focus-visible { outline: 2px solid var(--sg-accent-solid); outline-offset: 2px; }
 /* higher specificity than shell.css's .wdx base rule, which may be loaded if the new Wardrobe preview was opened this
    session and would otherwise override display on the .wdx-tagged host */
-.w3e-picker-body .w3e-npc { display: flex; min-block-size: 20rem; block-size: min(66vh, 36rem); }
+.w3e-picker-body .w3e-npc { display: flex; min-block-size: 22rem; block-size: min(82vh, 54rem); }   /* wardroberoom-168 / gridroom-168: taller NPC clothes catalogue so the tile grid has room */
 .w3e-npc .w3e-npc-root { display: flex; flex: 1 1 auto; min-block-size: 0; min-inline-size: 0; }
 @media (forced-colors: active) { .w3e-srcb.is-on { outline: 2px solid Highlight; outline-offset: -2px; } }
 .w3e-search .search { width: 100%; }
@@ -2551,6 +2553,13 @@ button.w3e-wpic { cursor: pointer; }
 .ga-part-pill { display: inline-flex; align-items: center; min-height: 1.4rem; padding: .08rem .52rem; border-radius: var(--sg-radius-pill);
   background: var(--sg-surface-sunken); border: 1px solid var(--sg-line-1); color: var(--sg-text-2); font-size: .75rem; font-weight: 500; }
 .ga-picks .ga-plate-err { grid-column: 1 / -1; }
+/* CONDITION: the fuel LEVEL control (a slider 0 to 100 percent and a Fill up button; experimental) */
+.ga-fuel { display: grid; gap: .3rem; margin-top: .5rem; }
+.ga-fuel-top { display: flex; align-items: center; justify-content: space-between; gap: .35rem; }
+.ga-fuel-top .ga-mod-st { color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
+.ga-fuel-row { display: flex; align-items: center; gap: .55rem; }
+.ga-fuel-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: var(--sg-sun-gold); }
+.ga-fuel-row input[type="range"]:disabled { opacity: .5; cursor: not-allowed; }
 .ga-picks .ga-bulletproof { grid-column: 1 / -1; }
 .ga-ed .ga-bulletproof { flex-basis: 100%; }
 .ga-bulletproof .ga-mod-sec-head { justify-content: flex-start; gap: .4rem .8rem; }
@@ -3229,6 +3238,20 @@ details.sr h4 { margin: var(--sg-space-5) 0 var(--sg-space-2); font-size: calc(v
 @keyframes sg-bar-rise { from { transform: translateY(100%); } }
 .pending .sum { display: grid; gap: .2rem; min-width: 0; font: var(--sg-display-weight) calc(var(--sg-display-scale) * var(--sg-text-h3))/1.05 var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
 .pending .sum small { display: block; font: var(--sg-text-weight) var(--sg-text-small)/1.4 var(--sg-font-text); color: var(--sg-text-2); max-width: 60ch; }
+.pending-fold {
+  display: inline-flex; align-items: center; gap: .45rem; justify-self: start; min-width: 0; min-height: 1.5rem;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.pending-fold .icon { width: 1rem; height: 1rem; color: var(--sg-text-accent); }
+.pending-fold[aria-expanded="false"] .icon { transform: rotate(180deg); }
+.pending-fold:hover { color: var(--sg-text-accent); }
+.pending-fold:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+.pending:has(> .pending-fold) {
+  inset-inline: auto var(--sg-gutter); width: fit-content; max-width: calc(100% - 2 * var(--sg-gutter));
+  padding: 0; border-radius: var(--sg-radius-md) var(--sg-radius-md) 0 0;
+  font-size: var(--sg-text-small); font-weight: var(--sg-text-weight-strong);
+}
+.pending > .pending-fold { min-height: 44px; padding: .3rem .9rem; outline-offset: -4px; }
 .pending > .row { gap: var(--sg-space-2); }
 .pending .job-line { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem var(--sg-space-4); }
 .pending .job-line small { color: var(--sg-text-2); }
@@ -3631,6 +3654,16 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
 .other-save[open] > summary .icon { transform: rotate(180deg); color: var(--sg-text-accent); }
 @media (hover: hover) and (pointer: fine) { .other-save > summary:hover { color: var(--sg-text-1); } }
 .other-save > .local-picker { margin-top: var(--sg-space-2); }
+/* the refused send-back's card (app.js uploadNoFilesHelp): "Deleted it already?" and the two PS5 users of stopWhyHelp */
+.no-files-gone > summary {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: var(--sg-control-h); cursor: pointer; list-style: none; border-radius: var(--sg-radius-sm);
+  font-weight: 600;
+}
+.no-files-gone > summary::-webkit-details-marker { display: none; }
+.no-files-gone > summary .icon { width: 1rem; height: 1rem; transition: transform var(--sg-dur-base) var(--sg-ease-out); }
+.no-files-gone[open] > summary .icon { transform: rotate(180deg); }
+.no-files-who { display: grid; gap: .2rem; }
+.no-files-who > div { overflow-wrap: anywhere; }
 /* a file being edited on its own, and an edited file on its way into a save of the open download */
 .local-file, .return-file { display: grid; gap: var(--sg-space-3); margin: calc(-1 * var(--sg-space-3)) 0 var(--sg-space-5); }
 .local-file > *, .return-file > * { margin: 0; min-width: 0; }
@@ -3654,7 +3687,7 @@ div.help { display: grid; gap: var(--sg-space-6); align-items: start; }   /* the
   .from-to > div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dl-more > summary::before, .other-save > summary .icon { transition: none; }
+  .dl-more > summary::before, .other-save > summary .icon, .no-files-gone > summary .icon { transition: none; }
 }
 
 /* ================================================================ saves from other platforms (experimental): Xbox Series,
@@ -3858,6 +3891,8 @@ a.mast-pill { text-decoration: none; }
 .vip-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
 .vip-pick > * { margin: 0; min-width: 0; }
 .vip-text { color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
+.vip-how { font-size: var(--sg-text-small); font-weight: 600; }
+.vip-steps { margin: 0; padding-inline-start: 1.35rem; display: grid; gap: .3rem; color: var(--sg-text-2); font-size: var(--sg-text-small); max-width: var(--sg-measure); }
 /* Custom Roles, under VIP: a third way to support, the same quiet treatment, set apart by its own hairline */
 .roles-pick { display: grid; gap: var(--sg-space-2); padding-block-start: var(--sg-space-4); border-block-start: 1px solid var(--sg-line); }
 .roles-pick > * { margin: 0; min-width: 0; }
@@ -3879,7 +3914,6 @@ a.mast-pill { text-decoration: none; }
 .wait-support-note { color: var(--sg-text-3); font-size: var(--sg-text-label); }
 
 @media (max-width: 600px) {
-  #help-pill { inset-inline-end: calc(2rem + var(--sg-space-2)); }   /* Help beside the heart, in the corner by the wordmark */
   #support-pill { width: 2rem; padding: 0; justify-content: center; }   /* the heart alone; its name stays for screen readers */
   #support-pill::after { inset: -6px; }
   #support-pill .mast-pill-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
@@ -3992,6 +4026,26 @@ a.mast-pill { text-decoration: none; }
 .gp-target-field select { min-width: 0; width: 100%; }
 .gp-inject-btn { align-self: flex-end; }
 .ga-owner-row { max-width: 18rem; }
+.ga-drive { display: grid; gap: .2rem; max-width: 34rem; }
+.ga-drive-now { margin: 0; color: var(--sg-text-2); font-size: var(--sg-text-small); }
+.ga-drive-now b { color: var(--sg-text-1); font-weight: 650; margin-inline-end: .35rem; }
+.ga-drive-slide { position: relative; margin-inline: .35rem; padding-block-end: 2.2rem; }
+.ga-drive-slide .pp3-range { display: block; }
+.ga-drive-slide .pp3-range:disabled { cursor: default; opacity: .6; }
+/* the stops, evenly spaced: a dot over the bar where the middle of the knob (1.375rem wide) comes to rest, its number below; a ring is the car's own */
+.ga-drive-stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.ga-drive-stops li { position: absolute; top: 0; inset-inline-start: calc(.6875rem + (100% - 1.375rem) * var(--at) / 100); width: 3rem; margin-inline-start: -1.5rem; padding-block-start: 1.75rem; text-align: center; font-size: var(--sg-text-label); line-height: 1.25; color: var(--sg-text-2); font-variant-numeric: tabular-nums; }
+.ga-drive-stops li::before { content: ""; position: absolute; top: .875rem; left: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--sg-text-2); }
+.ga-drive-stops li.is-own::before { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--sg-surface-1); border: 2px solid var(--sg-text-1); }
+.ga-drive-stops li.is-at::before { visibility: hidden; }
+.ga-drive-stops b { display: block; font-weight: 500; }
+.ga-drive-stops li.is-at { color: var(--sg-text-1); }
+.ga-drive-stops li.is-at b { font-weight: 700; }
+.ga-drive-slide.is-held .ga-drive-stops li:not(.is-own)::before { opacity: .45; }
+.ga3-car .ga-mod-note.ga-drive-exp { color: var(--sg-text-1); font-weight: 600; }
+.ga-drive-how { display: grid; gap: .4rem; margin: .25rem 0 0; max-width: 44rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
+.ga-drive-how dt { font-weight: 650; color: var(--sg-text-1); }
+.ga-drive-how dd { margin: 0; }
 .ga-siren-field { display: grid; gap: .25rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .ga-siren-field select { min-width: 0; width: 100%; }
 .m3d-flash { flex-basis: 100%; margin: 0; font-size: var(--sg-text-small); }
@@ -4296,9 +4350,11 @@ details.note-fold > summary:focus-visible { outline: 2px solid var(--sg-focus); 
 .save-head { gap: .45rem; margin-bottom: var(--sg-space-5); }
 .save-head .sh-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
 .save-head .sh-meta .saved { font-size: var(--sg-text-small); }
+.save-head .saved time { white-space: normal; }
+.save-head h1 { overflow-wrap: anywhere; }     /* only a word wider than the screen breaks (200% text on a phone) */
 .save-head .sh-meta .m { display: inline-flex; align-items: center; gap: .35rem; font-size: var(--sg-text-label); color: var(--sg-text-accent); }
 .save-head .sh-meta .m::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sg-accent-solid); box-shadow: 0 0 6px var(--sg-coral); }
-.save-head .slot-tag { font-size: var(--sg-text-small); padding: .1rem .6rem; }
+.save-head .slot-tag { font-size: var(--sg-text-small); padding: .1rem .6rem; width: auto; max-width: 100%; white-space: normal; }
 .save-head.is-compact { margin-bottom: var(--sg-space-4); }
 .save-head.is-compact h1 { font-size: calc(var(--sg-display-scale) * var(--sg-text-h2)); line-height: var(--sg-leading-heading); max-width: none; }
 .autosave-head { margin: calc(-1 * var(--sg-space-2)) 0 var(--sg-space-5); max-width: 52rem; }
@@ -4322,8 +4378,8 @@ details.note-fold > summary:focus-visible { outline: 2px solid var(--sg-focus); 
 .task-ic { grid-area: ic; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; border: 2px solid var(--sg-tube-off); background: var(--sg-surface-sunken); color: var(--sg-text-2);
   transition: border-color var(--sg-dur-fast), color var(--sg-dur-fast); }
 .task-ic .icon { width: 1.4rem; height: 1.4rem; }
-.task-t { grid-area: t; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.375rem)/1.1 var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
-.task-d { grid-area: d; color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.45; }
+.task-t { grid-area: t; min-width: 0; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font: var(--sg-display-weight) calc(var(--sg-display-scale) * 1.375rem)/1.1 var(--sg-font-display); font-stretch: var(--sg-display-stretch); }
+.task-d { grid-area: d; min-width: 0; overflow-wrap: anywhere; color: var(--sg-text-2); font-size: var(--sg-text-small); line-height: 1.45; }
 .task-s { grid-area: s; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; margin-top: .3rem; font-size: var(--sg-text-small); color: var(--sg-text-2); }
 .task-s .fig { color: var(--sg-text-1); font-weight: 600; font-variant-numeric: tabular-nums; }
 .task-s .cash { color: var(--sg-cash); }
@@ -5069,7 +5125,7 @@ details.cp3-details > summary { display: inline-flex; align-items: center; min-h
 /* a calm link out to the matching savegarage.dev page, under a step's intro (1.56.0) */
 .st3-guide { margin: var(--sg-space-2) 0 0; font-size: var(--sg-text-label); }
 .st3-head > .st3-guide { margin-top: var(--sg-space-2); }
-/* importfind-161: Got a save file someone sent you? under the guide link: apart enough that their 44px hit areas don't meet */
+/* importfind-161: Already have a save file on this computer? under the guide link: apart enough that their 44px hit areas don't meet */
 .st3-head > .st3-guide + .st3-got { margin-top: var(--sg-space-3); }
 .guide-link { color: var(--sg-text-2); }
 .st3-time > .icon, .st3-done > .icon { margin-top: .1rem; }
@@ -5384,6 +5440,11 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
 .wd3-intro-act .btn { min-height: 3rem; padding-inline: 1.3rem; }
 .wd3-intro-more { flex-basis: 100%; min-width: 0; padding-top: var(--sg-space-3); border-top: 1px solid var(--sg-line-1); }
 .wd3-bulk { display: grid; gap: .3rem; }
+.wd3-bulk details.note-fold > summary span { white-space: normal; overflow-wrap: anywhere; }
+/* On narrow or short screens, let the sticky bars scroll away while tabbing through the warning. */
+@media (max-width: 64rem), (max-height: 40rem) {
+  body:has(.wd3-bulk details.note-fold :focus-visible) :is(.mast, .edit-nav) { top: auto; }
+}
 .wd3-bulk > .row { margin: 0; }
 .wd3-bulk > .callout { margin: .3rem 0 0; }
 .wd3-bulk .wd-bulk-switches { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; }
@@ -5482,8 +5543,19 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
 .of-card-acts .btn { min-height: 2.75rem; }
 /* story outfits: a row of pictures in front of each */
 .wd3-slot-t { color: var(--sg-text-1); font-weight: 600; }
-.of-slot.wd3-has-pics, .of-srow.wd3-has-pics { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; }
-.of-srow.wd3-has-pics > .of-card-preview, .of-slot.wd3-has-pics > .of-card-preview { grid-column: 1 / -1; }
+/* A full set of actions and a long replacement menu can consume the whole
+   row. Let them wrap below the outfit before shrinking its name. */
+.of-slot.wd3-has-pics > .of-slot-held { flex: 1 1 15rem; }
+.of-slot.wd3-has-pics > .of-slot-acts { flex: 1 1 25rem; }
+.of-slot > .of-slot-acts .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.of-slot .wd3-srow-pics, .of-slot .osh-menu { max-width: 100%; }
+@media (max-width: 600px) {
+  #panel[aria-labelledby="tab-wardrobe"] .wd-stage-card:has(.of-slots) { padding-inline: 3vw; }
+  .of-slots .of-slot { padding-inline: 2.5vw; }
+  .of-slots .of-slot-acts .btn { flex-wrap: wrap; padding-inline: .35rem; }
+}
+.of-srow.wd3-has-pics { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; }
+.of-srow.wd3-has-pics > .of-card-preview { grid-column: 1 / -1; }
 .wd3-srow-pics { display: block; width: 6.5rem; height: 4.6rem; padding: 0; border: 0; border-radius: var(--sg-radius-sm); overflow: hidden; background: var(--sg-surface-sunken); cursor: pointer; }
 .of-srow .of-slot-acts .btn { min-height: 2.75rem; }
 
@@ -5499,8 +5571,8 @@ details.st3-acct[open] > summary { margin-bottom: var(--sg-space-3); }
   .wd3-intro-act, .wd3-intro-act .btn { width: 100%; justify-content: center; }
   .wd3-who-card .wd-who-inner { min-height: 4rem; padding: .65rem .75rem; gap: .55rem; }
   .w3e .w3e-whob { min-width: 0; }
-  .of-srow.wd3-has-pics, .of-slot.wd3-has-pics { grid-template-columns: 5rem minmax(0, 1fr); }
-  .of-srow.wd3-has-pics > .of-slot-acts, .of-slot.wd3-has-pics > .of-slot-acts { grid-column: 1 / -1; }
+  .of-srow.wd3-has-pics { grid-template-columns: 5rem minmax(0, 1fr); }
+  .of-srow.wd3-has-pics > .of-slot-acts { grid-column: 1 / -1; }
   .wd3-srow-pics { width: 5rem; height: 4rem; }
   .wd3-views { grid-template-columns: minmax(0, 1fr); gap: var(--sg-space-2); }
   .wd3-sum .ga-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -5880,8 +5952,8 @@ button.gg3-sw.gg3-hit, li.gg3-sw.gg3-hit .gg3-chip { outline: 2px dotted var(--s
    in CREDITS.md. With its NPC looks: hair tiles, colour swatches and the unique tattoos */
 .mc .mm-oncar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; }
 .mc .mc-warn { margin: .5rem 0; }
-.mc-find { display: flex; gap: .4rem; margin: .5rem 0; }
-.mc-find input, .mc-find select { flex: 1; min-width: 0; border-radius: 0; }
+.mc-find { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; margin: .5rem 0; }
+.mc-find input, .mc-find select { flex: 1 1 10rem; min-width: 0; max-width: 100%; border-radius: 0; }
 .mc-hits { list-style: none; margin: 0 0 .5rem; padding: 0; max-height: 18rem; overflow: auto; border: 1px solid var(--sg-line-1, #3a3760); }
 .mc-hit { display: flex; width: 100%; justify-content: space-between; gap: .6rem; padding: .3rem .5rem; background: none; border: 0; border-bottom: 1px solid var(--sg-line-1, #3a3760); color: inherit; text-align: start; cursor: pointer; border-radius: 0; }
 .mc-hit:hover { background: rgba(255, 255, 255, .06); }
@@ -6396,3 +6468,13 @@ details.sp-fold > summary .cp3-picked { margin-inline-start: auto; }
 .wd3-who .wd-who-sub { font-size: var(--sg-text-label); color: var(--sg-text-3); }
 .wd3-who .wd-who-card.is-on { border-color: color-mix(in srgb, var(--sg-coral) 65%, var(--sg-line-2)); box-shadow: none; background: var(--sg-surface-2); }
 /* ==== end 1.67.0 wardrobe declutter ==== */
+
+/* webedit-168: the hosted browser editor (SAVEGARAGE_WEBEDIT). Its own upload, download bar and guides, sized for touch
+   and comfortable on a phone. The rest of the editor is already responsive. */
+.webedit-bar .row { flex-wrap: wrap; gap: .5rem; }
+.webedit-bar .btn, .webedit-bar a.btn { min-height: 44px; }
+@media (max-width: 560px) {
+  .webedit-bar .btn, .webedit-bar a.btn,
+  .local-picker .file-btn,
+  .st3-body .file-btn { width: 100%; justify-content: center; }
+}

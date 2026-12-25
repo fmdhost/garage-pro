@@ -214,6 +214,24 @@ console.log(JSON.stringify({out, code, back: A.clShapeRead(R, code), max: A.CL_C
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js is not installed')
 class Code(unittest.TestCase):
+    def test_a_code_copied_out_of_a_chat(self):
+        """1.69.0: line breaks and spaces inside the code, and a letter O for a zero, are put right."""
+        cv, wb = kit('Chest: volume', 1.0), kit('Weight: butt', -0.5)
+        zero = next(o[1] for x in L.SLIDERS for o in x['opts'] if '0' in o[1])
+        cases = ['SGBODY1-%s.\n%s' % (cv, wb), 'SGBODY1-%s\n .%s %s' % (cv, wb[:4], wb[4:]), 'SGBODY1-%s' % zero.replace('0', 'O'), 'SGBODY1-%s' % zero]
+        with tempfile.TemporaryDirectory() as d:
+            files = {n: os.path.join(d, n) for n in ('sl.json', 'cases.json')}
+            for n, v in (('sl.json', {'sliders': L.SLIDERS}), ('cases.json', cases)):
+                with open(files[n], 'w') as fh:
+                    json.dump(v, fh)
+            r = nodescript.run(['node', '-e', CODE_JS, str(ROOT / 'ui' / 'app.js'), files['sl.json'], files['cases.json']], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = json.loads(r.stdout)['out']
+        self.assertEqual(sorted(out[0].values()), sorted([cv, wb]))
+        self.assertEqual(out[1], out[0])
+        self.assertTrue(out[2])
+        self.assertEqual(out[2], out[3])
+
     def test_reader(self):
         cv, wb = kit('Chest: volume', 1.0), kit('Weight: butt', -0.5)
         other = kit('Chest: volume', 0.5)
@@ -244,7 +262,7 @@ class Code(unittest.TestCase):
         self.assertEqual(r['back'], {s['id']: s['opts'][-1][1] for s in L.SLIDERS})     # every slider: a code, and back
         self.assertLessEqual(len(r['code']), r['max'])
         self.assertEqual(r['empty'], '')
-        self.assertIn('maxlength="${CL_CODE_MAX}"', APP)
+        self.assertIn('maxlength="${CL_CODE_TYPED}"', APP)                # 1.69.0: with room for a chat's line breaks
 
 
 PAGE_JS = r"""
@@ -291,6 +309,8 @@ const slider = (x, i) => ({dataset: {who: 'lucia', clSlider: x.id}, value: Strin
   out.body = A.panelBodySliders(s);
   await A.onCharLooks('cl-use', {dataset: {who: 'lucia', id: 'andrea'}});   // a look picked keeps the sliders
   out.withLook = A.clEdit(ctx.D.charLooks);
+  // GitHub #754: a look sent with the custom hashes written before was listed as "NaN custom hashes"
+  out.reviewHashes = A.clReview({lucia: {preset: 'andrea', parts: ['face'], hashes: [['0badf00d', 'head']]}}, 'f');
   await A.onCharLooks('cl-unpick', {dataset: {who: 'lucia'}});
   out.unpicked = A.clEdit(ctx.D.charLooks);
   await A.onCharLooks('cl-sl-clear', {dataset: {who: 'lucia'}});
@@ -326,6 +346,12 @@ class Page(unittest.TestCase):
         assert proc.returncode == 0, proc.stderr
         cls.r = json.loads(proc.stdout)
         cls.size = cls.read['characters']['lucia']['own']['size']
+
+    def test_a_look_with_earlier_custom_hashes_is_listed_as_the_look(self):
+        # GitHub #754 (1.69.0): the Review list said "Lucia: NaN custom hashes" and left the look out
+        labels = [x['label'] for x in self.r['reviewHashes']]
+        self.assertEqual(len(labels), 1)
+        self.assertTrue(labels[0].startswith('Lucia will look like '), labels)
 
     def test_in_their_section_and_linked(self):
         for k in ('ns', 'cl'):                                                    # 1.62.0: the old places link there

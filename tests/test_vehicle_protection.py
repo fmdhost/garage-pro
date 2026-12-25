@@ -250,7 +250,7 @@ for (let mask = 0; mask < 8; mask++) {
     if (on === 'stack') {
       assert.ok(draw().includes('Stacked · 5/5'));
       assert.ok(draw().includes('Use one grade'));
-      assert.ok(draw().includes('higher strength rating with all five parts than with one grade of each'));
+      assert.ok(draw().includes('the game drops the second grades after a ScooterBrothers call'));
       assert.equal((draw().match(/×2/g) || []).length, 2);
     }
     if (on !== 'stack' && mask === (on ? 7 : 0)) assert.equal(edit, null);
@@ -300,7 +300,7 @@ assert.ok(!('bulletproof' in gaEdit(g).add[0]));
 a.record = 'none';
 assert.ok(gaBulletproofCtl('f', null, a).includes(' disabled'));
 assert.ok(!gaBulletproofCtl('f', null, a).includes('Stack both grades'));
-assert.ok(!gaBulletproofCtl('f', null, a).includes('higher strength rating'));
+assert.ok(!gaBulletproofCtl('f', null, a).includes('drops the second grades'));
 exp = false;
 assert.equal(draw(), '');
 assert.equal(gaBulletproofCtl('f', null, a), '');
@@ -383,7 +383,7 @@ class Languages(unittest.TestCase):
         self.assertEqual(len(consts), 3)
         keys = [*consts.values(), 'Make Bulletproof', 'Bulletproof', 'Bulletproof windows', 'Run-flat tyres', 'Body armour',
                 'Stack both grades', 'Use one grade', 'Will install', 'Will remove', 'Protection',
-                'Players saw a higher strength rating with all five parts than with one grade of each.',
+                'Players say the game drops the second grades after a ScooterBrothers call, and that one grade of each (3 of 3) is the setup that stays.',
                 'Turn on Experimental at the top of the Garage tab to make this car bulletproof.',
                 'Both grades of tyres and armour can be stacked from this car in Your garages.']
         files = sorted((ROOT / 'ui' / 'i18n').glob('*.json'))

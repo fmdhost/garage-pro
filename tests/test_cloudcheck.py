@@ -71,6 +71,20 @@ class Slot(unittest.TestCase):
             self.assertTrue(r['container']['packed'])
             self.assertEqual((r['imageBytes'], r['normalBytes'], r['declaredBytes']), (128 * BLOCK,) * 3)
 
+    def test_a_save_newer_than_its_param_sfo_is_flagged_and_fixable(self):
+        # 1.69.0: 1.52.0 to 1.68.0 dated an edited save and left param.sfo's time and revision as they were
+        from test_cloud_revision_158 import game_sfo
+        with TemporaryDirectory() as d:
+            top = pathlib.Path(slot(d))
+            saved = C.encsave.container_time(str(top))
+            for mtime, want in ((saved, []), (saved + 900, []), (saved - 4, []), (saved - 3600, ['stale_revision'])):
+                (top / 'sce_sys' / 'param.sfo').write_bytes(game_sfo(mtime=mtime))
+                with patch.object(C.encsave, 'fresh_revision_setting', return_value=True):
+                    r = C.check_slot(MANUAL, str(top))
+                self.assertEqual(codes(r), want, mtime - saved)
+                self.assertEqual(r['fixable'], bool(want))
+                self.assertEqual(codes(C.check_slot(MANUAL, str(top))), [])      # the switch is off by default
+
     def test_an_unpacked_save_is_flagged_and_fixable(self):
         with TemporaryDirectory() as d:
             r = C.check_slot(MANUAL, str(slot(d, shape='unpacked')))
@@ -270,7 +284,7 @@ class Page(unittest.TestCase):
     def test_texts_in_every_language(self):
         m = re.search(r"const CLOUD_PROBLEM = \{(.*?)\};", self.JS, re.S)
         problems = re.findall(r": '([^']+)'", m.group(1))
-        self.assertEqual(len(problems), 6)
+        self.assertEqual(len(problems), 7)
         # as ui/i18n.js keys them: a number (3, 1.49 of 1.49.0) becomes {n}
         keys = [re.sub(r'\b1\.(49|50)\.0', '{1}.0' if 'times' in t else '{0}.0', t).replace('about 3 times', 'about {0} times')
                 for t in problems]

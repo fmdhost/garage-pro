@@ -113,7 +113,7 @@ var gaParsePlate = () => ({error: true}), gaPlateText = () => '', geModsOk = () 
 eval(take('  const gaBare =', '  // the catalogue\'s classes') + take('  const gaPickExp =', '  // a model\'s picture'));
 eval(take('  const gaDraft =', '  // a plate as read()') + take('  function gaNeedsExp(', '  const gaCap ='));
 eval(take('  const gaCallOk =', '  const gaSlotDefault =') + take('  const gaCallWanted =', '  const GA_CALL_OFF'));
-var gaPlan = () => ({bad: []}), gaLooseCar = () => ({}), gaSlotDefault = () => null, gaSlotFor = () => null, gaExpSaved = () => false, wdKey = () => '';
+var gaPlan = () => ({bad: []}), gaLooseCar = () => ({}), gaSlotDefault = () => null, gaSlotFor = () => null, gaExpSaved = () => false, gaExpOn = f => gaExpSaved() || gaNeedsExp(f), wdKey = () => '';
 eval(take('  function gaTidy(file)', '  const gaTagChip') + take('  function gaLooseId(v)', '  // the Dominator Buggy'));
 eval(take('  function gaReplacePick(', '  // a game configuration look or Standout'));
 S.garage.f = {catalogue: cat, vehicles, spots, editionCars: []};

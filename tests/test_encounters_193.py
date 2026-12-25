@@ -187,7 +187,7 @@ class Page(unittest.TestCase):
 
     def test_wired_in(self):
         js = self.JS
-        for s in ("cp3Fold('compEncounters'", 'data-act="enc-pick"', "if (a === 'enc-pick')", "d.encounters = {experimental: true, families: fams}",
+        for s in ("cp3Fold('compEncounters'", 'data-act="se-pick"', "if (a === 'se-pick')", "d.encounters = {experimental: true, families: fams}",
                   "'completion.encounters': 'Street encounters'", "if (!b.checked && draftOf(S.slot).completion.encounters)",
                   "k !== 'encounters'", 'ecCount(c)', '<summary>Show details</summary><pre data-no-i18n>'):
             self.assertIn(s, js)

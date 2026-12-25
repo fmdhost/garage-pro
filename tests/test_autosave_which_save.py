@@ -158,7 +158,7 @@ class Page(unittest.TestCase):
 
     def test_badges_in_the_bar_the_picker_and_the_copy_panel(self):
         bar = JS[JS.index('  function renderPending() {'):JS.index('  // the bar leaves when everything')]
-        self.assertEqual(bar.count('${slotLine(s)}<small>'), 4)
+        self.assertEqual(bar.count('${slotLine(s)}<small>'), 5)      # 1.69.0: a VODKA save's bar too
         # 1.57.0 (pendslot-157): unsaved edits of a download's save say the save they go to, badge and all
         self.assertEqual(bar.count('${st.localEdit ? slotLine(s) : saveToLine(s)}<small>'), 1)
         self.assertNotIn('<small><span data-no-i18n>${esc(missionName(s))}', bar)

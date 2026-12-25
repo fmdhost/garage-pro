@@ -1,13 +1,13 @@
 """Consumables, 1.57.0 (Discord "Molly", dihhzillaa: "add molly to our consumables from the Adventures in Babysitting
 mission"). The molly of that mission is commodity_molly (f7e34c21): drug loot the item database keeps only in a stash
 bag or the shared slot, never in a pocket, with no use, and in no save, so it isn't offered. Checked here:
-  * the Coke Baggie (86c4f67d) is offered with the rest, to 1 (the most on a game-written row);
+  * the Coke Baggie (86c4f67d) is offered with the rest, to 5 (the most the game keeps: 1.69.0, GitHub #617);
   * five pocket consumables of the item database no game-written save holds (Trauma Kit, First Aid Kit, Energy Bar,
     Veterinary Pills, Pet Snacks x10) are offered as experimental: only when picked, never in 'all', to the pocket
     slot's stack limit, written as the rest are;
   * molly and the other drug commodities are refused (not_offered);
   * the Trunk Editor's Consumables group takes the Coke Baggie, not the experimental five;
-  * on the development machine's saves, when present: Jason's game-written Coke Baggie reads as full, and every
+  * on the development machine's saves, when present: Jason's game-written Coke Baggie reads as one of five, and every
     consumable applies to a game-written save and again changes nothing;
   * the page (the Experimental switch, Fill all leaving the five out) and all 14 languages."""
 import json
@@ -56,7 +56,7 @@ class Table(unittest.TestCase):
             self.assertNotIn(h, C.MOST)
 
     def test_coke_baggie_with_the_rest(self):
-        self.assertEqual(C.CONSUMABLES[-1], ('coke', COKE, 1))
+        self.assertEqual(C.CONSUMABLES[-1], ('coke', COKE, 5))
         self.assertIn(COKE, C.ORDER)
         self.assertNotIn(COKE, C.EXP)
         self.assertEqual(C.LABEL[COKE], 'Coke Baggie')
@@ -74,13 +74,13 @@ class Table(unittest.TestCase):
     def test_trunk_editor_takes_the_offered_ones(self):
         ids = [x['id'] for x in garage._trunk_items() if x['group'] == 'Consumables']
         self.assertEqual(ids, [fl.hexid(h) for h in C.ORDER])
-        self.assertEqual(next(x for x in garage._trunk_items() if x['id'] == '86c4f67d')['maxQty'], 1)
+        self.assertEqual(next(x for x in garage._trunk_items() if x['id'] == '86c4f67d')['maxQty'], 5)
 
 
 class CokeBaggie(unittest.TestCase):
-    def test_a_game_row_of_one_is_full(self):
-        b = TC.save({}, {COKE: 1})
-        self.assertEqual(TC.state(b)['jason']['coke'], (1, 'full'))
+    def test_a_game_row_of_five_is_full(self):
+        b = TC.save({}, {COKE: 5})
+        self.assertEqual(TC.state(b)['jason']['coke'], (5, 'full'))
         self.assertEqual(TC.state(b)['lucia']['coke'], (0, 'add'))
         self.assertEqual(C.apply(b, {'jason': [fl.hexid(COKE)]}), (b, []))
 
@@ -88,9 +88,9 @@ class CokeBaggie(unittest.TestCase):
         b = TC.save({ZOMBIX: 2}, {})
         out, log = C.apply(b, {'lucia': [fl.hexid(COKE)]})
         rows, _ = TC.main_rows(out, 0)
-        self.assertEqual(rows[-1][2:], (COKE, J('slotid_pocket'), 1, False))
+        self.assertEqual(rows[-1][2:], (COKE, J('slotid_pocket'), 5, False))
         self.assertEqual([(x['label'], x['from'], x['to'], x['added'], x['experimental']) for x in log],
-                         [('Coke Baggie (Lucia)', 0, 1, True, False)])
+                         [('Coke Baggie (Lucia)', 0, 5, True, False)])
 
 
 ZOMBIX = TC.ZOMBIX
@@ -143,7 +143,7 @@ class RealSaves(unittest.TestCase):
     def test_jasons_game_written_coke_baggie(self):
         b = COKE_SAVE.read_bytes()
         st = TC.state(b)
-        self.assertEqual(st['jason']['coke'], (1, 'full'))
+        self.assertEqual(st['jason']['coke'], (1, 'raise'))
         self.assertFalse(any(c['problem'] for c in C.read(b)['characters']))
 
     def test_every_one_on_a_game_written_save(self):

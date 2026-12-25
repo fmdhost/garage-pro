@@ -213,7 +213,7 @@ class Unsure(unittest.TestCase):
         self.assertTrue(g['kat']['skinUnsure'])
         self.assertTrue(g['cellerica_cassie']['skinUnsure'])
         for x in g.values():
-            self.assertEqual(bool(x.get('skinUnsure')), L.skin_unsure(L.PRESETS[('lucia', x['id'])]), x['id'])
+            self.assertEqual(bool(x.get('skinUnsure')), L.skin_unsure(L._preset('lucia', x['id'])), x['id'])
 
 
 class OwnSkin(unittest.TestCase):
@@ -421,7 +421,7 @@ class Page(unittest.TestCase):
         self.assertIn(f"const CL_SKIN = '{NOTE}';", APP)
         self.assertIn('notes.push(`<li class="cl-skin">${esc(CL_SKIN)}</li>`)', APP)
         self.assertIn('<span class="ns-card-skin">${esc(CL_SKIN)}</span>', APP)
-        self.assertIn('${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}</fieldset>', APP)
+        self.assertIn('${clOwnSkinHtml(who, list, pick, on)}${clRedrawHtml(who, list, pick, on)}<p class="note cl-pickups-note">', APP)
         self.assertIn("if (el.dataset.clOwnskin !== undefined && el.type === 'checkbox') onCharLooksOwnSkin(el);", APP)
         self.assertIn('skinUnsure: clSkinU(p)', APP)
         self.assertIn(NOTE, WDX)

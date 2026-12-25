@@ -32,8 +32,9 @@ import tryonpieces as TP
 import outfiteditor as X
 import test_outfits as T
 
-MASCOT = '408405aa'                                               # the orange Mascot animal suit (Jason), noshow='xbox'
-TAIL = '7fe398da'                                                 # the orange Mascot colour-7 tail (Jason), noshow='xbox'
+MASCOT = '408405aa'                                               # the orange Mascot animal suit (Jason), noshow='all'
+TAIL = '7fe398da'                                                 # the orange Mascot colour-7 tail (Jason), noshow='all'
+PAWS = '31e1a092'                                                 # its colour-7 paws, noshow='ps5' (they showed on an Xbox)
 PINK = '6515cecd'                                                 # the same suit model in pink: NOT a noshow piece
 BASE = '44e21c90'
 EMPTY_J = 0x563e915a                                              # a Jason outfit slot (empty in the fixture)
@@ -53,10 +54,12 @@ def slot_of(b, who, slot):
 
 
 class DataShape(unittest.TestCase):
-    def test_only_xbox_reason_ships_today(self):
-        self.assertEqual(set(TP.NO_SHOW.values()), {'xbox'})
-        self.assertEqual(TP.NO_SHOW_XBOX_INT, TP.NO_SHOW_INT)     # every shipped noshow is xbox-only, so all relaxable
+    def test_reasons(self):
+        # 1.69.0 (GitHub #297, StackTheFennec's PS5 test): the suit and the tail nowhere, the paws not on a PS5
+        self.assertEqual(TP.NO_SHOW, {MASCOT: 'all', TAIL: 'all', PAWS: 'ps5'})
         self.assertEqual({int(MASCOT, 16), int(TAIL, 16)}, TP.NO_SHOW_INT)
+        self.assertEqual(TP.NO_SHOW_XBOX_INT, frozenset())
+        self.assertEqual(TP.NO_SHOW_PS5_IDS, {'jason': [PAWS], 'lucia': []})
 
 
 class OutfitEditor(unittest.TestCase):
@@ -83,20 +86,26 @@ class OutfitEditor(unittest.TestCase):
             with self.subTest(allow=allow):
                 self.assertEqual(code(lambda: X.apply(self.b, self.edit(MASCOT, allow=allow, xbox=False))), 'not_shown')
 
-    def test_ps5_experimental_allows_and_round_trips(self):
-        for piece in (MASCOT, TAIL):
-            with self.subTest(piece=piece):
-                e = self.edit(piece, allow=True, xbox=False)
-                self.assertEqual(X.check(self.b, e), {'jason': {'%08x' % EMPTY_J: ['unwritten_garment']}})
-                out, log = X.apply(self.b, e)
-                self.assertIn(piece, [k['id'] for k in slot_of(out, 'jason', EMPTY_J)['kits']])
-                self.assertEqual(log[-1]['unverified'], ['unwritten_garment'])
-                self.assertEqual(X.apply(out, e), (out, []))      # the same edit again changes nothing (round-trip)
+    def test_refused_on_a_ps5_with_the_switch_on(self):
+        for piece in (MASCOT, TAIL, PAWS):
+            for xbox in (False, None):                            # no flag: a PS5, the engine's default
+                with self.subTest(piece=piece, xbox=xbox):
+                    self.assertEqual(code(lambda: X.apply(self.b, self.edit(piece, allow=True, xbox=xbox))), 'not_shown')
 
-    def test_default_platform_is_ps5(self):
-        # no top-level 'xbox' key: the engine default is the non-Xbox / PS5-default side, so the switch lets it through
-        out, _ = X.apply(self.b, self.edit(MASCOT, allow=True))
-        self.assertIn(MASCOT, [k['id'] for k in slot_of(out, 'jason', EMPTY_J)['kits']])
+    def test_the_paws_go_on_an_xbox_and_round_trip(self):
+        e = self.edit(PAWS, allow=True, xbox=True)
+        self.assertEqual(X.check(self.b, e), {'jason': {'%08x' % EMPTY_J: ['unwritten_garment']}})
+        out, log = X.apply(self.b, e)
+        self.assertIn(PAWS, [k['id'] for k in slot_of(out, 'jason', EMPTY_J)['kits']])
+        self.assertEqual(log[-1]['unverified'], ['unwritten_garment'])
+        self.assertEqual(X.apply(out, e), (out, []))              # the same edit again changes nothing
+
+    def test_an_xbox_only_reason_still_works(self):
+        # no shipped piece has it now: the pink suit as one
+        i = frozenset({int(PINK, 16)})
+        with mock.patch.multiple(TP, NO_SHOW_INT=TP.NO_SHOW_INT | i, NO_SHOW_XBOX_INT=i):
+            self.assertEqual(code(lambda: X.apply(self.b, self.edit(PINK, allow=True, xbox=True))), 'not_shown')
+            self.assertIsNone(code(lambda: X.apply(self.b, self.edit(PINK, allow=True, xbox=False))))
 
     def test_non_xbox_reason_refused_everywhere(self):
         # simulate a stronger reason: the pink suit flagged noshow but NOT as xbox-only. It must stay refused on a PS5
@@ -115,9 +124,9 @@ class OutfitEditor(unittest.TestCase):
 
     def test_through_the_save_pipeline(self):
         # savedit carries the top-level xbox flag straight through to outfiteditor.apply
-        out, _ = savedit.apply(self.b, {'outfitEditor': self.edit(MASCOT, allow=True, xbox=False)})
-        self.assertIn(MASCOT, [k['id'] for k in slot_of(out, 'jason', EMPTY_J)['kits']])
-        self.assertEqual(code(lambda: savedit.apply(self.b, {'outfitEditor': self.edit(MASCOT, allow=True, xbox=True)})), 'not_shown')
+        out, _ = savedit.apply(self.b, {'outfitEditor': self.edit(PAWS, allow=True, xbox=True)})
+        self.assertIn(PAWS, [k['id'] for k in slot_of(out, 'jason', EMPTY_J)['kits']])
+        self.assertEqual(code(lambda: savedit.apply(self.b, {'outfitEditor': self.edit(PAWS, allow=True, xbox=False)})), 'not_shown')
 
 
 class WearItNow(unittest.TestCase):

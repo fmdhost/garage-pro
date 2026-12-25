@@ -1,12 +1,14 @@
 """The edited save's revision (engine/encsave.revision_of, fresh_revision, refresh_revision; app.fresh_revision; research
 dev_scratch/research/cloudsize-158, GitHub #218 and #319). A game write gives a PS5 save a new SAVEDATA_REVISION (a
 version-1 UUID: the commit time, a random clock sequence, the console's ID as node), PARAMS 0x68 the time and PARAMS 0x4C
-one more; a send-back kept the old ones with other contents. With SAVEGARAGE_FRESH_REVISION=1 (Experimental) the edited
-save gets what a game write gives it; off, nothing changes. Offline: synthetic folders, a made-up console node."""
+one more; a send-back kept the old ones with other contents. With the player's switch on (1.69.0, Experimental, off by
+default) the edited save gets what a game write gives it; off, nothing changes. SAVEGARAGE_FRESH_REVISION=1 or 0 decides
+instead of the switch. Offline: synthetic folders, a made-up console node."""
 import pathlib
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import json
 import os
 import struct
 import unittest
@@ -105,8 +107,36 @@ class Switch(unittest.TestCase):
         (self.top / 'sce_sys' / 'param.sfo').write_bytes(game_sfo())
 
     def test_off_by_default(self):
-        with patch.dict(os.environ, {}, clear=False):
+        with patch.dict(os.environ, {}, clear=False), patch.object(app, 'CFG', {}):
             os.environ.pop(E.FRESH_REVISION_ENV, None)
+            before = snapshot(self.top)
+            self.assertEqual(app.fresh_revision_state(), {'on': False, 'forced': False})
+            self.assertIsNone(E.refresh_revision(str(self.top), EDITED))
+            self.assertIsNone(app.fresh_revision(self.top, 'sdimg_SAVEDATASARC0003', EDITED))
+            self.assertEqual(snapshot(self.top), before)
+
+    def test_the_switch(self):
+        with patch.dict(os.environ, {}, clear=False), patch.object(app, 'CFG', {}), patch.object(app, 'DATA', self.root):
+            os.environ.pop(E.FRESH_REVISION_ENV, None)
+            cfg = self.root / 'config.json'
+            self.assertEqual(app.set_fresh_revision({'on': True}), {'on': True, 'forced': False})
+            self.assertEqual(json.loads(cfg.read_text('utf-8')), {'freshRevision': True})
+            self.assertEqual(app.set_fresh_revision({'on': False}), {'on': False, 'forced': False})
+            self.assertEqual(json.loads(cfg.read_text('utf-8')), {})
+            self.assertRaises(ValueError, app.set_fresh_revision, {'on': 1})
+            for env, on in (('1', True), ('0', False)):
+                with patch.dict(os.environ, {E.FRESH_REVISION_ENV: env}):
+                    self.assertEqual(app.fresh_revision_state(), {'on': on, 'forced': True})
+
+    def test_on_with_the_switch(self):
+        # 1.69.0: an edited save's param.sfo no longer keeps the time and revision of the save it was made from
+        with patch.dict(os.environ, {}, clear=False), patch.object(app, 'log'), patch.object(app, 'CFG', {'freshRevision': True}):
+            os.environ.pop(E.FRESH_REVISION_ENV, None)
+            self.assertEqual(app.fresh_revision(self.top, 'sdimg_SAVEDATASARC0003', EDITED)['new']['commits'], 4)
+            self.assertFalse(E.stale_revision((self.top / 'sce_sys' / 'param.sfo').read_bytes(), EDITED))
+
+    def test_off_with_0(self):
+        with patch.dict(os.environ, {E.FRESH_REVISION_ENV: '0'}):
             before = snapshot(self.top)
             self.assertIsNone(E.refresh_revision(str(self.top), EDITED))
             self.assertIsNone(app.fresh_revision(self.top, 'sdimg_SAVEDATASARC0003', EDITED))

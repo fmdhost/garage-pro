@@ -303,6 +303,31 @@ class PageAsks(unittest.TestCase):
         self.assertIn('<span>21 workers online</span>', out['line'])
         self.assertEqual(out['card'], 'GarlicSaves is up, but its free queue is closed')
 
+    def test_at_the_sign_in_limit_the_count_is_explained(self):
+        # 1.69.0 (Discord, 23 Dec): "0 waiting" under a sign-in at GarlicSaves' limit read as a broken app
+        out = self.run_page("""globalThis.T = t => t; globalThis.answer = () => Promise.resolve(%s);
+          (async () => {
+            gsWant(true); await later(() => 0);
+            console.log(JSON.stringify({limited: gsLine(undefined, true), queued: gsLine()}));
+          })();""" % json.dumps({**STATS, 'closed': False, 'cooldown': False, 'freeQueued': 0}))
+        said = 'That count is the queue, and you aren’t in it'
+        self.assertIn('<span>0 waiting</span>', out['limited'])
+        self.assertIn(said, out['limited'])
+        self.assertNotIn(said, out['queued'])
+        self.assertIn("gsLine(undefined, q.status === 'limited')", JS)
+        self.assertIn("q.status === 'limited' ? 'Waiting for GarlicSaves’ limit to pass'", JS)
+
+    def test_a_save_that_cannot_leave_the_computer_is_not_a_busy_garlicsaves(self):
+        # 1.69.0 (Discord, 23 Dec): Windows' curl connected, then could not send a byte
+        out = pc.node("""const gs = %s, card = detail => problemOf({code: 'garlic_unreachable', detail}, {garlicStats: gs, priority: true});
+          console.log(JSON.stringify([card('network: curl: (28) schannel: timed out sending data (bytes sent: 0)'),
+            card('network: curl: (28) Operation timed out')]));""" % json.dumps({**STATS, 'closed': False}))
+        stuck, plain = out
+        self.assertEqual(stuck['title'], 'The save couldn’t get out of this computer')
+        self.assertNotIn('busy', stuck['why'])
+        self.assertIn('Or try another network, such as your phone’s hotspot.', stuck['steps'])
+        self.assertEqual(plain['title'], 'GarlicSaves is up, but this request got no answer')
+
     def test_a_failure_shows_what_it_did_before(self):
         out = self.run_page("""globalThis.answer = () => Promise.reject(new Error('request_failed'));
           (async () => { gsWant(true); console.log(JSON.stringify({asked, line: await later(() => gsLine()),
@@ -327,7 +352,7 @@ class Load(unittest.TestCase):
         # ... and the five waiting lines: GarlicSaves' queue, a save job queued 20 s or more, the Save Garage line, the
         # keys card of the Send back step (not for the user's own PS5), a save decrypting in the background (decinfo-159),
         # and a send-back waiting for GarlicSaves before its PS5 step (1.60.0, sendkeys-160)
-        uses = [m.start() for m in re.finditer(r'gsLine\((?:\)|\'gs-live\'\))', JS)]
+        uses = [m.start() for m in re.finditer(r"gsLine\((?:\)|'gs-live'\)|undefined, )", JS)]
         self.assertEqual(len(uses), 6)
         where = [max(n for n in (JS.rfind(a, 0, u) for a in ('const queueBox = job =>', 'function cryptoLines(job)',
                                                               'const lineBox = job =>', 'function keyBusyCard(',

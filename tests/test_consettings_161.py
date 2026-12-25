@@ -218,8 +218,11 @@ class Page(unittest.TestCase):
         self.assertIn("console_settings_ticked_after: {tone: 'warn', title: 'Console Settings is ticked on the PS5'", pb)
         self.assertIn("console_settings_ticked: '%s'," % CARD[6], JS)
         self.assertIn("if (raw === 'console_settings_ticked' && e.afterFiles) {", JS)
-        for text in CARD[:6]:
+        # the variant's step has been worded for the PS5's own screen since (1.68.0): untick Console Settings, User data only
+        for text in [t for t in CARD[:6] if not t.startswith('If not, untick')]:
             self.assertIn(text, JS)
+        after = pb[pb.index('console_settings_ticked_after: {'):]
+        self.assertIn('tick only User data and untick Console Settings, then send again.', after[:after.index('\n    }') if '\n    }' in after else 1500])
 
     def test_the_job_box_says_user_data_only_while_the_ps5_is_on_data_transfer(self):
         box = JS[JS.index("${job.kind === 'upload' && ['waiting_console', 'console_connected'].includes(job.stage) && !noFiles"):]

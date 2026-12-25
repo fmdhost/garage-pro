@@ -259,7 +259,7 @@ class Page(unittest.TestCase):
         self.assertLess(prep, notice)
         self.assertLess(notice, delete)
         self.assertIn("!prepReady(st) ? '' : sendSafeNotice()", view)
-        self.assertIn("!prepReady(st) || !S.sendSafe) ? '' : `<div class=\"st3-steps\">", view)
+        self.assertIn("!prepReady(st) || !S.sendSafe) ? '' : `${gsDeleteWarn()}<div class=\"st3-steps\">", view)
         self.assertIn('const sendReady = st => (S.deleted || S.overwrite) && prepReady(st) && S.sendSafe', UI)
         # 1.60.0 (sendkeys-160): after a failed send, a keys card the engine waits out (keyGateable) doesn't stop Send again
         self.assertIn("if ((keyBlock(S.state) && !again) || !prepReady(S.state)) { S.mainKey = ''; renderMain(); return; }", UI)

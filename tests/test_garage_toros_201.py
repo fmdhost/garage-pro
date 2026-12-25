@@ -1,10 +1,8 @@
 # Save Garage - Copyright (C) 2026 NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
-"""GitHub #201 (hj-0909): adding the Charred Toros. The game's Charred Toros is the nameless San4San campaign preset
-toros_cmp_san4san_drug_house_preset1 (0x842a9a8f); its gold body and scorched rear are a mission-only modkit the game
-does not put on a car you own, and the base paint (0xff012433) is not a colour Save Garage writes. So the add can only
-give the model's plain Toros. This test pins what the add DOES write (the game's real Charred Toros configuration: its
-model, base spec, item, V_PRESET and part list, not a default black Toros), and that the card carries the note that
-explains the game controls the look and points to the Lustrous Toros (the game's gold Toros, 0x5016bd80)."""
+"""GitHub #201 (hj-0909) and #766 (Pa-robb): adding the Charred Toros. Until 1.68.0 the recipe came from a car somebody had
+changed: a plain dark Toros with nitrous, a turbo and another transmission, and a note that the gold and burnt look could not
+stay on a car you own. Pa-robb shared his own unchanged Charred Toros, imported it and saw it keep its look, so the recipe is
+now his car's (standoutplayers.py), and so is Rosebud's Speedo, which no table had."""
 
 import struct
 import unittest
@@ -19,7 +17,6 @@ from test_vehicles_all_discovered import veh_save
 
 TOROS = 0xba5334ac
 CHARRED = 0x842a9a8f               # toros_cmp_san4san_drug_house_preset1 (Save Garage's "Charred Toros")
-LUSTROUS = 0x5016bd80              # toros_unique_leaflinks_golden_preset1 (the game's named gold Toros)
 TOROS_ITEM = 0x383e3797
 TOROS_SPEC = 0x1acae664            # joaat("toros_base_spec")
 
@@ -58,20 +55,31 @@ class CharredToros(unittest.TestCase):
         # idempotent
         self.assertEqual(g.apply(out, {'experimental': True, 'add': [pick]}), (out, []))
 
-    def test_card_carries_the_note_and_the_gold_toros_is_offered(self):
+    def test_the_look_is_on_it_and_nobody_tuned_it(self):
+        parts = standout.RECIPES[(TOROS, CHARRED)]['parts']
+        self.assertIn(0x23c81d59, parts)                                        # the livery the old recipe lacked
+        self.assertFalse({u['word'] for u in g.UPGRADES.values()} & set(parts))  # no nitrous, turbo or transmission
+
+    def test_the_card(self):
         charred = next(r for r in self.garage['standouts']
                        if r['model'] == fl.hexid(TOROS) and r['preset'] == fl.hexid(CHARRED))
-        # a plain standout (not a look/game/called/mission) so the UI renders its note on the card
         self.assertFalse(charred['look'] or charred['game'] or charred['called'] or charred['mission'])
-        self.assertIsNotNone(charred['note'])
-        self.assertIn('Lustrous Toros', charred['note'])
-        self.assertNotIn('—', charred['note'])
-        self.assertEqual(charred['note'], standout.note(TOROS, CHARRED))
-        # the game's gold Toros is a real, separate entry the note points to
-        gold = next((r for r in self.garage['standouts']
-                     if r['model'] == fl.hexid(TOROS) and r['preset'] == fl.hexid(LUSTROUS)), None)
-        self.assertIsNotNone(gold)
-        self.assertEqual(gold['name'], 'Lustrous Toros')
+        self.assertIsNone(charred['note'])
+        self.assertIsNone(charred['image'])                                     # the capture shows the old dark one
+
+    def test_rosebuds_speedo(self):
+        speedo = next(r for r in self.garage['standouts'] if r['preset'] == 'bf9d1439')
+        self.assertEqual((speedo['model'], speedo['name'], speedo['game']), ('cfb3870c', "Rosebud's Speedo", True))
+        out, _ = g.apply(self.base, {'experimental': True, 'add': [{'model': 'cfb3870c', 'standout': 'bf9d1439', 'spot': self.spot}]})
+        record, = fl.payload(fl.Save(out).text(g.SEC_VEH), g.SEC_VEH)[g.K_RECORDS]
+        self.assertEqual(g.record_words(g._record_raw(record)), standout.GAME[(0xcfb3870c, 0xbf9d1439)]['parts'])
+
+    def test_share_codes_keep_their_order(self):
+        # vehicleshare.py's codes count on standoutdata's own table: a changed recipe there breaks codes already shared
+        import standoutdata
+        self.assertEqual(standoutdata.RECIPES[(TOROS, CHARRED)]['checksum'],
+                         standout.checksum(TOROS, CHARRED, standoutdata.RECIPES[(TOROS, CHARRED)]))
+        self.assertNotEqual(standoutdata.RECIPES[(TOROS, CHARRED)]['parts'], standout.RECIPES[(TOROS, CHARRED)]['parts'])
 
 
 if __name__ == '__main__':

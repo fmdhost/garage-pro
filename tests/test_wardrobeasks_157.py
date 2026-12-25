@@ -83,9 +83,12 @@ class Codes(unittest.TestCase):
         self.assertIn(SUIT, {r['hash']} | {o['hash'] for o in r['others']})
 
     def test_invalid_codes_are_refused(self):
-        for c in ('', '   ', 'xyz!', '0x123', '123456789', '0x12345G78', 'g', '9abc_def', 'name with spaces', None, 12345678):
+        for c in ('', '   ', 'xyz!', '0x12345G78', 'g', 'name with spaces', None, 12345678):
             with self.subTest(c=c):
                 self.assertEqual(code(lambda: C.lookup(c)), 'bad_code')
+        for c in ('0x123', '123456789', '9abc_def'):                                 # 1.68.0: only hex digits, but not 8 of them
+            with self.subTest(c=c):
+                self.assertEqual(code(lambda: C.lookup(c)), 'incomplete_code')
 
     def test_unknown_codes_are_refused_plainly(self):
         for c in ('12345678', '0xFFFFFFFE', 'garment_nothing_like_this_at_all'):

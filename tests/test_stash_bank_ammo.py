@@ -383,7 +383,7 @@ class MissingAmmo(unittest.TestCase):
             self.assertNotIn(bad, jason_types)
         # 1.55.0: the special types, at the most a save holds (ammo.SPECIAL), marked special; Jason carries RPG ammo
         special = {x['type']: (x['full'], x['special'], x['name']) for x in r['characters'][0]['missing'] if x['special']}
-        self.assertEqual(special, {'launched_grenade': (12, True, 'ammo_launched_grenade'), 'special_flare': (5, True, 'ammo_special_flare'),
+        self.assertEqual(special, {'launched_grenade': (12, True, 'ammo_launched_grenade'), 'special_flare': (6, True, 'ammo_special_flare'),
                                    'special_stun': (12, True, 'ammo_special_stun'), 'launched_rpg': (5, True, 'ammo_launched_rpg'),
                                    'speargun': (10, True, 'ammo_launched_spear')})
         self.assertNotIn('launched_rpg', jason_types)

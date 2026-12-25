@@ -91,9 +91,13 @@
   position: absolute; width: 1px; height: 1px; margin: 0; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
 }
+/* 1.69.0 (GitHub #506): the slider in use shows its line, at every width: a touch screen has no hover for the title */
+.bs-view .cl-sl:focus-within .cl-sl-d {
+  position: static; width: auto; height: auto; margin: 0 0 var(--sg-space-1); overflow: visible; clip: auto; clip-path: none; white-space: normal;
+}
 /* one aligned column: the range track stays wide enough to drag, and the labels line up down the card. The group
    headers (Butt, Chest, Muscle, Weight) keep the long list scannable. */
-.bs-view .cl-sl-list { grid-template-columns: minmax(0, 1fr); gap: 0; margin-block: var(--sg-space-3); }
+.bs-view .cl-sl-list { container-type: inline-size; grid-template-columns: minmax(0, 1fr); gap: 0; margin-block: var(--sg-space-3); }
 .bs-view .cl-sl { padding-block: var(--sg-space-1); border-top: 1px solid var(--sg-line-1); }
 .bs-view .cl-sl-g { border: 0; }
 .bs-view .cl-sl-g + .cl-sl { border-top: 0; }
@@ -103,6 +107,27 @@
 .bs-view .cl-sl.is-on .cl-sl-v { color: var(--sg-text-1); }
 .bs-view .cl-sl input[type="range"]:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
 .bs-view .cl-sl-x:focus-visible { outline: 2px solid var(--sg-focus); outline-offset: 2px; }
+
+/* A docked preview can leave the sliders a narrow column even in a wide window. */
+.bs-view .cl-sl :is(label, output, .cl-sl-n) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+@container (max-width: 25rem) {
+  .bs-view .cl-sl { display: flex; flex-wrap: wrap; }
+  .bs-view .cl-sl label { flex: 1 1 4rem; }
+  .bs-view .cl-sl-v { flex: 0 0 2.6rem; }
+  .bs-view .cl-sl-x { margin-inline-start: auto; }
+  .bs-view .cl-sl input[type="range"] { order: 1; flex: 0 0 100%; margin-inline: 0; min-height: 1.5rem; }
+  .bs-view .cl-sl-n { order: 2; }
+  .bs-view .cl-sl-n:empty { display: none; }
+}
+@container (max-width: 10.5rem) {
+  .bs-view .cl-sl label { flex-basis: 100%; }
+}
+
+/* Leave room for keyboard focus between the sticky navigation and pending edits. */
+@media (max-width: 64rem), (max-height: 40rem) {
+  body:has(.bs-view .cl-sl :focus-visible) :is(.mast, .edit-nav) { top: auto; }
+  #main .bs-view .cl-sl :is(input, button) { scroll-margin-block: .5rem calc(var(--bar-h, 0px) + .5rem); }
+}
 
 @media (max-width: 40rem) {
   .bs-view .ns-who { grid-template-columns: minmax(0, 1fr); }
