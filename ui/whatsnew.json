@@ -1,5 +1,24 @@
 [
  {
+  "when": "2026-12-25",
+  "en": "Windows: Garage Pro opens in its own window, and choosing a PS5 works again",
+  "ar": "ويندوز: Garage Pro صار برنامج بنافذته الخاصة، واختيار جهاز PS5 رجع يشتغل",
+  "items": [
+   {
+    "en": "Garage Pro on Windows is a program with its own window now (Edge WebView2), not a tab in the browser. A PC without WebView2 keeps the browser.",
+    "ar": "Garage Pro على ويندوز صار برنامج بنافذة خاصة فيه (Edge WebView2)، مو تبويب في المتصفح. الجهاز اللي ما فيه WebView2 يكمل بالمتصفح."
+   },
+   {
+    "en": "Typing your PS5's address no longer fails with “Bad file descriptor”.",
+    "ar": "كتابة عنوان جهاز PS5 ما عاد تطلع خطأ «Bad file descriptor»."
+   },
+   {
+    "en": "Up to date with Save Garage 1.69.1.",
+    "ar": "محدّث مع Save Garage 1.69.1."
+   }
+  ]
+ },
+ {
   "when": "2026-12-22",
   "en": "Car Editor Studio: full screen, smooth scrolling, a clear way back",
   "ar": "استوديو تعديل السيارات: ملء الشاشة، تمرير سلس، وزر رجوع واضح",

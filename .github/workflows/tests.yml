@@ -196,9 +196,14 @@ jobs:
         run: |
           export GP_VERSION="$(tr -d '[:space:]' < VERSION).${{ github.run_number }}"
           if [ "${{ matrix.name }}" = Windows ]; then
-            python -m pip install -q -r requirements.txt pyinstaller
+            python -m pip install -q -r requirements.txt pyinstaller "pywebview>=5,<7"
             cmd //c scripts\\build_windows.bat
             python -c "import zipfile; n = zipfile.ZipFile('build_out/dist/GaragePro-windows-x64.zip').namelist(); assert 'GaragePro/_internal/ui/index.html' in n, [x for x in n if 'index.html' in x]; print(len(n), 'files, paths with /')"
+            # its own window (nativewindow.py): pywebview's Edge WebView2 parts and pythonnet are in the app
+            python -c "import zipfile; n = zipfile.ZipFile('build_out/dist/GaragePro-windows-x64.zip').namelist(); need = ('Microsoft.Web.WebView2.Core.dll', 'Python.Runtime.dll', 'garagepro.ico'); miss = [w for w in need if not any(x.endswith('/' + w) for x in n)]; assert not miss, miss; print('window parts:', need)"
+            # and the frozen app can load them (no window opens: --mod runs one module and exits)
+            build_out/dist/GaragePro/GaragePro.exe --mod gpwincheck build_out/wincheck.log > build_out/wincheck-out.log 2>&1 || true; cat build_out/wincheck-out.log || true
+            cat build_out/wincheck.log; grep -q 'window parts ok' build_out/wincheck.log
           else
             PYTHON=python bash scripts/build_linux.sh
           fi

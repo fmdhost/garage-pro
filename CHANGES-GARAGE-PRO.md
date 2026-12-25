@@ -350,3 +350,14 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   those numbers as standard streams. They are os.devnull from the start now.
 - gpupdate INSTALL_CMD starts the new version with <nul >nul 2>nul, not with the update script's log as its output.
 - tests/test_gpebadf.py.
+
+## 2026-12-25 (Windows: its own window; Save Garage 1.69.1)
+
+- Save Garage 1.69.1 merged (web-edit mode, hung-copy spare ports, the bank tier option, 1.69 translations). Garage
+  Pro keeps its name and icon, its Mac window (nativewindow; upstream's macwindow only with GP_MACWINDOW=1) and the
+  $999,000,000 bank. Tests updated for Garage Pro's pages: the POST callers check, the form-action check.
+- Windows (Fahad: "a program, not a browser version"): nativewindow.py opens the page in its own window there too, on
+  Edge WebView2 (pywebview, gui='edgechromium', never the Internet Explorer engine), with the app's icon. A PC without
+  the WebView2 runtime (registry check), --no-browser / SAVEGARAGE_NO_BROWSER, GARAGE_PRO_WINDOW=0, or a window that
+  fails to open keeps the browser. build_windows.bat bundles pywebview and pythonnet; CI checks the parts are in the
+  zip and loads them in the frozen app (GaragePro.exe --mod gpwincheck <file>).

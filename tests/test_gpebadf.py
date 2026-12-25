@@ -86,3 +86,46 @@ class Relaunch(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WindowsWindow(unittest.TestCase):
+    """Fahad, 25 Dec 2026: the Windows app is a program with its own window (Edge WebView2 through pywebview), not a
+    browser tab; a PC without WebView2, or a start that asked for no browser, keeps the browser."""
+    def setUp(self):
+        import nativewindow
+        self.nw = nativewindow
+        fake = type(sys)('webview')
+        self.patches = [mock.patch.object(nativewindow.sys, 'platform', 'win32'), mock.patch.object(nativewindow.sys, 'frozen', True, create=True),
+                        mock.patch.dict(sys.modules, {'webview': fake}), mock.patch.dict(os.environ, {}, clear=False),
+                        mock.patch.object(nativewindow.sys, 'argv', ['GaragePro.exe'])]
+        for p in self.patches:
+            p.start()
+        for k in ('SAVEGARAGE_NO_BROWSER', 'GARAGE_PRO_WINDOW'):
+            os.environ.pop(k, None)
+
+    def tearDown(self):
+        for p in reversed(self.patches):
+            p.stop()
+
+    def test_wanted_with_webview2(self):
+        with mock.patch.object(self.nw, 'webview2_installed', return_value=True):
+            self.assertTrue(self.nw.wanted())
+
+    def test_browser_without_webview2(self):
+        with mock.patch.object(self.nw, 'webview2_installed', return_value=False):
+            self.assertFalse(self.nw.wanted())
+
+    def test_browser_when_no_browser_was_asked(self):
+        with mock.patch.object(self.nw, 'webview2_installed', return_value=True):
+            os.environ['SAVEGARAGE_NO_BROWSER'] = '1'
+            self.assertFalse(self.nw.wanted())
+            del os.environ['SAVEGARAGE_NO_BROWSER']
+            with mock.patch.object(self.nw.sys, 'argv', ['GaragePro.exe', '--no-browser']):
+                self.assertFalse(self.nw.wanted())
+            os.environ['GARAGE_PRO_WINDOW'] = '0'
+            self.assertFalse(self.nw.wanted())
+
+    def test_built_in(self):
+        bat = (Path(__file__).resolve().parents[1] / 'scripts' / 'build_windows.bat').read_text('utf-8')
+        for part in ('--hidden-import nativewindow', 'webview.platforms.edgechromium', '--collect-all webview', 'garagepro.ico'):
+            self.assertIn(part, bat)

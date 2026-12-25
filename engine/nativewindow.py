@@ -19,9 +19,38 @@ SIZE, MIN_SIZE = (1320, 880), (960, 640)
 READY_TIMEOUT = 90                 # seconds for the service to answer before the window says it didn't start
 
 
+WEBVIEW2_ID = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'     # the Evergreen WebView2 runtime's EdgeUpdate client id
+
+
+def webview2_installed():
+    """Windows: whether the Edge WebView2 runtime is there (Microsoft's documented registry check: a pv value that isn't
+    empty or 0.0.0.0, machine-wide or for this user)."""
+    try:
+        import winreg
+    except ImportError:
+        return False
+    clients = 'Microsoft\\EdgeUpdate\\Clients\\' + WEBVIEW2_ID
+    keys = ((winreg.HKEY_LOCAL_MACHINE, 'SOFTWARE\\WOW6432Node\\' + clients),
+            (winreg.HKEY_LOCAL_MACHINE, 'SOFTWARE\\' + clients),
+            (winreg.HKEY_CURRENT_USER, 'Software\\' + clients))
+    for root, path in keys:
+        try:
+            with winreg.OpenKey(root, path) as k:
+                pv = str(winreg.QueryValueEx(k, 'pv')[0] or '')
+            if pv and pv != '0.0.0.0':
+                return True
+        except OSError:
+            continue
+    return False
+
+
 def wanted():
-    """The packaged Mac app, window not turned off, and pywebview importable."""
-    if sys.platform != 'darwin' or not getattr(sys, 'frozen', False) or os.environ.get('GARAGE_PRO_WINDOW') == '0':
+    """The packaged Mac or Windows app, window not turned off, and pywebview importable. On Windows also the WebView2
+    runtime, and not a start that asked for no browser (--no-browser, SAVEGARAGE_NO_BROWSER: the CI check, a service)."""
+    if sys.platform not in ('darwin', 'win32') or not getattr(sys, 'frozen', False) or os.environ.get('GARAGE_PRO_WINDOW') == '0':
+        return False
+    if sys.platform == 'win32' and (os.environ.get('SAVEGARAGE_NO_BROWSER') or '--no-browser' in sys.argv
+                                    or not webview2_installed()):
         return False
     try:
         import webview  # noqa: F401
@@ -119,5 +148,26 @@ def run(app):
         storage = None
     webview.settings['ALLOW_DOWNLOADS'] = True             # exported saves and backups ask where to save them
     webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True
-    webview.start(private_mode=False, storage_path=storage)
+    gui = 'edgechromium' if sys.platform == 'win32' else None   # never the old Internet Explorer engine
+    try:
+        webview.start(gui=gui, private_mode=False, storage_path=storage, icon=icon_path())
+    except Exception as e:                                  # Windows: no window after all; the page in the browser
+        print('Garage Pro window: could not open (%r); using the browser' % (e,), flush=True)
+        if up and sys.platform == 'win32':
+            try:
+                app.open_browser(url)
+            except Exception:
+                pass
+            server.join()                                   # keep serving until Quit, as without the window
+        else:
+            raise
     quit_app(app)
+
+
+def icon_path():
+    """The window's icon on Windows (the taskbar shows the exe's own otherwise), None elsewhere."""
+    if sys.platform != 'win32':
+        return None
+    base = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+    p = os.path.join(base, 'garagepro.ico')
+    return p if os.path.exists(p) else None
