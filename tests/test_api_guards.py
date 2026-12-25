@@ -196,6 +196,10 @@ class FormPosts(unittest.TestCase):
         for f in sorted((self.REPO / 'ui').rglob('*.js')):
             if 'vendor' not in f.parts:
                 posts += [(f.name, line.strip()) for line in f.read_text('utf-8').splitlines() if re.search(r"method: *['\"]POST", line)]
+        # Garage Pro: its own pages post too (updates, the firewall rule, the tool pages), always as application/json
+        gp = [(f, line) for f, line in posts if f in ('garagepro.js', 'gp-page.js')]
+        self.assertTrue(gp and all("'Content-Type': 'application/json'" in line for _, line in gp), gp)
+        posts = [(f, line) for f, line in posts if f not in ('garagepro.js', 'gp-page.js')]
         self.assertEqual([f for f, _ in posts], ['app.js', 'app.js'])
         self.assertIn("headers: {'Content-Type': binary ? 'application/octet-stream' : 'application/json'}", posts[0][1])
         self.assertIn("fetch('/api/drafts', {method: 'POST', headers: {'Content-Type': 'application/json'}", posts[1][1])
