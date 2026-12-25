@@ -215,8 +215,24 @@ class Endpoints(unittest.TestCase):
                    'data-eq-form': 'dataset.eqForm !== undefined', 'data-wdx-lk-rename': 'dataset?.wdxLkRename',
                    'data-wdx-lk-form': 'dataset?.wdxLkForm !== undefined'}
         forms, listeners = [], ''
+        # Garage Pro's tool pages (compare, health, packs, profile, search): each form is taken by its page's submit
+        # listener, which calls preventDefault first, and none has an action or a method
+        GP_PAGES = {'compare': ['pick'], 'health': ['pick'], 'packs': ['pick', 'kitform', 'kitcodeform'], 'profile': ['pick'],
+                    'search': ['pick']}
+        for page, ids in GP_PAGES.items():
+            html, js = (ROOT / 'ui' / (page + '.html')).read_text('utf-8'), (ROOT / 'ui' / (page + '.js')).read_text('utf-8')
+            tags = re.findall(r'<form\b[^>]*>', html)
+            self.assertEqual(sorted(re.search(r'id="([a-z]+)"', t).group(1) for t in tags), sorted(ids), page)
+            for t in tags:
+                self.assertIsNone(re.search(r'\s(action|method)=', t), t)
+            for i in ids:
+                if i == 'pick' and page == 'packs':
+                    continue                                    # onsubmit="return false" in the tag
+                m = re.search(r"\$\('%s'\)\.addEventListener\('submit', (\w+)\)" % i, js)
+                self.assertTrue(m, (page, i))
+                self.assertRegex(js, r'function %s\(\w+\) \{\n\s+\w+\??\.preventDefault\(\)' % m.group(1))
         for f in sorted((ROOT / 'ui').rglob('*')):
-            if f.suffix not in ('.js', '.html') or 'vendor' in f.parts:
+            if f.suffix not in ('.js', '.html') or 'vendor' in f.parts or (f.suffix == '.html' and f.stem in GP_PAGES):
                 continue
             src = f.read_text('utf-8')
             forms += re.findall(r'<form\b[^>]*>', src)
