@@ -389,3 +389,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   pictures and faces).
 - app.js: one window.GPHooks block at its end, so the sheets pick through the same draft functions as the Completion
   and Trophies tabs (setLine, setStunts, setTrophy) and nothing is written until Save edits. tests/test_gpnext.py.
+
+- 2026-12-27: Library pictures sit over their placeholder letter or icon (seen on the Mac: a letter on some faces).
