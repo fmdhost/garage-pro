@@ -35339,4 +35339,48 @@
   api('/api/network', {}).catch(() => {});
   poll();
   openHash();
+
+  // ---- Garage Pro (gp-next, Dec 2026): what its own panels need from this page (ui/gpnext.js: "What's next" and the
+  // Library), and nothing else. A step they offer is picked exactly as the Completion and Trophies tabs pick it, into the
+  // same draft, and written by the usual Save edits; their pictures are the ones this page shows (the 3D models' car
+  // pictures and faces). Kept in one block so a Save Garage update merges around it.
+  const gpRerender = () => { S.mainKey = ''; renderMain(); renderPending(); renderCounts(); };
+  window.GPHooks = Object.freeze({
+    slot: () => S.slot || '',
+    async load(file) {
+      if (!file) return null;
+      if (!S.comp[file] || S.comp[file].failed) { try { S.comp[file] = await api('/api/completion?file=' + encodeURIComponent(file)); } catch (e) { S.comp[file] = {failed: e.code || 'request_failed'}; } }
+      if (!S.trophies[file] || S.trophies[file].failed) { try { S.trophies[file] = await api('/api/trophies?file=' + encodeURIComponent(file)); } catch (e) { S.trophies[file] = {failed: e.code || 'request_failed'}; } }
+      return {comp: S.comp[file], trophies: S.trophies[file]};
+    },
+    line(file, key) {
+      const p = LINE_PICK[key], C = S.comp[file];
+      if (!p || !C || C.failed) return {pickable: false, picked: false, exp: EXP_LINES.has(key), held: '', stunts: false};
+      const stunts = p[0] === 'stunts';
+      const pickable = stunts ? !!C.stunts && openStunts(file).length > 0 : lineReady(file, key) && !lineHeld(file, key);
+      return {pickable, picked: linePicked(file, key), exp: EXP_LINES.has(key), held: stunts ? '' : lineHeld(file, key) || '', stunts};
+    },
+    async pickLine(file, key, on = true) {
+      const p = LINE_PICK[key];
+      if (!p) return;
+      if (p[0] === 'stunts') { await setStunts(file, on ? openStunts(file) : []); return; }
+      setLine(file, key, on);
+      gpRerender();
+    },
+    trophy(file, id) {
+      const t = (S.trophies[file]?.trophies || []).find(x => x.id === id);
+      return t ? {pickable: !!t.settable && t.state !== 'done' && trophyReady(file, t), picked: !!t.settable && trophyPicked(file, t)} : {pickable: false, picked: false};
+    },
+    async pickTrophy(file, id, on = true) {
+      const t = (S.trophies[file]?.trophies || []).find(x => x.id === id);
+      if (t) await setTrophy(file, t, on);
+    },
+    tab(name) { S.tab = name; gpRerender(); },
+    async pictures() { if (!S.models3d) { try { await m3dLoad(); } catch { /* no pictures */ } } return !!S.models3d?.manifest; },
+    carPic(model) {
+      const C = S.models3d?.manifest?.carpics, k = C ? gaCarKey({model}) : '';
+      return k ? `${C.dir}${k}-320.webp` : '';
+    },
+    face(model) { const M = S.models3d; return M?.manifest && globalThis.SGNpcFaces ? globalThis.SGNpcFaces.url(model, M.manifest.npcFaces, M.assets?.base) : ''; },
+  });
 })();

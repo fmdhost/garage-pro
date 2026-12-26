@@ -507,3 +507,68 @@ html[data-motion="reduce"] .st-cars, html[data-motion="reduce"] .st-list { scrol
 .st .st-ph .st-back { width: auto; min-width: 2.4rem; height: 2.4rem; gap: .35rem; padding: 0 .7rem; display: inline-flex; align-items: center; border-radius: 999px; font-weight: 650; }
 .st-back-t { white-space: nowrap; font-size: .8rem; }
 @media (max-width: 900px) { .st-exit-t, .st-back-t { display: none; } .st-top .st-icon[data-act="st-exit"] { padding: 0; justify-content: center; } }
+
+/* ------------------------------------------------------------------ What's next and Library (gpnext.js): a sheet over the page */
+dialog.gpx { width: min(980px, 96vw); max-height: 92vh; padding: 0; border: 1px solid rgb(255 255 255 / .14); border-radius: 18px;
+  background: linear-gradient(180deg, #211a43, #150f30); color: var(--sg-text-1, #f6efe8); box-shadow: 0 30px 80px rgb(0 0 0 / .55); overflow: hidden; }
+dialog.gpx::backdrop { background: rgb(8 5 20 / .62); }
+.gpx-in { display: flex; flex-direction: column; max-height: 92vh; }
+.gpx-head { display: flex; align-items: center; gap: .9rem; padding: .9rem 1.2rem; border-bottom: 1px solid rgb(255 255 255 / .1); position: sticky; top: 0; }
+.gpx-head h2 { margin: 0; font-size: 1.25rem; }
+.gpx-back { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.4rem; padding: 0 .95rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgb(255 255 255 / .22); background: rgb(255 255 255 / .06); color: inherit; font: inherit; font-weight: 650; }
+.gpx-back:hover { background: rgb(255 255 255 / .12); }
+.gpx-body { overflow: auto; padding: 1rem 1.2rem 1.4rem; overscroll-behavior: contain; scroll-behavior: smooth; }
+.gpx-note { color: var(--sg-text-2, #cfc3d8); margin: .2rem 0 .8rem; font-size: .92rem; }
+.gpx-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.gpx-stat { display: grid; gap: .3rem; padding: .9rem 1rem; border-radius: 14px; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08); }
+.gpx-stat > b { font-size: 1.9rem; line-height: 1.1; }
+.gpx-after { color: #ffb38a; }
+.gpx-bar { position: relative; display: block; height: .45rem; border-radius: 999px; background: rgb(255 255 255 / .1); overflow: hidden; }
+.gpx-bar > span { position: absolute; inset-block: 0; inset-inline-start: 0; border-radius: inherit; background: linear-gradient(90deg, #ff7a59, #ff4f8b); }
+.gpx-bar > span.add { background: repeating-linear-gradient(45deg, #9b6bff, #9b6bff 6px, #7b4fe0 6px, #7b4fe0 12px); }
+.gpx-all { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; margin: .2rem 0 1rem; }
+.gpx-all small { color: var(--sg-text-2, #cfc3d8); flex: 1 1 18rem; }
+.gpx-saved { padding: .65rem .9rem; border-radius: 12px; background: rgb(110 220 150 / .12); border: 1px solid rgb(110 220 150 / .35); font-weight: 600; }
+.gpx-body h3 { margin: 1.2rem 0 .2rem; font-size: 1.05rem; }
+.gpx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.gpx-list > li { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; border-radius: 12px; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .07); }
+.gpx-list > li.is-picked { border-color: rgb(155 107 255 / .55); background: rgb(155 107 255 / .1); }
+.gpx-main { flex: 1; min-width: 0; display: grid; gap: .3rem; }
+.gpx-name { font-weight: 650; }
+.gpx-meta { color: var(--sg-text-2, #cfc3d8); }
+.gpx-meta b { color: #ffb38a; font-weight: 650; }
+.gpx-en { opacity: .6; font-size: .85em; }
+.gpx-grade { opacity: .7; font-weight: 500; }
+.gpx-how { display: block; margin-top: .15rem; color: #c9b8ff; }
+.gpx-act { display: flex; align-items: center; gap: .4rem; flex-shrink: 0; }
+.gpx-picked { color: #b99bff; font-weight: 650; white-space: nowrap; }
+.gpx-ingame { color: var(--sg-text-3, #9d90ab); font-size: .85rem; white-space: nowrap; }
+.gpx-done { font-size: 1.1rem; padding: 1.2rem; text-align: center; }
+.gpx-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
+.gpx-tabs { display: flex; gap: .4rem; margin-bottom: .8rem; }
+.gpx-tabs button { padding: .5rem 1rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / .16); background: transparent; color: inherit; font: inherit; font-weight: 650; cursor: pointer; }
+.gpx-tabs button[aria-selected="true"] { background: linear-gradient(90deg, #ff7a59, #ff4f8b); border-color: transparent; color: #1a1030; }
+.gpx-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .8rem; margin-bottom: .9rem; }
+.gpx-q { flex: 1 1 14rem; min-height: 2.5rem; padding: 0 .9rem; border-radius: 10px; border: 1px solid rgb(255 255 255 / .18); background: rgb(0 0 0 / .25); color: inherit; font: inherit; }
+.gpx-filters select { min-height: 2.5rem; padding: 0 .6rem; border-radius: 10px; border: 1px solid rgb(255 255 255 / .18); background: #1b1438; color: inherit; font: inherit; }
+.gpx-chk { display: inline-flex; align-items: center; gap: .35rem; }
+.gpx-count { color: var(--sg-text-3, #9d90ab); margin-inline-start: auto; }
+.gpx-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.gpx-grid.cars { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.gpx-grid.people { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.gpx-card { display: flex; flex-direction: column; gap: .5rem; padding: .7rem; border-radius: 14px; background: rgb(255 255 255 / .045); border: 1px solid rgb(255 255 255 / .08); }
+.gpx-card .btn { align-self: flex-start; margin-top: auto; }
+.gpx-pic { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 30%, rgb(255 122 89 / .18), rgb(0 0 0 / .25)); display: grid; place-items: center; }
+.gpx-pic.round { aspect-ratio: 1; width: 6rem; border-radius: 50%; align-self: center; place-content: center; }
+.gpx-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gpx-ph { font-size: 1.8rem; line-height: 1; opacity: .55; font-weight: 800; }
+.gpx-pic.round .gpx-ph { font-size: 2.4rem; }
+.gpx-card-t { display: grid; gap: .15rem; }
+.gpx-card.person .gpx-card-t { text-align: center; }
+.gpx-card.person .btn { align-self: center; }
+.gpx-card-t small { color: var(--sg-text-2, #cfc3d8); }
+.gpx-own { font-size: .78rem; opacity: .75; }
+.gpx-own.yes { color: #7fe0a3; opacity: 1; }
+@media (max-width: 640px) { .gpx-list > li { flex-direction: column; align-items: stretch; } .gpx-act { justify-content: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .gpx-body { scroll-behavior: auto; } }

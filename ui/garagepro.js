@@ -4,7 +4,7 @@
 // check before Send back (GET /api/health for each open save). Nothing here changes a save.
 'use strict';
 (() => {
-  const WHATSNEW_VERSION = '2026-12-25.2';         // the newest entry in whatsnew.js (its SEEN)
+  const WHATSNEW_VERSION = '2026-12-26.1';         // the newest entry in whatsnew.js (its SEEN)
   const reduced = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
     document.documentElement.getAttribute('data-motion') === 'reduce';
   // the language menu's choice (it changes before i18n.js has loaded and saved the new language), else the saved one
@@ -108,6 +108,8 @@
   // ------------------------------------------------------------------ the Tools bar
   const ar = () => lang() === 'ar';
   const TOOLS = [
+    ['#gp-next', 'i-check', "What's next", 'الخطوة الجاية'],          // gpnext.js: over this page, not a page of its own
+    ['#gp-library', 'i-search', 'Library', 'المكتبة'],
     ['packs.html', 'i-gun', 'Packs and kits', 'الباكات والأطقم'],
     ['search.html', 'i-search', 'Search a save', 'البحث في الحفظ'],
     ['compare.html', 'i-copy', 'Compare saves', 'مقارنة حفظين'],

@@ -1,5 +1,20 @@
 [
  {
+  "when": "2026-12-26",
+  "en": "What's next and the Library",
+  "ar": "«الخطوة الجاية» و«المكتبة»",
+  "items": [
+   {
+    "en": "What's next (Tools): from your save, what's left for 100% (the lines worth the most first) and the trophies left. Do it picks a step for you; Save edits writes it.",
+    "ar": "«الخطوة الجاية» (من الأدوات): من حفظك، وش باقي للـ100% (الأكثر قيمة أول) والكؤوس الباقية. زر «سوّها لي» يختار الخطوة عنك، و«حفظ التعديلات» يكتبها."
+   },
+   {
+    "en": "Library (Tools): the game's 333 cars and the people you can play as, with search, class filter, which cars you have, and their pictures.",
+    "ar": "«المكتبة» (من الأدوات): 333 سيارة من اللعبة والشخصيات اللي تقدر تلعب فيها، مع بحث وتصفية بالفئة، ووش عندك من السيارات، وصورها."
+   }
+  ]
+ },
+ {
   "when": "2026-12-25",
   "en": "Windows: a setup that installs Garage Pro",
   "ar": "ويندوز: ملف تثبيت يثبّت Garage Pro",

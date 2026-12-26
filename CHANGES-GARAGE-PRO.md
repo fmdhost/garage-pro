@@ -375,3 +375,17 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   publishes it as downloads.windows-x64-setup; the download page offers it first (the zip below it); the GitHub Release
   attaches it.
 - gpupdate.sync_installed_version(): after an in-place update, Apps & features shows the new version.
+
+## 2026-12-26 (What's next and the Library)
+
+- Fahad, after thegtamap.com's progress tracker and database: "do the second and the third". ui/gpnext.js, two sheets
+  over the main page, opened from the Tools bar (#gp-next, #gp-library); garagepro.css .gpx styles.
+- What's next: the open save's 100% lines still open, ordered by the points each still gives (weight x what's left),
+  with a Do it button where the program can do the line, and the trophies left that the program knows the state of
+  (the others, which only the game knows, folded with how to get each). "Do everything the program can" picks all of
+  them but the experiments. Arabic words for all 35 lines and 55 trophies.
+- Library: the Garage catalogue's cars (class, whether the save has one, Open in the Garage) and Character looks' cast
+  (on Lucia, Jason or both, Play as them), searchable, with the pictures the page already shows (savegarage.dev's car
+  pictures and faces).
+- app.js: one window.GPHooks block at its end, so the sheets pick through the same draft functions as the Completion
+  and Trophies tabs (setLine, setStunts, setTrophy) and nothing is written until Save edits. tests/test_gpnext.py.
