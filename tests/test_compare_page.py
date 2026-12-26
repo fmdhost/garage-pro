@@ -289,7 +289,7 @@ class OtherPages(unittest.TestCase):
         page.keyboard.press('Alt+3')
         self.assertEqual(page.evaluate('window.clicked'), 'send')
         page.keyboard.press('Alt+k')
-        self.assertEqual(page.evaluate("document.activeElement.getAttribute('href')"), 'packs.html')
+        self.assertEqual(page.evaluate("document.activeElement.getAttribute('href')"), '#gp-next')   # the first tool: What's next (gpnext.js)
 
     def test_back_link_on_every_page(self):
         for name in ('compare.html', 'health.html', 'whatsnew.html', 'search.html'):
