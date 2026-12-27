@@ -189,4 +189,10 @@
     drawGallery();
     drawStarters();
   });
+  // the save picker is a form only for its label: Enter in it does nothing (the page's CSP blocks an inline
+  // onsubmit, and its form-action 'none' any real submit, which only filled the console with errors)
+  $('pick').addEventListener('submit', stayHere);
+  function stayHere(e) {
+    e.preventDefault();
+  }
 })();

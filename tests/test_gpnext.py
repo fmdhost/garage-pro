@@ -67,3 +67,12 @@ class OwnClassNames(unittest.TestCase):
         allowed = {'btn', 'small', 'ghost', 'primary', 'pick', 'num', 'add', 'yes', 'is-picked'}   # the page's buttons and digits
         clash = sorted(c for c in used - allowed if not c.startswith('gpx') and re.search(r'(^|[\s,>+~(])\.%s([\s,:.{>\[)]|$)' % re.escape(c), css, re.M))
         self.assertEqual(clash, [])
+
+
+class NoInlineHandlers(unittest.TestCase):
+    def test_pages_have_no_inline_handlers(self):
+        # the pages' CSP (script-src 'self') blocks them: packs.html's onsubmit="return false" only logged errors
+        found = []
+        for f in sorted((ROOT / 'ui').glob('*.html')):
+            found += ['%s: %s' % (f.name, m) for m in re.findall(r'\son[a-z]+="[^"]*"', f.read_text('utf-8'))]
+        self.assertEqual(found, [])

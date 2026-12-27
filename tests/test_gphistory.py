@@ -36,3 +36,11 @@ class History(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class HistoryRouteBadBodies(unittest.TestCase):
+    """27 Dec 2026 audit: POST /api/gp/history with a JSON list, string or number answered 500."""
+    def test_only_an_object_asking_to_clear(self):
+        src = (Path(__file__).resolve().parents[1] / 'engine' / 'app.py').read_text('utf-8')
+        i = src.index("if path == '/api/gp/history':               # Garage Pro: empty the history")
+        self.assertIn("if not isinstance(body, dict) or body.get('action') != 'clear':", src[i:i + 400])

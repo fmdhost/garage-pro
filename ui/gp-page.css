@@ -154,3 +154,6 @@ td.up { color: var(--sg-ok); } td.down { color: var(--sg-bad); }
 .hi-val { font-variant-numeric: tabular-nums; opacity: .9; }
 .hi-changes li { unicode-bidi: plaintext; }
 .hi-line { font-variant-numeric: tabular-nums; }
+
+/* health check: the engine's English detail lines (dir=auto) still sit on the right of an Arabic page */
+html[dir="rtl"] .check p[dir="auto"] { text-align: right; }

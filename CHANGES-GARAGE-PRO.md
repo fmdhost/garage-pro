@@ -392,3 +392,14 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
 
 - 2026-12-27: Library pictures sit over their placeholder letter or icon (seen on the Mac: a letter on some faces).
 - 2026-12-27: the Library grid is the sheet's width and its letters are centred: .people and .round were Save Garage's own classes (gpx-people, gpx-round now).
+
+## 2026-12-27 (audit of every tab, tool and route)
+
+- Swept: the 19 tabs in Arabic and English, both looks, at 1920, 1470, 1280 and phone widths (no script error, no
+  page wider than the window; the rows that run past a phone's edge are its swipe rows); every tool page with its
+  main action (packs: preview of every pack, apply, a bad share code, saving a kit; save card download; history);
+  every POST route with a list, string or number body and every GET route with missing, wrong and odd values.
+- Fixed: POST bodies that are not a JSON object are a bad request for every route (14 Save Garage routes and
+  /api/gp/history answered 500). packs.html's inline onsubmit, which the CSP blocks, is a listener now, and a test
+  keeps every page free of inline handlers. The health check's English detail lines keep their order on an Arabic
+  page (dir=auto, aligned right).

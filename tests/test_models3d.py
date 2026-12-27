@@ -226,8 +226,6 @@ class Endpoints(unittest.TestCase):
             for t in tags:
                 self.assertIsNone(re.search(r'\s(action|method)=', t), t)
             for i in ids:
-                if i == 'pick' and page == 'packs':
-                    continue                                    # onsubmit="return false" in the tag
                 m = re.search(r"\$\('%s'\)\.addEventListener\('submit', (\w+)\)" % i, js)
                 self.assertTrue(m, (page, i))
                 self.assertRegex(js, r'function %s\(\w+\) \{\n\s+\w+\??\.preventDefault\(\)' % m.group(1))

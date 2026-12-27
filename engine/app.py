@@ -11523,6 +11523,8 @@ class H(BaseHTTPRequestHandler):
                 raise Fail('bad_request', 'Content-Length %d' % n)
             self._no_form()                     # every route from here on takes JSON, or no body at all
             body = json.loads(self.rfile.read(n) or b'{}') if n else {}
+            if not isinstance(body, dict):      # Garage Pro (Dec 2026 audit): every route below reads an object; a JSON list,
+                raise Fail('bad_request')       # string or number made 14 of them answer 500 (body.get on a list)
             path = self.path.split('?')[0]
             if path in ('/api/mymods/hq/ls', '/api/mymods/hq/import'):   # EXPCODES' FORK: Import 3D models (mmhq.py): one step of its folder picker; bring a folder into ui/mm-hq
                 import mmhq
@@ -11627,7 +11629,7 @@ class H(BaseHTTPRequestHandler):
                     raise Fail('bad_request')
                 return self._send(200, winfirewall.disable_blocks(ids, FW_PROGRAM))
             if path == '/api/gp/history':               # Garage Pro: empty the history of changes
-                if (body or {}).get('action') != 'clear':
+                if not isinstance(body, dict) or body.get('action') != 'clear':   # a list, a string or a number is a bad request too
                     return self._send(400, {'error': 'bad_request'})
                 gphistory.clear(DATA)
                 return self._send(200, {'history': []})

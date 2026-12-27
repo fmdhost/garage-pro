@@ -47,7 +47,7 @@
       $('verdict').textContent = t('v_' + r.status);
       $('checks').replaceChildren(...r.checks.map((c, i) => {
         const box = el('div', {className: 'check ' + c.status}, el('span', {className: 'dot', title: c.status}),
-          el('h3', {}, t('c_' + c.id)), el('p', {}, c.detail));
+          el('h3', {}, t('c_' + c.id)), el('p', {dir: 'auto'}, c.detail));   // the engine's English detail keeps its order on the Arabic page
         box.style.animationDelay = (i * 60) + 'ms';
         return box;
       }));
