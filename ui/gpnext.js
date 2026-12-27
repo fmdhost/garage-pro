@@ -222,7 +222,7 @@
           <div class="gpx-card-t"><bdi dir="ltr" class="gpx-name">${esc(x.name)}</bdi><small>${esc(ar() ? CLASS_AR[x.cls] || x.cls : x.cls)}</small>
           ${LIB.noSave ? '' : `<small class="gpx-own ${x.owned ? 'yes' : ''}">${esc(x.owned ? L.owned : L.notOwned)}</small>`}</div>
           ${LIB.noSave ? '' : `<button class="btn small" type="button" data-gpx="tab" data-k="garage">${esc(L.openGarage)}</button>`}</li>`
-        : `<li class="gpx-card person"><div class="gpx-pic round">${pic}<span class="gpx-ph" aria-hidden="true">${initial(x.name)}</span></div>
+        : `<li class="gpx-card person"><div class="gpx-pic gpx-round">${pic}<span class="gpx-ph" aria-hidden="true">${initial(x.name)}</span></div>
           <div class="gpx-card-t"><bdi dir="ltr" class="gpx-name">${esc(x.name)}</bdi><small>${esc(L.body[x.on.length > 1 ? 'both' : x.on[0]])}</small></div>
           ${LIB.noSave ? '' : `<button class="btn small" type="button" data-gpx="tab" data-k="wardrobe">${esc(L.playAs)}</button>`}</li>`;
     };
@@ -233,7 +233,7 @@
         ${cars ? `<select data-gpx-cls aria-label="${esc(L.allClasses)}"><option value="">${esc(L.allClasses)}</option>${classes.map(c => `<option value="${esc(c)}"${c === LIB.cls ? ' selected' : ''}>${esc(ar() ? CLASS_AR[c] || c : c)}</option>`).join('')}</select>
           ${LIB.noSave ? '' : `<label class="gpx-chk"><input type="checkbox" data-gpx-own${LIB.owned ? ' checked' : ''}> ${esc(L.onlyOwned)}</label>`}` : ''}
         <small class="gpx-count num">${esc(L.count(list.length, all.length))}</small></div>
-      <ul class="gpx-grid ${cars ? 'cars' : 'people'}">${list.slice(0, LIB.shown).map(card).join('')}</ul>
+      <ul class="gpx-grid ${cars ? 'gpx-cars' : 'gpx-people'}">${list.slice(0, LIB.shown).map(card).join('')}</ul>
       ${list.length > LIB.shown ? `<p class="gpx-links"><button class="btn small" type="button" data-gpx="more">${esc(L.more)} (${list.length - LIB.shown})</button></p>` : ''}`;
     if (keepFocus) { const i = b.querySelector('[data-gpx-q]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
   }

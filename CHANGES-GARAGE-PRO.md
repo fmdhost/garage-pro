@@ -391,3 +391,4 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   and Trophies tabs (setLine, setStunts, setTrophy) and nothing is written until Save edits. tests/test_gpnext.py.
 
 - 2026-12-27: Library pictures sit over their placeholder letter or icon (seen on the Mac: a letter on some faces).
+- 2026-12-27: the Library grid is the sheet's width and its letters are centred: .people and .round were Save Garage's own classes (gpx-people, gpx-round now).

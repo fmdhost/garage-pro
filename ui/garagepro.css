@@ -554,16 +554,16 @@ dialog.gpx::backdrop { background: rgb(8 5 20 / .62); }
 .gpx-filters select { min-height: 2.5rem; padding: 0 .6rem; border-radius: 10px; border: 1px solid rgb(255 255 255 / .18); background: #1b1438; color: inherit; font: inherit; }
 .gpx-chk { display: inline-flex; align-items: center; gap: .35rem; }
 .gpx-count { color: var(--sg-text-3, #9d90ab); margin-inline-start: auto; }
-.gpx-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
-.gpx-grid.cars { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-.gpx-grid.people { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.gpx-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; max-width: none; }   /* the whole sheet wide (Save Garage's .people has a measure) */
+.gpx-grid.gpx-cars { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.gpx-grid.gpx-people { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 .gpx-card { display: flex; flex-direction: column; gap: .5rem; padding: .7rem; border-radius: 14px; background: rgb(255 255 255 / .045); border: 1px solid rgb(255 255 255 / .08); }
 .gpx-card .btn { align-self: flex-start; margin-top: auto; }
 .gpx-pic { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: radial-gradient(circle at 50% 30%, rgb(255 122 89 / .18), rgb(0 0 0 / .25)); display: grid; place-items: center; }
-.gpx-pic.round { aspect-ratio: 1; width: 6rem; border-radius: 50%; align-self: center; place-content: center; }
+.gpx-pic.gpx-round { aspect-ratio: 1; width: 6rem; border-radius: 50%; align-self: center; place-content: center; }
 .gpx-pic img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }   /* over the placeholder letter or icon */
 .gpx-ph { font-size: 1.8rem; line-height: 1; opacity: .55; font-weight: 800; }
-.gpx-pic.round .gpx-ph { font-size: 2.4rem; }
+.gpx-pic.gpx-round .gpx-ph { font-size: 2.4rem; }
 .gpx-card-t { display: grid; gap: .15rem; }
 .gpx-card.person .gpx-card-t { text-align: center; }
 .gpx-card.person .btn { align-self: center; }

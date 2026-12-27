@@ -51,3 +51,19 @@ class GPNext(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class OwnClassNames(unittest.TestCase):
+    def test_no_bare_class_save_garage_already_styles(self):
+        # 27 Dec 2026, on the Mac: .people (a measure) and .round (a column of a disc and a label) are Save Garage's own,
+        # so the Library's grid took two thirds of the sheet and its letters sat at the top of their circles
+        js = (ROOT / 'ui' / 'gpnext.js').read_text('utf-8')
+        css = (ROOT / 'ui' / 'styles.css').read_text('utf-8')
+        used = set()
+        for attr in re.findall(r'class="([^"$]*)"', js):
+            used.update(attr.split())
+        for attr in re.findall(r"\? '([a-z-]+)' : '([a-z-]+)'", js):
+            used.update(attr)
+        allowed = {'btn', 'small', 'ghost', 'primary', 'pick', 'num', 'add', 'yes', 'is-picked'}   # the page's buttons and digits
+        clash = sorted(c for c in used - allowed if not c.startswith('gpx') and re.search(r'(^|[\s,>+~(])\.%s([\s,:.{>\[)]|$)' % re.escape(c), css, re.M))
+        self.assertEqual(clash, [])
