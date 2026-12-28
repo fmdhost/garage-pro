@@ -221,6 +221,17 @@ jobs:
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress | Out-Null; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           & $nsis -V2 -INPUTCHARSET UTF8 "-DVERSION=$v" "-DSOURCE_DIR=$PWD\build_out\dist\GaragePro" "-DOUT_FILE=$PWD\build_out\dist\GaragePro-windows-x64-setup.exe" installer\GaragePro.nsi
           if ($LASTEXITCODE) { throw "makensis failed" }
+          # its Arabic as Windows reads it (28 Dec 2026: it showed as Ø§Ù„... once): an uncompressed copy, searched
+          & $nsis -V1 -INPUTCHARSET UTF8 -DCHECK_TEXT "-DVERSION=$v" "-DSOURCE_DIR=$PWD\build_out\dist\GaragePro" "-DOUT_FILE=$PWD\build_out\setup-text-check.exe" installer\GaragePro.nsi
+          if ($LASTEXITCODE) { throw "makensis (text check) failed" }
+          $raw = [IO.File]::ReadAllBytes("$PWD\build_out\setup-text-check.exe")
+          $hex = [BitConverter]::ToString($raw)
+          $want = [BitConverter]::ToString([Text.Encoding]::Unicode.GetBytes([string]::Concat([char]0x0627, [char]0x0641, [char]0x062A, [char]0x062D, ' Garage Pro')))
+          $bad = [BitConverter]::ToString([Text.Encoding]::Unicode.GetBytes([string]::Concat([char]0x00D8, [char]0x00A7)))
+          if (-not $hex.Contains($want)) { throw 'the setup has no Arabic text as UTF-16' }
+          if ($hex.Contains($bad)) { throw 'the setup has garbled Arabic (UTF-8 read as ANSI)' }
+          Remove-Item build_out\setup-text-check.exe
+          'setup text: Arabic ok'
           $setup = Get-Item build_out\dist\GaragePro-windows-x64-setup.exe
           "setup: {0:N1} MB" -f ($setup.Length / 1MB)
           $dir = 'C:\gp-test\Garage Pro'

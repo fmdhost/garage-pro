@@ -11,7 +11,11 @@
 ; Silent: setup.exe /S [/D=folder]; uninstall: "Uninstall Garage Pro.exe" /S [/DELETEDATA]
 
 Unicode true
-SetCompressor /SOLID lzma
+!ifdef CHECK_TEXT
+  SetCompress off                   ; CI only: an uncompressed copy, so the Arabic can be looked for in it
+!else
+  SetCompressor /SOLID lzma
+!endif
 
 !ifndef VERSION
   !define VERSION "0.0.0"
