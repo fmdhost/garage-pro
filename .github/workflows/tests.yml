@@ -219,7 +219,7 @@ jobs:
           $nsis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
           if (-not $nsis) { $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress | Out-Null; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
-          & $nsis -V2 "-DVERSION=$v" "-DSOURCE_DIR=$PWD\build_out\dist\GaragePro" "-DOUT_FILE=$PWD\build_out\dist\GaragePro-windows-x64-setup.exe" installer\GaragePro.nsi
+          & $nsis -V2 -INPUTCHARSET UTF8 "-DVERSION=$v" "-DSOURCE_DIR=$PWD\build_out\dist\GaragePro" "-DOUT_FILE=$PWD\build_out\dist\GaragePro-windows-x64-setup.exe" installer\GaragePro.nsi
           if ($LASTEXITCODE) { throw "makensis failed" }
           $setup = Get-Item build_out\dist\GaragePro-windows-x64-setup.exe
           "setup: {0:N1} MB" -f ($setup.Length / 1MB)

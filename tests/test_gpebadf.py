@@ -136,13 +136,19 @@ class WindowsSetup(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
     def test_setup_script(self):
-        nsi = (self.ROOT / 'installer' / 'GaragePro.nsi').read_text('utf-8')
+        nsi = (self.ROOT / 'installer' / 'GaragePro.nsi').read_text('utf-8-sig')
         for part in ('RequestExecutionLevel user', '$LOCALAPPDATA\\Programs\\${APP}', 'MUI_LANGUAGE "Arabic"', 'WriteUninstaller',
                      '"${UNINST_KEY}" "InstallLocation"', 'CreateShortCut "$SMPROGRAMS', 'MUI_FINISHPAGE_RUN', '/DELETEDATA'):
             self.assertIn(part, nsi)
         self.assertNotIn('RMDir /r "$INSTDIR"\n', nsi)               # never the whole chosen folder, only what setup put there
         for art in ('side.bmp', 'header.bmp'):
             self.assertTrue((self.ROOT / 'installer' / art).is_file(), art)
+
+    def test_arabic_reaches_windows(self):
+        # 28 Dec 2026 (photo): the setup's Arabic showed as Ø§Ù„... : makensis on Windows read the UTF-8 script as the
+        # system's ANSI code page. The script starts with a UTF-8 BOM and CI says -INPUTCHARSET UTF8 as well.
+        self.assertTrue((self.ROOT / 'installer' / 'GaragePro.nsi').read_bytes().startswith(b'\xef\xbb\xbf'))
+        self.assertIn('-INPUTCHARSET UTF8', (self.ROOT / '.github' / 'workflows' / 'tests.yml').read_text('utf-8'))
 
     def test_published_and_offered(self):
         pub = (self.ROOT / 'scripts' / 'publish_release.py').read_text('utf-8')

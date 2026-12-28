@@ -403,3 +403,5 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   /api/gp/history answered 500). packs.html's inline onsubmit, which the CSP blocks, is a listener now, and a test
   keeps every page free of inline handlers. The health check's English detail lines keep their order on an Arabic
   page (dir=auto, aligned right).
+
+- 2026-12-28 (photo from Windows): the setup's Arabic was garbled (makensis read the UTF-8 script as ANSI). installer/GaragePro.nsi has a UTF-8 BOM and CI passes -INPUTCHARSET UTF8.

@@ -1,4 +1,4 @@
-; Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
+﻿; Garage Pro - modified version of Save Garage by NotHGM - GNU GPL v3 with the additional terms in NOTICE; see LICENSE.
 ;
 ; Garage Pro's Windows setup (Fahad, 25 Dec 2026: "an exe and an install, like the original"): one
 ; GaragePro-<version>-windows-x64-setup.exe that installs the app folder PyInstaller builds (scripts/build_windows.bat)
@@ -7,7 +7,7 @@
 ; %LOCALAPPDATA%\Programs\Garage Pro, which also lets the app update itself in place (engine/gpupdate.py). The saves,
 ; sign-ins and settings are in %LOCALAPPDATA%\GaragePro and stay unless the uninstaller is asked to remove them.
 ;
-; makensis /DVERSION=1.0.80 /DSOURCE_DIR=<GaragePro folder> /DOUT_FILE=<setup.exe> installer\GaragePro.nsi
+; makensis -INPUTCHARSET UTF8 /DVERSION=1.0.80 /DSOURCE_DIR=<GaragePro folder> /DOUT_FILE=<setup.exe> installer\GaragePro.nsi
 ; Silent: setup.exe /S [/D=folder]; uninstall: "Uninstall Garage Pro.exe" /S [/DELETEDATA]
 
 Unicode true
