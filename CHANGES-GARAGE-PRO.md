@@ -415,3 +415,4 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   licence click-through (LICENSE is installed and linked from the finish page).
 - .github/workflows/installer-preview.yml: on a push to installer-preview, builds the setup on Windows and photographs
   its pages (Arabic and English, install and uninstall) into the log.
+- 2026-12-28: .github/workflows/retry-mac.yml reruns a tests run whose only failures are Mac jobs that never got a machine (GitHub's Apple Silicon capacity), up to its fourth attempt.
