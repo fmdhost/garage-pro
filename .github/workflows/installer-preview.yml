@@ -22,7 +22,7 @@ jobs:
           New-Item -ItemType Directory -Force app\_internal | Out-Null
           Copy-Item "$env:SystemRoot\System32\notepad.exe" app\GaragePro.exe
           'x' | Set-Content app\_internal\a.txt
-          & $nsis -V2 -INPUTCHARSET UTF8 -DVERSION=1.0.94 "-DSOURCE_DIR=$PWD\app" "-DOUT_FILE=$PWD\setup.exe" installer\GaragePro.nsi
+          & $nsis -V2 -INPUTCHARSET UTF8 "-DVERSION=1.0.94" "-DSOURCE_DIR=$PWD\app" "-DOUT_FILE=$PWD\setup.exe" installer\GaragePro.nsi
           if ($LASTEXITCODE) { throw 'makensis failed' }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $sh = New-Object -ComObject WScript.Shell
