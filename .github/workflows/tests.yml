@@ -87,10 +87,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          # Apple Silicon on macos-latest (macOS 26): jobs on macos-15 kept waiting 15 minutes for a machine and were
+          # cancelled (Dec 2026), blocking every release; the app still runs on macOS 11 and later (below)
+          - runner: macos-latest
             arch: arm64
           - runner: macos-15-intel
             arch: x86_64
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
