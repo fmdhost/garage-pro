@@ -405,3 +405,13 @@ This file lists what this fork changed, as GPL-3.0 section 5(a) and NOTICE term 
   page (dir=auto, aligned right).
 
 - 2026-12-28 (photo from Windows): the setup's Arabic was garbled (makensis read the UTF-8 script as ANSI). installer/GaragePro.nsi has a UTF-8 BOM and CI passes -INPUTCHARSET UTF8.
+
+## 2026-12-28 (the Windows setup's new look)
+
+- Fahad: "an installer that looks out of the ordinary". installer/GaragePro.nsi: Garage Pro's night colours on every
+  page (MUI_BGCOLOR/TEXTCOLOR, the frame and each inner page's controls via SetCtlColors; the finish page's check boxes
+  without their visual theme so their labels are readable; the uninstaller's list through TVM_SETBKCOLOR/TEXTCOLOR), its
+  own art drawn for it at twice the size (side.bmp: a Vice City skyline at sunset with palms and the logo; header.bmp), no
+  licence click-through (LICENSE is installed and linked from the finish page).
+- .github/workflows/installer-preview.yml: on a push to installer-preview, builds the setup on Windows and photographs
+  its pages (Arabic and English, install and uninstall) into the log.
