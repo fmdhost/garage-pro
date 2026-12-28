@@ -1,0 +1,55 @@
+# Garage Pro: pictures of the Windows setup's pages, taken on a real Windows machine (Dec 2026, its new look). Runs on a
+# push to installer-preview only; the pictures are in the log as base64 between =====SHOT and =====END lines.
+name: installer preview
+on:
+  push:
+    branches: [installer-preview]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the setup around a stand-in app and photograph its pages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $nsis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $nsis) { $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress | Out-Null; $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
+          New-Item -ItemType Directory -Force app\_internal | Out-Null
+          Copy-Item "$env:SystemRoot\System32\notepad.exe" app\GaragePro.exe
+          'x' | Set-Content app\_internal\a.txt
+          & $nsis -V2 -INPUTCHARSET UTF8 -DVERSION=1.0.94 "-DSOURCE_DIR=$PWD\app" "-DOUT_FILE=$PWD\setup.exe" installer\GaragePro.nsi
+          if ($LASTEXITCODE) { throw 'makensis failed' }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $sh = New-Object -ComObject WScript.Shell
+          function Shot($name) {
+            $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size)
+            $ms = New-Object IO.MemoryStream; $bmp.Save($ms, [Drawing.Imaging.ImageFormat]::Png)
+            $s = [Convert]::ToBase64String($ms.ToArray())
+            "=====SHOT $name"
+            for ($i = 0; $i -lt $s.Length; $i += 6000) { '~' + $s.Substring($i, [Math]::Min(6000, $s.Length - $i)) }
+            "=====END $name"
+          }
+          function Keys($p, $k) { Start-Sleep -Milliseconds 600; [void]$sh.AppActivate($p.Id); Start-Sleep -Milliseconds 400; [Windows.Forms.SendKeys]::SendWait($k) }
+          foreach ($lang in 'ar', 'en') {
+            $dir = "C:\gp-preview-$lang\Garage Pro"
+            $p = Start-Process -FilePath "$PWD\setup.exe" -ArgumentList "/D=$dir" -PassThru
+            Start-Sleep 4; Shot "$lang-0-language"
+            if ($lang -eq 'ar') { Keys $p '{DOWN}' }
+            Keys $p '{ENTER}'; Start-Sleep 3; Shot "$lang-1-welcome"
+            Keys $p '{ENTER}'; Start-Sleep 3; Shot "$lang-2-folder"
+            Keys $p '{ENTER}'; Start-Sleep 1; Shot "$lang-3-installing"
+            Start-Sleep 5; Shot "$lang-4-finish"
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep 1
+            $u = Start-Process -FilePath "$dir\Uninstall Garage Pro.exe" -ArgumentList "_?=$dir" -PassThru
+            Start-Sleep 4; Shot "$lang-5-uninstall"
+            Keys $u '{ENTER}'; Start-Sleep 3; Shot "$lang-6-uninstall-choose"
+            Stop-Process -Id $u.Id -Force -ErrorAction SilentlyContinue
+            Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GaragePro' -Recurse -ErrorAction SilentlyContinue
+          }

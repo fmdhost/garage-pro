@@ -60,24 +60,44 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Garage Pro by Fahad, based on Save 
 
 !define MUI_ICON "..\assets\garagepro.ico"
 !define MUI_UNICON "..\assets\garagepro.ico"
+; ---- the look (Fahad, 28 Dec 2026: "an installer that looks out of the ordinary"): Garage Pro's night colours on every
+; page, its own art (installer/side.bmp, header.bmp: a Vice City skyline at sunset, drawn for it, at twice the size so it
+; stays sharp on high-DPI screens), no white pages
+!define GP_BG "120C28"
+!define GP_PANEL "1C1540"
+!define GP_TEXT "F6EFE8"
+!define GP_DIM "CFC3D8"
+!define MUI_BGCOLOR "${GP_BG}"
+!define MUI_TEXTCOLOR "${GP_TEXT}"
 !define MUI_HEADERIMAGE
 !define MUI_HEADERIMAGE_RIGHT
 !define MUI_HEADERIMAGE_BITMAP "header.bmp"
 !define MUI_HEADERIMAGE_UNBITMAP "header.bmp"
+!define MUI_HEADERIMAGE_BITMAP_STRETCH "AspectFitHeight"
+!define MUI_HEADERIMAGE_UNBITMAP_STRETCH "AspectFitHeight"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP_STRETCH "AspectFitHeight"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP_STRETCH "AspectFitHeight"
+!define MUI_INSTFILESPAGE_COLORS "${GP_DIM} ${GP_PANEL}"
+!define MUI_INSTFILESPAGE_PROGRESSBAR "smooth"
+!define MUI_FINISHPAGE_LINK_COLOR "FF7A59"
 !define MUI_ABORTWARNING
 !define MUI_LANGDLL_ALLLANGUAGES
 !define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
 !define MUI_LANGDLL_REGISTRY_KEY "${UNINST_KEY}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
+!define MUI_CUSTOMFUNCTION_GUIINIT DarkFrame
+!define MUI_CUSTOMFUNCTION_UNGUIINIT un.DarkFrame
 
 ; ------------------------------------------------------------------------------------------------------------ pages
+; (no licence page: the GPL asks for no click-through; LICENSE is installed with the app, and the finish page links it)
 !define MUI_WELCOMEPAGE_TITLE "$(sWelcomeTitle)"
 !define MUI_WELCOMEPAGE_TEXT "$(sWelcomeText)"
 !insertmacro MUI_PAGE_WELCOME
-!insertmacro MUI_PAGE_LICENSE "..\LICENSE"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW DarkInner
 !insertmacro MUI_PAGE_DIRECTORY
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW DarkInner
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "$(sFinishTitle)"
 !define MUI_FINISHPAGE_TEXT "$(sFinishText)"
@@ -86,10 +106,15 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Garage Pro by Fahad, based on Save 
 !define MUI_FINISHPAGE_SHOWREADME
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(sDesktop)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION DesktopShortcut
+!define MUI_FINISHPAGE_LINK "$(sLicenseLink)"
+!define MUI_FINISHPAGE_LINK_LOCATION "https://github.com/fmdhost/garage-pro"
 !insertmacro MUI_PAGE_FINISH
 
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.DarkInner
 !insertmacro MUI_UNPAGE_CONFIRM
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.DarkInner
 !insertmacro MUI_UNPAGE_COMPONENTS
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW un.DarkInner
 !insertmacro MUI_UNPAGE_INSTFILES
 
 ; the language picker opens on the system's language (Arabic or English) and the uninstaller remembers it
@@ -104,6 +129,8 @@ LangString sUnCaption ${LANG_ENGLISH} "Remove Garage Pro"
 LangString sUnCaption ${LANG_ARABIC} "إزالة Garage Pro"
 LangString sWelcomeTitle ${LANG_ENGLISH} "Install Garage Pro ${VERSION}"
 LangString sWelcomeTitle ${LANG_ARABIC} "تثبيت Garage Pro ${VERSION}"
+LangString sLicenseLink ${LANG_ENGLISH} "Free software (GNU GPL v3): source and licence"
+LangString sLicenseLink ${LANG_ARABIC} "برنامج حر (GNU GPL v3): الكود والرخصة"
 LangString sWelcomeText ${LANG_ENGLISH} "Garage Pro edits your GTA VI story saves on PS5: money, cars, outfits, stats and the 100% checklist.$\r$\n$\r$\nIt installs for you only, so it doesn't ask for an administrator, and it updates itself. Your saves and settings are kept between versions.$\r$\n$\r$\nClick Next to continue."
 LangString sWelcomeText ${LANG_ARABIC} "Garage Pro يعدّل حفظات قصة GTA VI على PS5: الفلوس، السيارات، الملابس، الإحصائيات وقائمة الـ 100%.$\r$\n$\r$\nيتثبّت لحسابك أنت فقط، فما يطلب صلاحية مسؤول، ويحدّث نفسه بنفسه. حفظاتك وإعداداتك تبقى بين الإصدارات.$\r$\n$\r$\nاضغط «التالي» للمتابعة."
 LangString sFinishTitle ${LANG_ENGLISH} "Garage Pro is installed"
@@ -156,6 +183,47 @@ Function DesktopShortcut
   CreateShortCut "$DESKTOP\${APP}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
 FunctionEnd
 
+;  the dark frame: the window around the pages, its branding line and the inner pages' own controls
+!macro DARK_FUNCS UN
+Function ${UN}DarkFrame
+  SetCtlColors $HWNDPARENT ${GP_TEXT} ${GP_BG}
+  GetDlgItem $0 $HWNDPARENT 1028          ; the branding text in the bottom line
+  SetCtlColors $0 7F7396 transparent
+  GetDlgItem $0 $HWNDPARENT 1256
+  SetCtlColors $0 7F7396 transparent
+  GetDlgItem $0 $HWNDPARENT 1035          ; the bottom separator line
+  ShowWindow $0 ${SW_HIDE}
+  GetDlgItem $0 $HWNDPARENT 1045
+  ShowWindow $0 ${SW_HIDE}
+FunctionEnd
+Function ${UN}DarkInner
+  FindWindow $0 "#32770" "" $HWNDPARENT   ; the page inside the frame
+  SetCtlColors $0 ${GP_TEXT} ${GP_BG}
+  StrCpy $1 0
+  loop:
+    FindWindow $1 "" "" $0 $1             ; each control on it
+    StrCmp $1 0 done
+    System::Call 'user32::GetClassName(p r1, t .r2, i 64)'
+    StrCmp $2 "Edit" field
+    StrCmp $2 "SysListView32" list
+    StrCmp $2 "SysTreeView32" list
+    StrCmp $2 "Button" next               ; Browse… and check boxes keep Windows' own drawing
+    StrCmp $2 "msctls_progress32" next
+    SetCtlColors $1 ${GP_TEXT} transparent
+    Goto next
+  field:
+    SetCtlColors $1 ${GP_TEXT} ${GP_PANEL}
+    Goto next
+  list:
+    SetCtlColors $1 ${GP_DIM} ${GP_PANEL}
+  next:
+    Goto loop
+  done:
+FunctionEnd
+!macroend
+!insertmacro DARK_FUNCS ""
+!insertmacro DARK_FUNCS "un."
+
 ; ---------------------------------------------------------------------------------------------------------- install
 Section "Garage Pro" SecApp
   SectionIn RO
@@ -166,6 +234,7 @@ Section "Garage Pro" SecApp
     RMDir /r "$INSTDIR\_internal"
   ${EndIf}
   File /r "${SOURCE_DIR}\*.*"
+  File "..\LICENSE"
   WriteUninstaller "$INSTDIR\${UNINST_EXE}"
 
   CreateDirectory "$SMPROGRAMS\${APP}"
@@ -220,6 +289,7 @@ Section "un.$(sAppSec)" UnSecApp
   ; only what setup put there: the folder itself goes only when nothing else is left in it
   RMDir /r "$INSTDIR\_internal"
   Delete "$INSTDIR\${EXE}"
+  Delete "$INSTDIR\LICENSE"
   Delete "$INSTDIR\${UNINST_EXE}"
   RMDir "$INSTDIR"
   ; /DELETEDATA on a silent uninstall removes the data folder too
