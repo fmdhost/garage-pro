@@ -73,8 +73,8 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Garage Pro by Fahad, based on Save 
 !define MUI_HEADERIMAGE_RIGHT
 !define MUI_HEADERIMAGE_BITMAP "header.bmp"
 !define MUI_HEADERIMAGE_UNBITMAP "header.bmp"
-!define MUI_HEADERIMAGE_BITMAP_STRETCH "AspectFitHeight"
-!define MUI_HEADERIMAGE_UNBITMAP_STRETCH "AspectFitHeight"
+!define MUI_HEADERIMAGE_BITMAP_STRETCH "FitControl"
+!define MUI_HEADERIMAGE_UNBITMAP_STRETCH "FitControl"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_WELCOMEFINISHPAGE_BITMAP_STRETCH "AspectFitHeight"
@@ -108,6 +108,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Garage Pro by Fahad, based on Save 
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION DesktopShortcut
 !define MUI_FINISHPAGE_LINK "$(sLicenseLink)"
 !define MUI_FINISHPAGE_LINK_LOCATION "https://github.com/fmdhost/garage-pro"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
 !insertmacro MUI_PAGE_FINISH
 
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.DarkInner
@@ -184,6 +185,14 @@ Function DesktopShortcut
 FunctionEnd
 
 ;  the dark frame: the window around the pages, its branding line and the inner pages' own controls
+Function FinishShow
+  ; a themed check box draws its label in Windows' own black, whatever SetCtlColors says: without the theme it is ours
+  System::Call 'uxtheme::SetWindowTheme(p $mui.FinishPage.Run, w " ", w " ")'
+  SetCtlColors $mui.FinishPage.Run ${GP_TEXT} ${GP_BG}
+  System::Call 'uxtheme::SetWindowTheme(p $mui.FinishPage.ShowReadme, w " ", w " ")'
+  SetCtlColors $mui.FinishPage.ShowReadme ${GP_TEXT} ${GP_BG}
+FunctionEnd
+
 !macro DARK_FUNCS UN
 Function ${UN}DarkFrame
   SetCtlColors $HWNDPARENT ${GP_TEXT} ${GP_BG}
@@ -216,6 +225,9 @@ Function ${UN}DarkInner
     Goto next
   list:
     SetCtlColors $1 ${GP_DIM} ${GP_PANEL}
+    StrCmp $2 "SysTreeView32" 0 next
+    SendMessage $1 0x111D 0 0x40151C      ; TVM_SETBKCOLOR, ${GP_PANEL} as 0x00BBGGRR
+    SendMessage $1 0x111E 0 0xE8EFF6      ; TVM_SETTEXTCOLOR, ${GP_TEXT}
   next:
     Goto loop
   done:
